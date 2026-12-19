@@ -58,9 +58,10 @@
        letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
-  /* The date in the book's serif, lined up under the T (past the Chi-Rho and its gap). */
+  /* The date in the book's serif, lined up by eye with the T: past the Chi-Rho and its gap, then
+     partway in under the T's arm (about .2 of the heading size), between its tip and its stem. */
   .date { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic;
-          font-size: .95rem; color: var(--muted); margin: -.25rem 0 0 calc(var(--h1) * 1.24 + .6rem); }
+          font-size: .95rem; color: var(--muted); margin: -.25rem 0 0 calc(var(--h1) * 1.44 + .6rem); }
   /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
   .ornament { margin: .5rem 0 1.4rem; }
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
