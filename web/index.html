@@ -48,7 +48,7 @@
     margin: 0; background: var(--bg); color: var(--fg); font-weight: 400; line-height: 1.6;
     padding: env(safe-area-inset-top) 0 0; font-variant-numeric: lining-nums;
   }
-  main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  main { max-width: 34rem; margin: 0 auto; padding: 2.75rem 1.25rem 3rem; }
   /* Room for the player bar, only while it shows. */
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
   h1 { display: flex; align-items: center; gap: .6rem; }
@@ -63,9 +63,9 @@
   /* The date in the book's serif, lined up by eye with the T: past the Chi-Rho and its gap, then
      partway in under the T's arm (about .2 of the heading size), between its tip and its stem. */
   .date { font-style: italic;
-          font-size: var(--fs-sm); color: var(--muted); margin: -.25rem 0 0 calc(var(--h1) * 1.44 + .6rem); }
+          font-size: var(--fs-sm); color: var(--muted); margin: .15rem 0 0 calc(var(--h1) * 1.44 + .6rem); }
   /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
-  .ornament { margin: .85rem 0 1.4rem; }
+  .ornament { margin: 1.6rem 0 1.4rem; }
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
   .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
