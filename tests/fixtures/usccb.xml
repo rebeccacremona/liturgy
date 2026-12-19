@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+      <channel>
+        <title>USCCB Daily Readings Podcast</title>
+        <link>https://soundcloud.com/usccb-readings</link>
+        <item>
+      <title>Daily Mass Reading Podcast for January 31, 2027</title>
+      <pubDate>Mon, 07 Dec 2026 15:59:55 +0000</pubDate>
+      <itunes:duration>00:05:26</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2451653304-usccb-readings-daily-mass-reading-904062752.mp3" length="7831872" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for December 25, 2026 - Night</title>
+      <pubDate>Mon, 16 Nov 2026 14:13:32 +0000</pubDate>
+      <itunes:duration>00:06:54</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2439185385-usccb-readings-daily-mass-reading-445165968.mp3" length="9955008" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for December 25, 2026 - Day</title>
+      <pubDate>Mon, 16 Nov 2026 14:13:13 +0000</pubDate>
+      <itunes:duration>00:06:42</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2439185304-usccb-readings-daily-mass-reading-416036441.mp3" length="9653760" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for December 25, 2026 - Dawn</title>
+      <pubDate>Mon, 16 Nov 2026 14:12:54 +0000</pubDate>
+      <itunes:duration>00:03:38</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2439185202-usccb-readings-daily-mass-reading-149380776.mp3" length="5238144" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for December 25, 2026 - Vigil</title>
+      <pubDate>Mon, 16 Nov 2026 14:12:17 +0000</pubDate>
+      <itunes:duration>00:08:40</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2439185064-usccb-readings-daily-mass-reading-254249616.mp3" length="12503232" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for December 19, 2026</title>
+      <pubDate>Mon, 16 Nov 2026 14:10:01 +0000</pubDate>
+      <itunes:duration>00:06:02</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2439184251-usccb-readings-daily-mass-reading-730165236.mp3" length="8706240" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for November 26, 2026 - Thanksgiving</title>
+      <pubDate>Tue, 13 Oct 2026 14:53:06 +0000</pubDate>
+      <itunes:duration>00:04:44</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2418305982-usccb-readings-daily-mass-reading-28390309.mp3" length="6830784" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for November 26, 2026</title>
+      <pubDate>Tue, 13 Oct 2026 14:51:22 +0000</pubDate>
+      <itunes:duration>00:05:58</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2418304893-usccb-readings-daily-mass-reading-10933607.mp3" length="8603136" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for May 17, 2026 - ASCENSION</title>
+      <pubDate>Tue, 14 Apr 2026 18:50:50 +0000</pubDate>
+      <itunes:duration>00:05:54</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2302578131-usccb-readings-daily-mass-reading-630060034.mp3" length="8513856" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for May 17, 2026</title>
+      <pubDate>Tue, 14 Apr 2026 18:49:07 +0000</pubDate>
+      <itunes:duration>00:05:49</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2302577291-usccb-readings-daily-mass-reading-357387081.mp3" length="8396928" />
+      </item><item>
+      <title>Daily Mass Reading Podcast for May 14 , 2026-ASCENSION</title>
+      <pubDate>Tue, 14 Apr 2026 18:47:13 +0000</pubDate>
+      <itunes:duration>00:05:54</itunes:duration>
+      <enclosure type="audio/mpeg" url="https://feeds.soundcloud.com/stream/2302576295-usccb-readings-daily-mass-reading-425145260.mp3" length="8501760" />
+      </item></channel>
+    </rss>

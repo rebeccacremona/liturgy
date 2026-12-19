@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+    <channel>
+        <title>The Liturgy of the Hours: Sing the Hours</title>
+        <link>https://www.singthehours.org</link>
+        <item>
+                <title>
+                    Divine Office 12.20.26 | Sunday Morning Prayer | Lauds
+                </title>
+                <pubDate>Sat, 19 Dec 2026 17:00:00 +0000</pubDate>
+                <enclosure url="https://episodes.castos.com/5fc9b29bee76f8-62659591/2718485/c1e-xp35ikpoqmbxk7jv-v66rndmkbr5n-4rluap.mp3" length="45606016" type="audio/mpeg">
+                    </enclosure>
+                                <itunes:duration>00:19:00</itunes:duration>
+                                                    </item>
+                    <item>
+                <title>
+                    Divine Office 12.19.26 | Saturday Evening Prayer | Vespers I
+                </title>
+                <pubDate>Sat, 19 Dec 2026 04:00:00 +0000</pubDate>
+                <enclosure url="https://episodes.castos.com/5fc9b29bee76f8-62659591/2718483/c1e-486pikg620hq8p24-v66rnd5ks4pg-waiz24.mp3" length="38588416" type="audio/mpeg">
+                    </enclosure>
+                                <itunes:duration>00:16:04</itunes:duration>
+                                                    </item>
+                    <item>
+                <title>
+                    Divine Office 12.19.26 | Saturday Morning Prayer | Lauds
+                </title>
+                <pubDate>Fri, 18 Dec 2026 17:00:00 +0000</pubDate>
+                <enclosure url="https://episodes.castos.com/5fc9b29bee76f8-62659591/2718480/c1e-jwmgc82rvwiw51vj-qddkjmdraj3z-jvvrn6.mp3" length="34166656" type="audio/mpeg">
+                    </enclosure>
+                                <itunes:duration>00:14:14</itunes:duration>
+                                                    </item>
+                    <item>
+                <title>
+                    Divine Office 12.13.26 | Sunday Evening Prayer | Vespers II
+                </title>
+                <pubDate>Sun, 13 Dec 2026 04:00:00 +0000</pubDate>
+                <enclosure url="https://episodes.castos.com/5fc9b29bee76f8-62659591/2714736/c1e-jwmgc8270wi0mqr5-v66m6633czgj-q3fwxz.mp3" length="25493629" type="audio/mpeg">
+                    </enclosure>
+                                <itunes:duration>00:17:39</itunes:duration>
+                                                    </item>
+                    <item>
+                <title>
+                    Divine Office 12.13.26 | Sunday Morning Prayer | Lauds
+                </title>
+                <pubDate>Sat, 12 Dec 2026 17:00:00 +0000</pubDate>
+                <enclosure url="https://episodes.castos.com/5fc9b29bee76f8-62659591/2714733/c1e-d7o3c9kjrga0mmk7-9jjzjjwncgv7-0dl6nc.mp3" length="24230492" type="audio/mpeg">
+                    </enclosure>
+                                <itunes:duration>00:16:47</itunes:duration>
+                                                    </item>
+                    </channel>
+</rss>

@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Build the Today's Prayers site.
+
+Reads the publishers' public podcast feeds, matches each recording to the
+*prayer date* it is for (never the upload date), and writes site/data.json
+next to a copy of web/index.html. The page picks today's date in the browser.
+
+Standard library only. Run:  python3 build.py
+"""
+import datetime as dt
+import json
+import re
+import shutil
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("America/New_York")
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "site"
+
+FEEDS = {
+    "divineoffice": "https://divineoffice.org/feed/podcast/",
+    "singthehours": "https://feeds.castos.com/x8g54",
+    "usccb": "https://feeds.soundcloud.com/users/soundcloud:users:838970026/sounds.rss",
+}
+
+# How many days around today to publish. USCCB posts ~6 weeks ahead,
+# Divine Office ~10 days, Sing the Hours ~1 day.
+DAYS_BACK, DAYS_AHEAD = 3, 21
+
+ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july",
+     "august", "september", "october", "november", "december"], 1)}
+
+# Rosary Army, https://rosaryarmy.com/pray/ (verified 2026-12-19).
+RA = "https://rosaryarmy.com/wp-content/uploads/2025/02/"
+ROSARY = {
+    "Joyful": (RA + "RosaryJoyful-1.mp3", RA + "ScripturalRosaryJoyful.mp3"),
+    "Sorrowful": (RA + "RosarySorrowful.mp3", RA + "ScripturalRosarySorrowful.mp3"),
+    "Glorious": (RA + "RosaryGlorious.mp3", RA + "ScripturalRosaryGlorious.mp3"),
+    "Luminous": (RA + "RosaryLuminous.mp3", RA + "ScripturalRosaryLuminous.mp3"),
+}
+# Monday=0 ... Sunday=6
+ROSARY_BY_WEEKDAY = ["Joyful", "Sorrowful", "Glorious", "Luminous",
+                     "Sorrowful", "Joyful", "Glorious"]
+
+# Sing the Hours Compline on the Chants & Rants YouTube channel, playlist
+# PLTznj9fyCSlDnwpS21E4VqMGNOrRj5F5_ (verified 2026-12-19). "Saturday" is
+# Night Prayer I of Sunday; "Sunday" is Night Prayer II.
+COMPLINE_VIDEOS = {
+    "sat": "U12i0hDdvTk", "sun": "L3QXb0zjy1I", "mon": "z6846LKFd8U",
+    "tue": "DEDl8FPLYcQ", "wed": "vmoSnWgwo-E", "thu": "lmIKCDQgOjo",
+    "fri": "G-HO5ebWR2s",
+}
+COMPLINE_PLAYLIST = "https://www.youtube.com/playlist?list=PLTznj9fyCSlDnwpS21E4VqMGNOrRj5F5_"
+DAY_NAMES = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday",
+             "fri": "Friday", "sat": "Saturday", "sun": "Sunday"}
+WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def items(xml_bytes):
+    root = ET.fromstring(xml_bytes)
+    for it in root.find("channel").findall("item"):
+        enc = it.find("enclosure")
+        yield {
+            "title": " ".join((it.findtext("title") or "").split()),
+            "audio": enc.get("url") if enc is not None else None,
+            "duration": (it.findtext(ITUNES + "duration") or "").strip() or None,
+        }
+
+
+def norm_duration(d):
+    """'3:51' / '00:19:00' -> '3:51' / '19:00'."""
+    if not d or not re.fullmatch(r"[\d:]+", d):
+        return None
+    parts = [int(p) for p in d.split(":")]
+    secs = 0
+    for p in parts:
+        secs = secs * 60 + p
+    h, rem = divmod(secs, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+# ---------------------------------------------------------------- Divine Office
+DO_PRAYERS = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
+              "NightPrayer": "nightprayer"}
+
+
+def parse_divineoffice(xml_bytes):
+    """Match on the prayer and date the publisher puts in the audio URL,
+    e.g. ...psalm95.mp3?prayer=Invitatory&date=20261219."""
+    out = {}
+    for it in items(xml_bytes):
+        if not it["audio"]:
+            continue
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(it["audio"]).query)
+        prayer, date = q.get("prayer", [None])[0], q.get("date", [None])[0]
+        if prayer not in DO_PRAYERS or not date or not re.fullmatch(r"\d{8}", date):
+            continue
+        iso = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+        entry = {"audio": it["audio"], "duration": norm_duration(it["duration"]),
+                 "source_title": it["title"]}
+        if prayer == "NightPrayer":
+            entry["form"] = night_prayer_form(it["audio"])
+        out.setdefault(iso, {}).setdefault(DO_PRAYERS[prayer], []).append(entry)
+    return out
+
+
+def night_prayer_form(url):
+    """Which weekly Night Prayer Divine Office uses, from its file name:
+    divine-ord-sun-np1.mp3 -> 'sat' (Night Prayer I, the Saturday form),
+    divine-ord-sun-np2...  -> 'sun', divine-ord-fri-np...  -> 'fri'."""
+    name = urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1].lower()
+    m = re.search(r"-(sun|mon|tue|wed|thu|fri|sat)-np(1|2)?", name)
+    if not m:
+        return None
+    day, n = m.groups()
+    if day == "sun":
+        return "sat" if n == "1" else "sun"
+    return day
+
+
+# --------------------------------------------------------------- Sing the Hours
+STH_RE = re.compile(
+    r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*\|[^|]*\|\s*(Lauds|Vespers(?:\s+I{1,2})?)\s*$", re.I)
+
+
+def parse_singthehours(xml_bytes):
+    """Titles look like 'Divine Office 12.19.26 | Saturday Morning Prayer | Lauds'."""
+    out = {}
+    for it in items(xml_bytes):
+        m = STH_RE.search(it["title"])
+        if not m or not it["audio"]:
+            continue
+        mo, d, y, hour = m.groups()
+        y = int(y) + (2000 if len(y) == 2 else 0)
+        try:
+            iso = dt.date(y, int(mo), int(d)).isoformat()
+        except ValueError:
+            continue
+        slot = "lauds" if hour.lower() == "lauds" else "vespers"
+        variant = None if slot == "lauds" else (hour.split()[1] if " " in hour else None)
+        out.setdefault(iso, {}).setdefault(slot, []).append({
+            "audio": it["audio"], "duration": norm_duration(it["duration"]),
+            "source_title": it["title"], "variant": variant and f"Vespers {variant}"})
+    return out
+
+
+# ------------------------------------------------------------------------ USCCB
+USCCB_RE = re.compile(
+    r"for\s+([A-Za-z]+)\s+(\d{1,2})\s*,\s*(\d{4})\s*(?:[-–—]\s*)?(.*)$")
+
+
+def parse_usccb(xml_bytes):
+    """Titles look like 'Daily Mass Reading Podcast for December 25, 2026 - Dawn'.
+    Labels vary in case and spacing ('May 14 , 2026-ASCENSION', 'EXT VIGIL')."""
+    out = {}
+    for it in items(xml_bytes):
+        m = USCCB_RE.search(it["title"])
+        if not m or not it["audio"]:
+            continue
+        month, day, year, label = m.groups()
+        if month.lower() not in MONTHS:
+            continue
+        try:
+            date = dt.date(int(year), MONTHS[month.lower()], int(day))
+        except ValueError:
+            continue
+        label = label.strip(" -–—") or None
+        if label:
+            label = label.title().replace("Ext ", "Extended ")
+        out.setdefault(date.isoformat(), {}).setdefault("mass", []).append({
+            "audio": it["audio"], "duration": norm_duration(it["duration"]),
+            "source_title": it["title"], "variant": label})
+    # Order variants and mark the default.
+    order = ["Vigil", "Extended Vigil", "Night", "Dawn", "Morning", "Day"]
+    for iso, slots in out.items():
+        recs = slots["mass"]
+        recs.sort(key=lambda r: order.index(r["variant"]) if r["variant"] in order else 99)
+        default = next((r for r in recs if r["variant"] == "Day"), None)
+        unlabeled = [r for r in recs if r["variant"] is None]
+        if default is None and len(recs) == 1:
+            default = recs[0]
+        elif default is None and len(unlabeled) == 1:
+            # e.g. Thanksgiving: the day's ordinary readings plus an optional
+            # "Thanksgiving" Mass. Default to the ordinary readings, offer both.
+            default = unlabeled[0]
+            default["variant"] = "Weekday"
+        # Otherwise no default: the page asks the user to choose.
+        for r in recs:
+            r["default"] = r is default
+        # Boston keeps Ascension on Sunday; flag a Thursday Ascension recording.
+        if dt.date.fromisoformat(iso).weekday() == 3 and any(
+                (r["variant"] or "").startswith("Ascension") for r in recs):
+            slots["mass_note"] = ("USCCB lists Ascension today, but the Boston province "
+                                  "celebrates it on Sunday. Today's weekday readings were "
+                                  "not found in the feed.")
+    return out
+
+
+# ---------------------------------------------------------------- assemble days
+def compline_for(date, do_day):
+    nps = (do_day or {}).get("nightprayer") or []
+    form = nps[0].get("form") if nps else None
+    confirmed = form is not None
+    if not form:
+        form = WEEKDAY_KEYS[date.weekday()]
+    return {
+        "video": COMPLINE_VIDEOS[form],
+        "url": f"https://www.youtube.com/watch?v={COMPLINE_VIDEOS[form]}",
+        "form_label": f"{DAY_NAMES[form]} Compline",
+        "matched_by": "divineoffice" if confirmed else "weekday",
+        "spoken": nps[0] if nps else None,
+    }
+
+
+def assemble(today, do, sth, usccb):
+    days = {}
+    for offset in range(-DAYS_BACK, DAYS_AHEAD + 1):
+        date = today + dt.timedelta(days=offset)
+        iso = date.isoformat()
+        d_do, d_sth, d_us = do.get(iso, {}), sth.get(iso, {}), usccb.get(iso, {})
+        mysteries = ROSARY_BY_WEEKDAY[date.weekday()]
+        days[iso] = {
+            "invitatory": d_do.get("invitatory", []),
+            "lauds": d_sth.get("lauds", []),
+            "readings": d_do.get("readings", []),
+            "mass": d_us.get("mass", []),
+            "mass_note": d_us.get("mass_note"),
+            "rosary": {"mysteries": mysteries,
+                       "standard": ROSARY[mysteries][0],
+                       "scriptural": ROSARY[mysteries][1]},
+            "vespers": d_sth.get("vespers", []),
+            "compline": compline_for(date, d_do),
+        }
+    return days
+
+
+def fetch(url, timeout=30):
+    req = urllib.request.Request(url, headers={"User-Agent": "todays-prayers-builder/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def main():
+    now = dt.datetime.now(TZ)
+    parsed, status = {}, {}
+    parsers = {"divineoffice": parse_divineoffice, "singthehours": parse_singthehours,
+               "usccb": parse_usccb}
+    for name, url in FEEDS.items():
+        try:
+            parsed[name] = parsers[name](fetch(url))
+            status[name] = "ok"
+        except Exception as e:  # one bad feed only affects its own rows
+            print(f"warning: {name}: {e}", file=sys.stderr)
+            parsed[name], status[name] = {}, f"error: {type(e).__name__}"
+    data = {
+        "built": now.isoformat(timespec="minutes"),
+        "timezone": "America/New_York",
+        "sources": status,
+        "compline_playlist": COMPLINE_PLAYLIST,
+        "days": assemble(now.date(), parsed["divineoffice"], parsed["singthehours"],
+                         parsed["usccb"]),
+    }
+    OUT.mkdir(exist_ok=True)
+    for f in (ROOT / "web").iterdir():
+        shutil.copy(f, OUT / f.name)
+    (OUT / "data.json").write_text(json.dumps(data, indent=1))
+    print(f"wrote {OUT/'data.json'}: {len(data['days'])} days, sources {status}")
+    return 0 if all(v == "ok" for v in status.values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

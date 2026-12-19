@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prayers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Today’s Prayers</title>
+<style>
+  :root {
+    --bg: #faf8f4; --fg: #1d1b18; --muted: #5e584f; --card: #fff; --line: #e2ddd3;
+    --accent: #7a1f2b; --accent-fg: #fff; --ok: #2d5e3a; --warn: #8a4b00; --bad: #9b1c1c;
+    --focus: #1a5fb4;
+  }
+  .night {
+    --bg: #0d0d0f; --fg: #ece8e1; --muted: #b0a99e; --card: #17171a; --line: #2e2d31;
+    --accent: #d9a441; --accent-fg: #111; --ok: #8fd19e; --warn: #f0b35a; --bad: #ff9a9a;
+    --focus: #9cc4ff;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: -apple-system-body; font-family: -apple-system, system-ui, sans-serif;
+    line-height: 1.4; padding: env(safe-area-inset-top) 0 0;
+  }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 12rem; }
+  h1 { font-size: 1.6rem; margin: .5rem 0 0; }
+  .date { font-size: 1.1rem; color: var(--muted); margin: .1rem 0 .8rem; }
+  nav.days { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  button, .btn {
+    font: inherit; font-weight: 600; min-height: 44px; padding: .55rem 1rem; border-radius: .6rem;
+    border: 1px solid var(--line); background: var(--card); color: var(--fg);
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    gap: .4rem; cursor: pointer;
+  }
+  .primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .compline-cta {
+    display: flex; width: 100%; min-height: 64px; font-size: 1.25rem; margin-bottom: 1.25rem;
+  }
+  ol.rows { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: .8rem; padding: .9rem 1rem; }
+  .row h2 { font-size: 1.15rem; margin: 0; }
+  .meta { color: var(--muted); font-size: .95rem; margin: .15rem 0 .6rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .status { font-size: .95rem; font-weight: 600; }
+  .status.pending { color: var(--warn); }
+  .status.missing, .status.error { color: var(--bad); }
+  .note { font-size: .9rem; color: var(--muted); margin: .5rem 0 0; }
+  select { font: inherit; min-height: 44px; padding: .4rem; border-radius: .5rem; border: 1px solid var(--line);
+           background: var(--card); color: var(--fg); max-width: 100%; }
+  .row.compline { border-color: var(--accent); }
+  .banner { border: 1px solid var(--warn); color: var(--fg); padding: .6rem .8rem; border-radius: .6rem; margin-bottom: 1rem; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; }
+  footer a { color: inherit; }
+  #player {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+    padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+  }
+  #player[hidden] { display: none; }
+  #player .inner { max-width: 40rem; margin: 0 auto; }
+  #now { font-weight: 600; margin: 0 0 .3rem; }
+  #player .controls { display: flex; gap: .5rem; align-items: center; }
+  #seek { flex: 1; min-height: 44px; accent-color: var(--accent); }
+  #time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; min-width: 6.5em; text-align: right; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Today’s Prayers</h1>
+  <p class="date" id="date" aria-live="polite"></p>
+  <nav class="days" aria-label="Change day">
+    <button id="prev" type="button" aria-label="Previous day">‹ Previous</button>
+    <button id="today" type="button" hidden>Today</button>
+    <button id="next" type="button" aria-label="Next day">Next ›</button>
+  </nav>
+  <div id="banner"></div>
+  <a class="btn primary compline-cta" id="complineCta" href="#compline">Compline</a>
+  <ol class="rows" id="rows"></ol>
+  <footer id="footer"></footer>
+</main>
+
+<section id="player" hidden aria-label="Player">
+  <div class="inner">
+    <p id="now"></p>
+    <div class="controls">
+      <button id="back" type="button" aria-label="Back 15 seconds">−15</button>
+      <button id="toggle" type="button" class="primary" aria-label="Pause">Pause</button>
+      <button id="fwd" type="button" aria-label="Forward 30 seconds">+30</button>
+      <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Position">
+      <span id="time">0:00</span>
+    </div>
+  </div>
+  <audio id="audio" preload="none"></audio>
+</section>
+
+<script>
+"use strict";
+const TZ = "America/New_York";
+const BEDTIME_CUTOFF_HOUR = 3;   // before 3 a.m., Compline means last night's
+const $ = (id) => document.getElementById(id);
+const audio = $("audio");
+let data = null, viewDate = null, explicitDate = false, current = null;
+
+// ---------- dates (always Boston time) ----------
+function bostonNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23"
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { iso: `${p.year}-${p.month}-${p.day}`, hour: +p.hour };
+}
+function addDays(iso, n) {
+  const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function longDate(iso) {
+  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
+    { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" });
+}
+function shortDate(iso) {
+  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
+    { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+}
+function complineDate() {
+  const now = bostonNow();
+  if (!explicitDate && now.hour < BEDTIME_CUTOFF_HOUR) return addDays(now.iso, -1);
+  return viewDate;
+}
+
+// ---------- rendering ----------
+const SLOTS = [
+  { id: "invitatory", name: "Invitatory", source: "Divine Office", feed: "divineoffice",
+    page: "https://divineoffice.org/" },
+  { id: "lauds", name: "Lauds", source: "Sing the Hours", feed: "singthehours",
+    page: "https://www.singthehours.org/listen" },
+  { id: "readings", name: "Office of Readings (Matins)", source: "Divine Office", feed: "divineoffice",
+    page: "https://divineoffice.org/" },
+  { id: "mass", name: "Mass Readings", source: "USCCB", feed: "usccb",
+    page: "https://bible.usccb.org/podcasts/audio" },
+  { id: "rosary", name: "Rosary", source: "Rosary Army" },
+  { id: "vespers", name: "Vespers", source: "Sing the Hours", feed: "singthehours",
+    page: "https://www.singthehours.org/listen" },
+  { id: "compline", name: "Compline", source: "Sing the Hours" },
+];
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k);
+  return e;
+}
+
+function missingStatus(slot, iso) {
+  if (slot.feed && data.sources[slot.feed] !== "ok")
+    return el("span", { class: "status error" }, "Source unavailable right now");
+  const today = bostonNow().iso;
+  if (iso >= today) return el("span", { class: "status pending" }, "Not posted yet");
+  return el("span", { class: "status missing" }, "Not found in the feed");
+}
+
+function playButton(track, label = "Play") {
+  const playing = current && current.src === track.src && !audio.paused;
+  return el("button", {
+    type: "button", class: "primary play", "data-src": track.src, "data-label": label,
+    "data-title": track.title, "aria-label": `${playing ? "Pause" : label}: ${track.title}`,
+    onclick: () => playTrack(track),
+  }, playing ? "Pause" : label);
+}
+
+function providerLink(slot, text = "Open publisher page") {
+  return el("a", { class: "btn", href: slot.page, target: "_blank", rel: "noopener" }, text + " ↗");
+}
+
+function renderRow(slot, day, iso) {
+  const li = el("li", { class: "row " + slot.id, id: slot.id });
+  const title = el("h2", {}, slot.name);
+  let meta = slot.source, actions = [], notes = [];
+
+  if (slot.id === "rosary") {
+    const r = day.rosary;
+    meta = `Rosary Army · ${r.mysteries} Mysteries`;
+    actions.push(playButton({ src: r.standard, title: `Rosary · ${r.mysteries} Mysteries`, artist: "Rosary Army" }, "Play standard"));
+    actions.push(playButton({ src: r.scriptural, title: `Scriptural Rosary · ${r.mysteries} Mysteries`, artist: "Rosary Army" }, "Play Scriptural"));
+  } else if (slot.id === "compline") {
+    const cd = complineDate(), c = (data.days[cd] || {}).compline;
+    title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
+    if (!c) {
+      actions.push(el("span", { class: "status missing" }, "Not in this build"));
+      actions.push(el("a", { class: "btn", href: data.compline_playlist, target: "_blank", rel: "noopener" },
+        "Choose on Sing the Hours ↗"));
+    } else {
+      meta = `Sing the Hours · ${c.form_label}`;
+      actions.push(el("a", { class: "btn primary", href: c.url, target: "_blank", rel: "noopener",
+        "aria-label": `Open sung ${c.form_label} on YouTube (leaves this app)` }, "Sung · opens YouTube ↗"));
+      if (c.spoken) {
+        actions.push(playButton({ src: c.spoken.audio, title: `Night Prayer · ${shortDate(cd)}`,
+          artist: "Divine Office" }, "Play spoken (Divine Office)"));
+      } else {
+        notes.push("Divine Office has not posted spoken Night Prayer for this date.");
+      }
+      if (c.matched_by === "weekday")
+        notes.push("Picked by weekday only. On a feast or solemnity, check that this is the right night.");
+      notes.push("YouTube stops when the screen locks unless you have YouTube Premium." +
+        (c.spoken ? " The spoken version plays in this page." : ""));
+    }
+  } else {
+    const recs = day[slot.id] || [];
+    if (!recs.length) {
+      actions.push(missingStatus(slot, iso));
+      actions.push(providerLink(slot));
+    } else {
+      let chosen = recs.find(r => r.default) || (recs.length === 1 ? recs[0] : null);
+      if (recs.length > 1) {
+        const key = `variant:${slot.id}:${iso}`;
+        const saved = sessionStorage.getItem(key);
+        if (saved != null && recs[+saved]) chosen = recs[+saved];
+        const sel = el("select", { "aria-label": `${slot.name} recording`,
+          onchange: (e) => { sessionStorage.setItem(key, e.target.value); render(); } },
+          !chosen ? el("option", { value: "" }, "Choose a recording…") : null,
+          recs.map((r, i) => el("option", { value: i, selected: r === chosen ? "" : null },
+            (r.variant || "Main") + (r.duration ? ` · ${r.duration}` : ""))));
+        actions.push(sel);
+      }
+      if (chosen) {
+        meta = slot.source + (chosen.variant ? ` · ${chosen.variant}` : "") + (chosen.duration ? ` · ${chosen.duration}` : "");
+        actions.push(playButton({ src: chosen.audio, title: `${slot.name}${chosen.variant ? " · " + chosen.variant : ""} · ${shortDate(iso)}`,
+          artist: slot.source }));
+      } else {
+        notes.push("Several recordings are listed for this date. Choose one.");
+      }
+    }
+    if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
+  }
+  li.append(title, el("p", { class: "meta" }, meta), el("div", { class: "actions" }, actions),
+    ...notes.map(n => el("p", { class: "note" }, n)));
+  return li;
+}
+
+function render() {
+  const now = bostonNow();
+  document.documentElement.classList.toggle("night",
+    matchMedia("(prefers-color-scheme: dark)").matches || now.hour >= 20 || now.hour < 5);
+  $("date").textContent = longDate(viewDate);
+  $("today").hidden = viewDate === now.iso;
+  const day = data.days[viewDate];
+  const banner = $("banner"); banner.replaceChildren();
+  const ageH = (Date.now() - new Date(data.built).getTime()) / 36e5;
+  if (ageH > 12) banner.append(el("p", { class: "banner", role: "status" },
+    `This list was last updated ${Math.round(ageH)} hours ago. Recent recordings may be missing.`));
+  const rows = $("rows"); rows.replaceChildren();
+  if (!day) {
+    rows.append(el("li", { class: "row" }, el("p", {},
+      "This date is outside what the app has loaded. Use Today, or check the publishers directly.")));
+  } else {
+    for (const s of SLOTS) rows.append(renderRow(s, day, viewDate));
+  }
+  const cd = complineDate();
+  $("complineCta").textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
+  $("prev").disabled = !data.days[addDays(viewDate, -1)];
+  $("next").disabled = !data.days[addDays(viewDate, 1)];
+  $("footer").replaceChildren(
+    `Updated ${new Date(data.built).toLocaleString("en-US", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })} (Boston time). `,
+    "Recordings © their publishers: ",
+    el("a", { href: "https://divineoffice.org/" }, "Divine Office"), ", ",
+    el("a", { href: "https://www.singthehours.org/" }, "Sing the Hours"), ", ",
+    el("a", { href: "https://bible.usccb.org/podcasts/audio" }, "USCCB"), ", ",
+    el("a", { href: "https://rosaryarmy.com/pray/" }, "Rosary Army"), ".");
+}
+
+// ---------- player: one track at a time, never auto-advances ----------
+const posKey = (src) => "pos:" + src;
+function fmt(t) { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); }
+
+function playTrack(track) {
+  if (current && current.src === track.src) { audio.paused ? audio.play() : audio.pause(); return; }
+  current = track;
+  audio.src = track.src;
+  const saved = +localStorage.getItem(posKey(track.src)) || 0;
+  audio.addEventListener("loadedmetadata", () => { if (saved > 5) audio.currentTime = saved; }, { once: true });
+  audio.play().catch(err => showError(track, err));
+  $("player").hidden = false;
+  $("now").textContent = track.title;
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: "Today’s Prayers" });
+    navigator.mediaSession.setActionHandler("seekbackward", () => skip(-15));
+    navigator.mediaSession.setActionHandler("seekforward", () => skip(30));
+    // No previous/next: choosing what plays next is always done by hand.
+    try { navigator.mediaSession.setActionHandler("previoustrack", null);
+          navigator.mediaSession.setActionHandler("nexttrack", null); } catch (e) {}
+  }
+}
+function showError(track, err) {
+  if (err && err.name === "NotAllowedError") return;  // user can press Play again
+  $("now").textContent = `Couldn’t play “${track.title}”. Check your connection, then press Play again.`;
+}
+function skip(s) { audio.currentTime = Math.max(0, Math.min((audio.duration || 0), audio.currentTime + s)); }
+function syncButtons() {
+  $("toggle").textContent = audio.paused ? "Play" : "Pause";
+  $("toggle").setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+  for (const b of document.querySelectorAll("button.play")) {
+    const on = current && b.dataset.src === current.src && !audio.paused;
+    b.textContent = on ? "Pause" : b.dataset.label;
+    b.setAttribute("aria-label", `${on ? "Pause" : b.dataset.label}: ${b.dataset.title}`);
+  }
+}
+
+$("toggle").onclick = () => audio.paused ? audio.play() : audio.pause();
+$("back").onclick = () => skip(-15);
+$("fwd").onclick = () => skip(30);
+$("seek").oninput = (e) => { audio.currentTime = +e.target.value; };
+let lastSave = 0;
+audio.addEventListener("timeupdate", () => {
+  $("seek").max = Math.floor(audio.duration || 0); $("seek").value = Math.floor(audio.currentTime);
+  $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+  if (current && Date.now() - lastSave > 5000) { localStorage.setItem(posKey(current.src), audio.currentTime); lastSave = Date.now(); }
+});
+audio.addEventListener("play", syncButtons);
+audio.addEventListener("pause", () => { syncButtons(); if (current) localStorage.setItem(posKey(current.src), audio.currentTime); });
+audio.addEventListener("ended", () => { if (current) localStorage.removeItem(posKey(current.src)); syncButtons(); });
+audio.addEventListener("error", () => current && showError(current));
+
+// ---------- navigation and refresh ----------
+function go(iso, explicit) {
+  viewDate = iso; explicitDate = explicit;
+  const url = new URL(location.href);
+  if (explicit) url.searchParams.set("date", iso); else url.searchParams.delete("date");
+  history.replaceState(null, "", url);
+  render();
+}
+$("prev").onclick = () => go(addDays(viewDate, -1), true);
+$("next").onclick = () => go(addDays(viewDate, 1), true);
+$("today").onclick = () => go(bostonNow().iso, false);
+$("complineCta").onclick = (e) => { e.preventDefault(); $("compline").scrollIntoView(); $("compline").querySelector("a,button")?.focus(); };
+
+async function load() {
+  try {
+    const r = await fetch("data.json", { cache: "no-cache" });
+    data = await r.json();
+  } catch (e) {
+    if (!data) { $("rows").replaceChildren(el("li", { class: "row" }, "Couldn’t load the prayer list. Check your connection and reopen.")); return; }
+  }
+  if (!explicitDate) viewDate = bostonNow().iso;   // never keep showing yesterday
+  render();
+}
+
+const q = new URLSearchParams(location.search).get("date");
+if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { viewDate = q; explicitDate = true; }
+load();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+// Rolls the view over at midnight (and the Compline cutoff, and night colors)
+// without touching whatever is playing. Redraws only when something changed.
+const viewKey = () => { const n = bostonNow(); return [n.iso, complineDate(), n.hour >= 20 || n.hour < 5].join("|"); };
+let lastKey = null;
+setInterval(() => {
+  if (!data) return;
+  if (!explicitDate && bostonNow().iso !== viewDate) { load(); return; }
+  const k = viewKey(); if (k !== lastKey) { lastKey = k; render(); }
+}, 60000);
+</script>
+</body>
+</html>

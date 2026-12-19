@@ -1,0 +1,60 @@
+# Today’s Prayers
+
+A one-page site with the day’s prayer recordings in this order: Invitatory, Lauds, Office of Readings, Mass Readings, Rosary, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own.
+
+How it works: `build.py` reads the publishers’ public podcast feeds every few hours, matches each recording to the **prayer date** (never the upload date), and writes `site/data.json`. The page works out today in Boston time when you open it. It is a static site with no server, no accounts and no audio copies; every Play button streams from the publisher.
+
+## Setup (about 10 minutes)
+
+1. Create a new **public** repository on your personal GitHub account, e.g. `prayers`. (Free GitHub Pages needs a public repo. It contains only code and links to public recordings.)
+2. Push these files to its `main` branch.
+3. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. **Actions** tab → “Build and publish” → **Run workflow**. After about a minute your page is at `https://<your-username>.github.io/prayers/`.
+5. On the iPhone, open that address in **Safari** → Share → **Add to Home Screen**.
+
+After that it rebuilds itself every 3 hours. If a feed is down, that build fails and the last good page stays up. The page warns you when its list is more than 12 hours old.
+
+**One upkeep note:** GitHub pauses scheduled workflows in a repo with no commits for 60 days, and emails you first. Re-enable it from the Actions tab, or make any small commit.
+
+Run locally:
+
+```bash
+python3 -m unittest discover tests
+```
+
+```bash
+python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory site
+```
+
+## How each row is matched (verified 2026-12-19)
+
+| Row | Feed | Match rule | Notes |
+|---|---|---|---|
+| Invitatory, Office of Readings | `divineoffice.org/feed/podcast/` | The audio URL carries `prayer=Invitatory` / `prayer=OfficeOfReadings` and `date=YYYYMMDD`. | Posted ~10 days ahead. The feed holds all Hours for each date; other Hours are ignored. |
+| Lauds, Vespers | Sing the Hours, `feeds.castos.com/x8g54` | The title reads `Divine Office 12.19.26 \| Saturday Morning Prayer \| Lauds`; Vespers may be `Vespers I` / `Vespers II`. | Posted only about a day ahead; the feed keeps about 12 days. No Compline in this feed. |
+| Mass Readings | USCCB on SoundCloud | The title reads `…for December 19, 2026`, optionally `- Day`, `- Vigil`, `- Night`, `- Dawn`, etc. | Posted ~6 weeks ahead. Several recordings on a date → a menu. Default is **Day**; on days like Thanksgiving, the ordinary **Weekday** readings. A Thursday “Ascension” recording is flagged, since Boston keeps Ascension on Sunday. |
+| Rosary | Rosary Army, fixed files from `rosaryarmy.com/pray/` | By weekday: Joyful Mon/Sat, Sorrowful Tue/Fri, Glorious Wed/Sun, Luminous Thu. | Standard and Scriptural buttons. |
+| Compline (sung) | Sing the Hours on the Chants & Rants YouTube playlist | Seven videos, Saturday–Friday. Which one is taken from Divine Office’s Night Prayer for that date: `sun-np1` = Saturday form (also eves of solemnities), `sun-np2` = Sunday form (also solemnities), otherwise the named weekday. | Opens YouTube (leaves the app). If Divine Office posts nothing, it falls back to the weekday and says so. |
+| Compline (spoken) | Divine Office Night Prayer | Same feed and date rule as the Invitatory. | Plays in the page. |
+
+Compline before 3 a.m. means last night’s Compline.
+
+## Known gaps
+
+- **Sung Compline with the screen locked**: YouTube stops in the background unless you have YouTube Premium. The spoken Divine Office version plays in the page. The Sing the Hours members area (Podia) was not checked.
+- **Marian antiphon**: the Compline videos were recorded in October 2023. Their closing antiphon probably fits Ordinary Time, not Advent, Christmas, Lent or Easter. Not verified.
+- **Lauds and Vespers ahead**: Sing the Hours posts about a day ahead, so “Next” shows those rows as *Not posted yet* beyond tomorrow.
+- **Rare Mass dates** (e.g. Easter Vigil, Pentecost’s extended vigil) show a menu with no default if the labels don’t make the main Mass clear.
+
+## Still to test on the iPhone
+
+- [ ] Add to Home Screen; the icon opens the page full-screen.
+- [ ] Play the Invitatory, lock the screen: does it keep playing to the end?
+- [ ] Lock-screen and headphone controls: play/pause, ±15/30 s skip, and the correct title.
+- [ ] At the end of a recording, nothing else starts.
+- [ ] Pause, switch apps, come back: does it resume where you left off?
+- [ ] Airplane mode for a few seconds mid-recording: does pressing Play again recover?
+- [ ] Sung Compline opens the YouTube app (or Safari) at the right video; what happens when you lock the screen.
+- [ ] Spoken Compline keeps playing with the screen locked.
+- [ ] Open the app after midnight: Compline shows last night’s; the rest shows the new day.
+- [ ] Larger Text (Settings → Accessibility → Display & Text Size) and VoiceOver: buttons stay readable and labeled.
