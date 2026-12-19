@@ -17,6 +17,11 @@
     font-family: "Raleway"; src: url("raleway.woff2") format("woff2");
     font-weight: 100 900; font-style: normal; font-display: swap;
   }
+  /* Cinzel: capitals after Roman inscriptions. SIL Open Font License. */
+  @font-face {
+    font-family: "Cinzel"; src: url("cinzel.woff2") format("woff2");
+    font-weight: 500 600; font-style: normal; font-display: swap;
+  }
   :root {
     /* Contrast (WCAG): white on red 13:1; #111 on gold 5.4:1; gold on red 3.7:1. */
     --red: #5e1620; --gold: #ae812b;
@@ -51,20 +56,23 @@
   .candle { width: .8em; height: 1.4em; flex: none; overflow: visible; }
   .candle .glow { display: none; }
   .night .candle .glow { display: inline; }
-  h1 { font-size: 2.2rem; font-weight: 300; letter-spacing: -.03em; line-height: 1.2; margin: .5rem 0 0; }
-  .date { color: var(--muted); margin: .25rem 0 0; }
+  h1 { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(1.4rem, 7.3vw, 1.8rem); font-weight: 500;
+       letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
+  /* Rubricated initials, as in a liturgical book. */
+  h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
+  .date { color: var(--muted); margin: .8rem 0 0; }
   /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
-  .ornament { margin: .6rem 0 1.1rem; }
+  .ornament { margin: .85rem 0 1.4rem; }
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
   .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
   .ornament .rule span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.1rem; line-height: 1; }
   .ornament .verse { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-                     font-style: italic; color: var(--rubric); margin: .5rem 0 0; }
+                     font-style: italic; color: var(--rubric); margin: .7rem 0 0; }
   .ornament .verse-en { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
                         color: var(--muted); font-size: .9rem; margin: 0; }
   .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
-  .litday { margin: 0 0 1.5rem; }
+  .litday { margin: 0 0 1.75rem; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
   .litday .name { display: flex; align-items: baseline; gap: .5rem; }
@@ -162,7 +170,7 @@
       <g stroke="var(--gold)" stroke-width="2.6" fill="none" stroke-linecap="round"><!-- Chi-Rho -->
         <path d="M18 31V9h4.5a5 5 0 0 1 0 10H18"/><path d="M11.5 15.5l13 13M24.5 15.5l-13 13"/>
       </g>
-    </svg>Today’s Prayers</h1>
+    </svg><span><span class="cap">T</span>oday’s <span class="cap">P</span>rayers</span></h1>
   <p class="date" id="date" aria-live="polite"></p>
   <div class="ornament">
     <div class="rule" aria-hidden="true"><span>&#x2720;&#xFE0E;</span></div>

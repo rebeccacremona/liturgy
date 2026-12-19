@@ -79,3 +79,9 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 - [ ] Spoken Compline keeps playing with the screen locked.
 - [ ] Open the app after midnight: Compline shows last night’s; the rest shows the new day.
 - [ ] Larger Text (Settings → Accessibility → Display & Text Size) and VoiceOver: buttons stay readable and labeled.
+
+## Fonts
+
+Both fonts are served from this site, so the page never contacts a font service.
+
+- **Raleway** (body text) and **Cinzel** (the heading): SIL Open Font License, from Google Fonts.
