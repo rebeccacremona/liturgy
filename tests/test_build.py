@@ -164,6 +164,30 @@ class LiturgicalCalendar(unittest.TestCase):
         self.assertEqual(self.d["2027-03-28"]["season"], "Easter")
 
 
+class MarianAntiphon(unittest.TestCase):
+    def setUp(self):
+        self.d = {**build.parse_litcal(load("litcal-2026.json")),
+                  **build.parse_litcal(load("litcal-2027.json"))}
+
+    def ant(self, y, m, d):
+        return build.antiphon_for(dt.date(y, m, d), self.d)
+
+    def test_by_season(self):
+        self.assertEqual(self.ant(2026, 12, 19), ("alma", None))      # Advent
+        self.assertEqual(self.ant(2027, 1, 5), ("alma", None))        # Christmas
+        self.assertEqual(self.ant(2027, 1, 11), ("salve", "alma"))    # Ordinary Time, before Feb 2
+        self.assertEqual(self.ant(2026, 11, 26), ("salve", None))
+        self.assertEqual(self.ant(2027, 3, 25), ("ave", None))        # Holy Thursday
+        self.assertEqual(self.ant(2026, 5, 14), ("regina", None))
+
+    def test_saturday_night_belongs_to_sunday(self):
+        self.assertEqual(self.ant(2026, 11, 28), ("alma", None))      # eve of Advent
+        self.assertEqual(self.ant(2027, 3, 27), ("regina", None))     # Holy Saturday night
+
+    def test_unknown_without_calendar(self):
+        self.assertEqual(build.antiphon_for(dt.date(2026, 12, 19), {}), (None, None))
+
+
 class Assemble(unittest.TestCase):
     def test_missing_rows_stay_in_place_and_never_borrow_another_day(self):
         do = build.parse_divineoffice(load("divineoffice.xml"))

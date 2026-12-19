@@ -12,6 +12,16 @@
 "liturgical_season": "ADVENT"
 },
 {
+"event_key": "Advent1",
+"name": "First Sunday of Advent",
+"color": [
+"purple"
+],
+"grade": 7,
+"date": "2026-11-29T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
 "event_key": "AdventWeekday2Thursday",
 "name": "Thursday of the 2nd Week of Advent",
 "color": [

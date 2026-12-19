@@ -41,14 +41,15 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 | Compline (spoken) | Divine Office Night Prayer | Same feed and date rule as the Invitatory. | Plays in the page. |
 | Compline (Latin chant) | Le Barroux, `barrouxchant.com/podcast.rss` | The title reads `Compline for 2026-12-18`. | Traditional monastic Compline of the Abbaye Sainte-Madeleine du Barroux, recorded from the abbey’s livestream by an independent project (not the abbey). Plays in the page. Optional feed. |
 | Day and color | Liturgical Calendar API, `litcal.johnromanodorazio.com`, US calendar | One file per *liturgical* year (2027 runs from Advent 2026). The day is the highest-ranked celebration, skipping vigil Masses. If nothing outranks an optional memorial, the weekday is shown and the memorials are listed. | Optional source. Ascension and Epiphany on Sunday, as in Boston. The Archdiocese of Boston’s own proper days are not included. |
-| Salve Regina | Nashville Dominican Sisters (Dominican Sisters of St. Cecilia); Washington Dominican friars | Fixed links: their 2016 album track on SoundCloud and a 2013 video on Vimeo; also the Dominican House of Studies friars’ recording (album *Ave Maria*, 2014) on YouTube. | Opens outside the app. |
+| Marian antiphon | Fixed links, chosen by the season of that night’s Compline | Alma Redemptoris Mater in Advent and Christmas, Ave Regina caelorum in Lent, Regina caeli in Easter, Salve Regina in Ordinary Time. Saturday night takes Sunday’s season (the eve of Advent gets the Alma). Until February 2 the Alma is also offered, by older custom. | The Salve Regina is offered every night, as Dominicans sing it: Nashville Dominican Sisters (2016 album track on SoundCloud, 2013 video on Vimeo) and the Dominican House of Studies friars (YouTube). Seasonal recordings: the friars (chant album *Ave Maria*, 2014, on Apple Music; other albums on YouTube), the Benedictines of Mary, Queen of Apostles, and the Norbertines of St. Michael’s Abbey (YouTube). Opens outside the app. |
 
 Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a large **Compline (sung)** button at the top opens tonight’s Sing the Hours video in one tap; it is hidden during the day and when browsing other dates.
 
 ## Known gaps
 
 - **Sung Compline with the screen locked**: YouTube stops in the background unless you have YouTube Premium. The Le Barroux Latin chant and the spoken Divine Office version play in the page. The Sing the Hours members area (Podia) was not checked.
-- **Marian antiphon**: the Compline videos were recorded in October 2023. Their closing antiphon probably fits Ordinary Time, not Advent, Christmas, Lent or Easter. Not verified.
+- **Marian antiphon in the videos**: the Sing the Hours Compline videos were recorded in October 2023, so their closing antiphon probably fits Ordinary Time. The page offers the season’s antiphon separately, under Compline.
+- **Apple Music**: the friars’ chant album plays in full only with a subscription.
 - **Lauds and Vespers ahead**: Sing the Hours posts about a day ahead, so “Next” shows those rows as *Not posted yet* beyond tomorrow.
 - **Rare Mass dates** (e.g. Easter Vigil, Pentecost’s extended vigil) show a menu with no default if the labels don’t make the main Mass clear.
 

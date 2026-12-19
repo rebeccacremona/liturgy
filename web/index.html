@@ -191,12 +191,41 @@ const SLOTS = [
   { id: "compline", name: "Compline", source: "Sing the Hours" },
 ];
 
-// Dominican Sisters of St. Cecilia (Nashville Dominicans), on their own accounts:
-// audio from their 2016 album (SoundCloud) and a 2013 video (Vimeo).
-const SALVE_REGINA_AUDIO = "https://soundcloud.com/nashville-dominicans/5-salve-regina";
-const SALVE_REGINA_VIDEO = "https://vimeo.com/78790623";
-// Friars of the Dominican House of Studies, Washington (album "Ave Maria", 2014), on YouTube.
-const SALVE_REGINA_FRIARS = "https://www.youtube.com/watch?v=PwM3C0_WpTw";
+// Marian antiphons after Compline. Each option is [source, what, url].
+// Sources (checked 2026-12-19):
+// - Nashville Dominicans (Dominican Sisters of St. Cecilia), on their own accounts:
+//   audio from their 2016 album (SoundCloud) and a 2013 video (Vimeo).
+// - Dominican House of Studies, Washington: chant album "Ave Maria" (2014),
+//   Apple Music only; "Christ Was Born to Save" (2016) and "Gaudeamus" (2015)
+//   on the publisher's YouTube channel; Salve Regina on DominicanaVideo.
+// - Benedictines of Mary, Queen of Apostles, on their YouTube channel.
+// - Norbertines of St. Michael's Abbey, on their YouTube channel.
+const FRIARS = "Dominican friars, Washington", BENEDICTINES = "Benedictines of Mary";
+const AM = "https://music.apple.com/us/album/940836485?i=", YT = "https://www.youtube.com/watch?v=";
+const ANTIPHONS = {
+  salve: { name: "Salve Regina", options: [
+    ["Nashville Dominicans", "Audio · opens SoundCloud ↗", "https://soundcloud.com/nashville-dominicans/5-salve-regina"],
+    ["Nashville Dominicans", "Video · opens Vimeo ↗", "https://vimeo.com/78790623"],
+    [FRIARS, "Audio · opens YouTube ↗", YT + "PwM3C0_WpTw"]] },
+  alma: { name: "Alma Redemptoris Mater", when: "Advent and Christmas", options: [
+    [FRIARS, "Chant · opens Apple Music ↗", AM + "940836529"],
+    [FRIARS, "Christmas album · opens YouTube ↗", YT + "EdTPI6X2Rqk"],
+    [BENEDICTINES, "Chant · opens YouTube ↗", YT + "O2f_TGTDfAg"]] },
+  ave: { name: "Ave Regina caelorum", when: "Lent", options: [
+    [FRIARS, "Chant · opens Apple Music ↗", AM + "940836530"],
+    [FRIARS, "Gaudeamus album · opens YouTube ↗", YT + "y11-6W2fEec"],
+    [BENEDICTINES, "Polyphony, Aichinger · opens YouTube ↗", YT + "x6nl6_f7tFg"]] },
+  regina: { name: "Regina caeli", when: "Easter", options: [
+    [FRIARS, "Chant · opens Apple Music ↗", AM + "940836531"],
+    [BENEDICTINES, "Setting by Mother Cecilia · opens YouTube ↗", YT + "8ZK_qAA5VQc"],
+    ["Norbertines, St. Michael’s Abbey", "Audio · opens YouTube ↗", YT + "x6D56PxaHwA"]] },
+};
+function antiphonBlock(key, heading) {
+  const a = ANTIPHONS[key];
+  return [el("p", { class: "subhead" }, heading),
+    el("div", { class: "actions" }, a.options.map(([src, what, url]) =>
+      optLink(url, src, what, `${src}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))];
+}
 
 // Red wax, gold rim and flame; a soft radial glow in dark mode. No animation.
 const CANDLE_SVG = `<svg class="candle" viewBox="0 0 24 42" aria-hidden="true" focusable="false">
@@ -322,14 +351,20 @@ function renderRow(slot, day, iso) {
       }
       notes.push("“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium.");
     }
-    after.push(el("p", { class: "subhead" }, "After Compline: Salve Regina"),
-      el("div", { class: "actions" },
-        optLink(SALVE_REGINA_AUDIO, "Nashville Dominicans", "Audio · opens SoundCloud ↗",
-          "Nashville Dominican Sisters: Salve Regina audio on SoundCloud"),
-        optLink(SALVE_REGINA_VIDEO, "Nashville Dominicans", "Video · opens Vimeo ↗",
-          "Nashville Dominican Sisters: Salve Regina video on Vimeo"),
-        optLink(SALVE_REGINA_FRIARS, "Dominican friars, Washington", "Audio · opens YouTube ↗",
-          "Dominican friars of Washington: Salve Regina on YouTube")));
+    // The season's antiphon first; Dominicans sing the Salve every night,
+    // so it is always offered.
+    const ant = c && ANTIPHONS[c.antiphon] && c.antiphon !== "salve" ? c.antiphon : null;
+    if (ant) {
+      after.push(...antiphonBlock(ant, `After Compline: ${ANTIPHONS[ant].name} · ${ANTIPHONS[ant].when}`),
+        ...antiphonBlock("salve", "Or the Salve Regina, as Dominicans sing it every night"));
+    } else {
+      after.push(...antiphonBlock("salve", "After Compline: Salve Regina"));
+      if (c && c.antiphon_older)
+        after.push(...antiphonBlock(c.antiphon_older,
+          `Or, by older custom until February 2: ${ANTIPHONS[c.antiphon_older].name}`));
+    }
+    if (after.some(n => n.textContent && n.textContent.includes("Apple Music")))
+      after.push(el("p", { class: "note" }, "Apple Music plays the whole track only with a subscription."));
   } else {
     const recs = day[slot.id] || [];
     if (!recs.length) {

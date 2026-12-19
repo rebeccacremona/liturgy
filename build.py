@@ -314,6 +314,26 @@ def compline_for(date, do_day):
     }
 
 
+ANTIPHON_BY_SEASON = {"Advent": "alma", "Christmas": "alma", "Lent": "ave",
+                      "Easter Triduum": "ave", "Easter": "regina", "Ordinary Time": "salve"}
+
+
+def antiphon_for(date, litcal):
+    """The Marian antiphon after Compline on the night of `date`, by season
+    (current Liturgy of the Hours). Saturday night is Night Prayer I of
+    Sunday, so it takes Sunday's season: the eve of Advent gets the Alma,
+    Holy Saturday night the Regina caeli. Returns (antiphon, older_custom):
+    older_custom is "alma" in Ordinary Time up to Feb 2, when the Alma was
+    traditionally kept until Candlemas. (None, None) if the season is unknown."""
+    lit = litcal.get(date.isoformat())
+    nxt = litcal.get((date + dt.timedelta(days=1)).isoformat())
+    if nxt and date.weekday() == 5:
+        lit = nxt
+    key = ANTIPHON_BY_SEASON.get((lit or {}).get("season"))
+    older = "alma" if key == "salve" and (date.month, date.day) <= (2, 2) else None
+    return key, older
+
+
 def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
     barroux, commuter, litcal = barroux or {}, commuter or {}, litcal or {}
     days = {}
@@ -334,7 +354,8 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
                        "scriptural": ROSARY[mysteries][1],
                        "commuter": commuter.get(iso)},
             "vespers": d_sth.get("vespers", []),
-            "compline": {**compline_for(date, d_do), "latin": barroux.get(iso)},
+            "compline": {**compline_for(date, d_do), "latin": barroux.get(iso),
+                         **dict(zip(("antiphon", "antiphon_older"), antiphon_for(date, litcal)))},
         }
     return days
 
