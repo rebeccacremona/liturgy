@@ -52,7 +52,8 @@
   h1 { display: flex; align-items: center; gap: .6rem; }
   /* Sized to the enlarged initials, and centered on the capitals rather than the line box. */
   .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
-  h1 { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(1.4rem, 7.3vw, 1.8rem); font-weight: 500;
+  /* Sized to fill the line on any phone: the heading is about 11 times its font size wide. */
+  h1 { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.2rem); font-weight: 500;
        letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
