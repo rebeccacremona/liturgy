@@ -47,11 +47,21 @@ class DivineOffice(unittest.TestCase):
 
     def test_text_links_per_hour(self):
         t = self.d["2026-12-18"]["text"]
-        self.assertEqual(sorted(t), ["compline", "invitatory", "lauds", "readings", "vespers"])
+        self.assertEqual(sorted(t), ["compline", "invitatory", "lauds", "midafternoon", "midday",
+                                     "midmorning", "readings", "vespers"])
         self.assertIn("prayer=MorningPrayer", t["lauds"])
         self.assertIn("prayer=EveningPrayer", t["vespers"])
         # Text is offered even when the recording is missing.
         self.assertIn("octave-sun-np2", self.d["2026-12-27"]["text"]["compline"])
+
+    def test_daytime_hours(self):
+        day = self.d["2026-12-18"]
+        self.assertIn("prayer=MidmorningPrayer", day["midmorning"][0]["audio"])
+        self.assertIn("prayer=MiddayPrayer", day["midday"][0]["audio"])
+        self.assertEqual(day["midafternoon"][0]["duration"], "8:16")
+        days = build.assemble(dt.date(2026, 12, 18), self.d, {}, {})
+        self.assertEqual(len(days["2026-12-18"]["daytime"]["midday"]), 1)
+        self.assertEqual(days["2026-12-19"]["daytime"]["midday"], [])
 
     def test_compline_fallback_is_marked(self):
         c = build.compline_for(dt.date(2026, 12, 27), self.d.get("2026-12-27"))

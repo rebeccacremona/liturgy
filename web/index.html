@@ -192,6 +192,8 @@ const SLOTS = [
   { id: "mass", name: "Mass Readings", source: "USCCB", feed: "usccb",
     page: "https://bible.usccb.org/podcasts/audio" },
   { id: "rosary", name: "Rosary", source: "Rosary Army" },
+  { id: "daytime", name: "Daytime Prayer", source: "Divine Office", feed: "divineoffice",
+    page: "https://divineoffice.org/" },
   { id: "vespers", name: "Vespers", source: "Sing the Hours", feed: "singthehours",
     page: "https://www.singthehours.org/listen" },
   { id: "compline", name: "Compline", source: "Sing the Hours" },
@@ -348,6 +350,24 @@ function renderRow(slot, day, iso) {
                                          : "No Daily Commuter Rosary was found for this date.");
     }
     actions = preferredFirst("rosary", actions);
+  } else if (slot.id === "daytime") {
+    // Pray one of the three, or all; each is its own recording.
+    const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
+                   ["midafternoon", "Midafternoon", "Nones"]];
+    const dt = day.daytime || {}, missing = [], texts = [];
+    for (const [id, name, latin] of HOURS) {
+      const rec = (dt[id] || [])[0];
+      if (rec) actions.push(playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`,
+        artist: "Divine Office" }, null, { src: `${name} · ${latin}`,
+        what: ["Spoken", mins(rec.duration), "plays here"].filter(Boolean).join(" · ") }));
+      else missing.push(name);
+      const t = (day.text || {})[id];
+      if (t) texts.push(" ", el("a", { href: t, target: "_blank", rel: "noopener",
+        "aria-label": `Text of ${name} Prayer at Divine Office (leaves this app)` }, name + " ↗"));
+    }
+    if (!actions.length) { actions.push(missingStatus(slot, iso)); actions.push(providerLink(slot)); }
+    else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
+    meta = [slot.source, ...(texts.length ? [" · Text:", ...texts] : [])];
   } else if (slot.id === "compline") {
     const cd = complineDate(), c = (data.days[cd] || {}).compline;
     title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;

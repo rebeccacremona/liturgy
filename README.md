@@ -1,6 +1,6 @@
 # Today’s Prayers
 
-A one-page site with the day’s prayer recordings in this order: Invitatory, Lauds, Office of Readings, Mass Readings, Rosary, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own.
+A one-page site with the day’s prayer recordings in this order: Invitatory, Lauds, Office of Readings, Mass Readings, Rosary, Daytime Prayer, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own.
 
 How it works: `build.py` reads the publishers’ public podcast feeds every few hours, matches each recording to the **prayer date** (never the upload date), and writes `site/data.json`. The page works out today in Boston time when you open it. It is a static site with no server, no accounts and no audio copies; every Play button streams from the publisher.
 
@@ -32,7 +32,8 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 
 | Row | Feed | Match rule | Notes |
 |---|---|---|---|
-| Invitatory, Office of Readings | `divineoffice.org/feed/podcast/` | The audio URL carries `prayer=Invitatory` / `prayer=OfficeOfReadings` and `date=YYYYMMDD`. | Posted ~10 days ahead. The feed holds all Hours for each date; other Hours are ignored. |
+| Invitatory, Office of Readings | `divineoffice.org/feed/podcast/` | The audio URL carries `prayer=Invitatory` / `prayer=OfficeOfReadings` and `date=YYYYMMDD`. | Posted ~10 days ahead. The feed holds all Hours for each date; its Morning and Evening Prayer audio are not used (Sing the Hours covers those). |
+| Daytime Prayer | Divine Office, same feed | `prayer=MidmorningPrayer` / `MiddayPrayer` / `MidafternoonPrayer` and the date. | Three buttons (Terce, Sext, Nones): pray one or all. |
 | Lauds, Vespers | Sing the Hours, `feeds.castos.com/x8g54` | The title reads `Divine Office 12.19.26 \| Saturday Morning Prayer \| Lauds`; Vespers may be `Vespers I` / `Vespers II`. | Posted only about a day ahead; the feed keeps about 12 days. No Compline in this feed. |
 | Mass Readings | USCCB on SoundCloud | The title reads `…for December 19, 2026`, optionally `- Day`, `- Vigil`, `- Night`, `- Dawn`, etc. | Posted ~6 weeks ahead. Several recordings on a date → a menu. Default is **Day**; on days like Thanksgiving, the ordinary **Weekday** readings. A Thursday “Ascension” recording is flagged, since Boston keeps Ascension on Sunday. |
 | Rosary | Rosary Army, fixed files from `rosaryarmy.com/pray/` | By weekday: Joyful Mon/Sat, Sorrowful Tue/Fri, Glorious Wed/Sun, Luminous Thu. | Standard and Scriptural buttons. |

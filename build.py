@@ -101,11 +101,15 @@ def norm_duration(d):
 
 # ---------------------------------------------------------------- Divine Office
 DO_PRAYERS = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
-              "NightPrayer": "nightprayer"}
+              "MidmorningPrayer": "midmorning", "MiddayPrayer": "midday",
+              "MidafternoonPrayer": "midafternoon", "NightPrayer": "nightprayer"}
+DAYTIME = ["midmorning", "midday", "midafternoon"]
 # Read-along text pages, by the row they serve. Sing the Hours sings the same
 # US translation, so Lauds and Vespers link to Divine Office's text too.
 DO_TEXT = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
-           "MorningPrayer": "lauds", "EveningPrayer": "vespers", "NightPrayer": "compline"}
+           "MorningPrayer": "lauds", "MidmorningPrayer": "midmorning", "MiddayPrayer": "midday",
+           "MidafternoonPrayer": "midafternoon", "EveningPrayer": "vespers",
+           "NightPrayer": "compline"}
 
 
 def do_prayer_date(url):
@@ -371,6 +375,7 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
                        "standard": ROSARY[mysteries][0],
                        "scriptural": ROSARY[mysteries][1],
                        "commuter": commuter.get(iso)},
+            "daytime": {h: d_do.get(h, []) for h in DAYTIME},
             "vespers": d_sth.get("vespers", []),
             "compline": {**compline_for(date, d_do), "latin": barroux.get(iso),
                          **dict(zip(("antiphon", "antiphon_older"), antiphon_for(date, litcal)))},
