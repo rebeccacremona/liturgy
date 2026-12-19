@@ -113,6 +113,15 @@
   .opt .what { font-family: "Raleway", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
                font-size: .85rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
   .compline-cta.opt { align-items: center; text-align: center; }
+  /* Daytime Prayer: one row per Hour, its recording and a button for its text. */
+  .hour { display: flex; gap: .6rem; flex: 1 1 100%; }
+  .hour .opt { flex: 1 1 auto; }
+  .hour .textbtn { flex: none; align-self: stretch; padding: 0 .85rem; }
+  @media (max-width: 360px) {
+    .hour { gap: .45rem; }
+    .hour .opt { padding: .5rem .7rem; }
+    .hour .textbtn { padding: 0 .5rem; letter-spacing: .04em; }
+  }
   .subhead { font-size: .85rem; color: var(--muted); margin: 1.75rem 0 .6rem; }
   /* The Marian antiphon after Compline: its own small heading. */
   .antiphon-head { margin: 2.25rem 0 .7rem; }
@@ -425,7 +434,7 @@ function playButton(track, label = "Play", opt = null) {
                       el("span", { class: "what" }, playing ? "Pause" : idle)]
                    : [playing ? "Pause" : label];
   return el("button", {
-    type: "button", class: "primary play" + (opt ? " opt" : ""), "data-src": track.src,
+    type: "button", class: (opt && opt.quiet ? "" : "primary ") + "play" + (opt ? " opt" : ""), "data-src": track.src,
     "data-label": idle, "data-title": track.title,
     "aria-label": `${playing ? "Pause" : "Play"}: ${track.title}`,
     onclick: () => playTrack(track),
@@ -532,23 +541,31 @@ function renderRow(slot, day, iso) {
     }
     actions = preferredFirst("rosary", actions);
   } else if (slot.id === "daytime") {
-    // Pray one of the three, or all; each is its own recording.
+    // Pray one of the three, or all; each is its own recording, with its text beside it.
+    // Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
     const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
-                   ["midafternoon", "Midafternoon", "Nones"]];
-    const dt = day.daytime || {}, missing = [], texts = [];
+                   ["midafternoon", "Midafternoon", "None"]];
+    const now = bostonNow();
+    const nowHour = iso !== now.iso ? null : now.hour < 12 ? "midmorning" : now.hour < 15 ? "midday" : "midafternoon";
+    const dt = day.daytime || {}, missing = [];
     for (const [id, name, latin] of HOURS) {
-      const rec = (dt[id] || [])[0];
-      if (rec) actions.push(playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`,
-        artist: "Divine Office" }, null, { src: `${name} · ${latin}`,
-        what: ["Spoken", mins(rec.duration), "plays here"].filter(Boolean).join(" · ") }));
-      else missing.push(name);
-      const t = (day.text || {})[id];
-      if (t) texts.push(" ", el("a", { href: t, target: "_blank", rel: "noopener",
-        "aria-label": `Text of ${name} Prayer at Divine Office (leaves this app)` }, name + " ↗"));
+      const rec = (dt[id] || [])[0], t = (day.text || {})[id];
+      const textBtn = t && el("a", { class: "btn textbtn", href: t, target: "_blank", rel: "noopener",
+        "aria-label": `Text of ${name} Prayer at Divine Office (leaves this app)` }, "Text ↗");
+      if (rec) actions.push(el("div", { class: "hour" },
+        playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" }, null,
+          { src: `${name} · ${latin}`, quiet: id !== nowHour,
+            what: ["Spoken", mins(rec.duration), "plays here"].filter(Boolean).join(" · ") }),
+        textBtn));
+      else {
+        missing.push(name);
+        if (t) actions.push(el("div", { class: "hour" },
+          optLink(t, `${name} · ${latin}`, "Text only · opens Divine Office ↗", `Text of ${name} Prayer at Divine Office`)));
+      }
     }
     if (!actions.length) { actions.push(missingStatus(slot, iso)); actions.push(providerLink(slot)); }
     else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
-    meta = [slot.source, ...(texts.length ? [" · Text:", ...texts] : [])];
+    meta = `${slot.source} · pray one, or all three`;
   } else if (slot.id === "compline") {
     const cd = complineDate(), c = (data.days[cd] || {}).compline;
     title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
