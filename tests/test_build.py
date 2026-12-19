@@ -127,6 +127,43 @@ class CommuterRosary(unittest.TestCase):
         self.assertIsNone(days["2026-12-19"]["compline"]["latin"])
 
 
+class LiturgicalCalendar(unittest.TestCase):
+    def setUp(self):
+        self.d = {**build.parse_litcal(load("litcal-2026.json")),
+                  **build.parse_litcal(load("litcal-2027.json"))}
+
+    def test_years_needed_cross_advent(self):
+        self.assertEqual(build.litcal_years(dt.date(2026, 12, 16), dt.date(2027, 1, 9)), [2026, 2027])
+        self.assertEqual(build.litcal_years(dt.date(2026, 6, 1), dt.date(2026, 6, 25)), [2026])
+
+    def test_vigil_mass_does_not_replace_the_day(self):
+        self.assertEqual(self.d["2026-12-19"]["name"], "Saturday of the 3rd Week of Advent")
+        self.assertEqual(self.d["2026-12-24"]["season"], "Advent")
+
+    def test_rose_and_solemnity(self):
+        self.assertEqual(self.d["2026-12-13"]["color"], "rose")
+        self.assertEqual((self.d["2026-12-25"]["name"], self.d["2026-12-25"]["color"]), ("Christmas", "white"))
+        self.assertEqual(self.d["2026-12-26"]["color"], "red")  # St Stephen outranks Holy Family's vigil
+
+    def test_weekday_with_optional_memorials(self):
+        d = self.d["2026-12-29"]
+        self.assertEqual(d["name"], "5th Day of the Octave of Christmas")
+        self.assertEqual(d["also"], ["Saint Thomas Becket, Bishop and Martyr"])
+        tg = self.d["2026-11-26"]
+        self.assertEqual((tg["color"], tg["also"]), ("green", ["Thanksgiving"]))  # "[ USA ]" removed
+
+    def test_memorial_and_feast_win(self):
+        self.assertEqual(self.d["2026-12-14"]["name"], "Saint John of the Cross, Priest and Doctor of the Church")
+        self.assertEqual(self.d["2026-12-14"]["also"], [])
+        self.assertEqual(self.d["2026-05-14"]["color"], "red")      # St Matthias
+        self.assertEqual(self.d["2026-05-17"]["name"], "Ascension")  # Sunday in Boston
+
+    def test_triduum(self):
+        self.assertEqual(self.d["2027-03-25"]["name"], "Holy Thursday")
+        self.assertEqual(self.d["2027-03-25"]["season"], "Easter Triduum")
+        self.assertEqual(self.d["2027-03-28"]["season"], "Easter")
+
+
 class Assemble(unittest.TestCase):
     def test_missing_rows_stay_in_place_and_never_borrow_another_day(self):
         do = build.parse_divineoffice(load("divineoffice.xml"))

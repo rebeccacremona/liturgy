@@ -1,0 +1,64 @@
+{
+"litcal": [
+{
+"event_key": "StMatthiasAp",
+"name": "Saint Matthias the Apostle",
+"color": [
+"red"
+],
+"grade": 4,
+"date": "2026-05-14T00:00:00+00:00",
+"liturgical_season": "EASTER"
+},
+{
+"event_key": "Ascension",
+"name": "Ascension",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2026-05-17T00:00:00+00:00",
+"liturgical_season": "EASTER"
+},
+{
+"event_key": "OrdWeekday34Thursday",
+"name": "Thursday of the 34th Week of Ordinary Time",
+"color": [
+"green"
+],
+"grade": 0,
+"date": "2026-11-26T00:00:00+00:00",
+"liturgical_season": "ORDINARY_TIME"
+},
+{
+"event_key": "ThanksgivingDay",
+"name": "[ USA ] Thanksgiving",
+"color": [
+"white"
+],
+"grade": 2,
+"date": "2026-11-26T00:00:00+00:00",
+"liturgical_season": "ORDINARY_TIME"
+},
+{
+"event_key": "OrdWeekday34Saturday",
+"name": "Saturday of the 34th Week of Ordinary Time",
+"color": [
+"green"
+],
+"grade": 0,
+"date": "2026-11-28T00:00:00+00:00",
+"liturgical_season": "ORDINARY_TIME"
+},
+{
+"event_key": "SatMemBVM19",
+"name": "Saturday Memorial of the Blessed Virgin Mary",
+"color": [
+"white"
+],
+"grade": 2,
+"date": "2026-11-28T00:00:00+00:00",
+"liturgical_season": "ORDINARY_TIME"
+}
+]
+}

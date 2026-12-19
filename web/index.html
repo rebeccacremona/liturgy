@@ -48,6 +48,15 @@
   .night .candle .glow { display: inline; }
   h1 { font-size: 2.2rem; font-weight: 300; letter-spacing: -.03em; line-height: 1.2; margin: .5rem 0 0; }
   .date { color: var(--muted); margin: .25rem 0 1.25rem; }
+  .date:has(+ .litday:not(:empty)) { margin-bottom: .1rem; }
+  .litday { margin: 0 0 1.25rem; }
+  .litday:empty { display: none; }
+  .litday p { margin: 0; }
+  .litday .name { display: flex; align-items: baseline; gap: .5rem; }
+  .litday .sub { color: var(--muted); font-size: .85rem; margin: 0; }
+  /* Vestment color: a dot with a hairline ring, so white shows on white. */
+  .swatch { width: .8em; height: .8em; border-radius: 50%; flex: none; align-self: center;
+            border: 1px solid var(--field); }
   nav.days { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
   button, .btn {
     font: inherit; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
@@ -106,6 +115,7 @@
       </g>
     </svg>Today’s Prayers</h1>
   <p class="date" id="date" aria-live="polite"></p>
+  <div class="litday" id="litday"></div>
   <nav class="days" aria-label="Change day">
     <button id="prev" type="button" aria-label="Previous day">‹ Previous</button>
     <button id="today" type="button" hidden>Today</button>
@@ -199,6 +209,10 @@ const CANDLE_SVG = `<svg class="candle" viewBox="0 0 24 42" aria-hidden="true" f
   <rect x="6.5" y="16" width="11" height="24" rx="1.5" fill="var(--red)" stroke="var(--gold)" stroke-width="1"/>
   <path d="M6.5 19.5h11" stroke="var(--gold)" stroke-width=".8" opacity=".6"/>
 </svg>`;
+
+// Liturgical colors, readable as dots on both backgrounds.
+const LIT_COLORS = { purple: ["#5b3a8c", "Violet"], rose: ["#d48aa0", "Rose"], white: ["#fbfaf5", "White"],
+  red: ["#b3202e", "Red"], green: ["#2e6b3a", "Green"], black: ["#000", "Black"], gold: ["#ae812b", "Gold"] };
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -355,6 +369,15 @@ function render() {
   document.documentElement.classList.toggle("night",
     matchMedia("(prefers-color-scheme: dark)").matches || now.hour >= 20 || now.hour < 5);
   $("date").textContent = longDate(viewDate);
+  const lit = (data.days[viewDate] || {}).liturgical, litEl = $("litday");
+  litEl.replaceChildren();
+  if (lit) {
+    const [hex, word] = LIT_COLORS[lit.color] || [null, null];
+    litEl.append(el("p", { class: "name" },
+        hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null, lit.name),
+      el("p", { class: "sub" }, [lit.season, word].filter(Boolean).join(" · ")),
+      ...(lit.also.length ? [el("p", { class: "sub" }, "Also: " + lit.also.join("; "))] : []));
+  }
   $("today").hidden = viewDate === now.iso;
   const day = data.days[viewDate];
   const banner = $("banner"); banner.replaceChildren();
@@ -395,7 +418,8 @@ function render() {
     el("a", { href: "https://www.barroux.org/" }, "Abbaye Sainte-Madeleine du Barroux"),
     " (via ", el("a", { href: "https://barrouxchant.com/" }, "barrouxchant.com"), "), ",
     el("a", { href: "https://nashvilledominican.org/" }, "Nashville Dominicans"), ", ",
-    el("a", { href: "https://www.dominicanajournal.org/" }, "Dominican friars"), ".");
+    el("a", { href: "https://www.dominicanajournal.org/" }, "Dominican friars"), ". ",
+    "Calendar: ", el("a", { href: "https://litcal.johnromanodorazio.com/" }, "Liturgical Calendar API"), " (USA).");
 }
 
 // ---------- player: one track at a time, never auto-advances ----------

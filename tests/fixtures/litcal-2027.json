@@ -1,0 +1,576 @@
+{
+"litcal": [
+{
+"event_key": "Advent1_vigil",
+"name": "First Sunday of Advent Vigil Mass",
+"color": [
+"purple"
+],
+"grade": 7,
+"date": "2026-11-28T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekday2Thursday",
+"name": "Thursday of the 2nd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-10T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "OurLadyOfLoreto",
+"name": "Blessed Virgin Mary of Loreto",
+"color": [
+"white"
+],
+"grade": 2,
+"date": "2026-12-10T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekday2Friday",
+"name": "Friday of the 2nd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-11T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "StDamasusIPope",
+"name": "Saint Damasus I, Pope",
+"color": [
+"white"
+],
+"grade": 2,
+"date": "2026-12-11T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "OurLadyOfGuadalupe",
+"name": "[ USA ] Our Lady of Guadalupe",
+"color": [
+"white"
+],
+"grade": 4,
+"date": "2026-12-12T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "Advent3_vigil",
+"name": "Third Sunday of Advent (Gaudete) Vigil Mass",
+"color": [
+"rose",
+"purple"
+],
+"grade": 7,
+"date": "2026-12-12T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "Advent3",
+"name": "Third Sunday of Advent (Gaudete)",
+"color": [
+"rose",
+"purple"
+],
+"grade": 7,
+"date": "2026-12-13T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "StJohnCross",
+"name": "Saint John of the Cross, Priest and Doctor of the Church",
+"color": [
+"white"
+],
+"grade": 3,
+"date": "2026-12-14T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekday3Tuesday",
+"name": "Tuesday of the 3rd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-15T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekday3Wednesday",
+"name": "Wednesday of the 3rd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-16T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec17",
+"name": "Thursday of the 3rd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-17T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec18",
+"name": "Friday of the 3rd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-18T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec19",
+"name": "Saturday of the 3rd Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-19T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "Advent4_vigil",
+"name": "Fourth Sunday of Advent Vigil Mass",
+"color": [
+"purple"
+],
+"grade": 7,
+"date": "2026-12-19T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "Advent4",
+"name": "Fourth Sunday of Advent",
+"color": [
+"purple"
+],
+"grade": 7,
+"date": "2026-12-20T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec21",
+"name": "Monday of the 4th Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-21T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "StPeterCanisius",
+"name": "Saint Peter Canisius, Priest and Doctor of the Church",
+"color": [
+"white"
+],
+"grade": 1,
+"date": "2026-12-21T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec22",
+"name": "Tuesday of the 4th Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-22T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec23",
+"name": "Wednesday of the 4th Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-23T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "StJohnKanty",
+"name": "Saint John of Kanty, Priest",
+"color": [
+"white"
+],
+"grade": 1,
+"date": "2026-12-23T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "AdventWeekdayDec24",
+"name": "Thursday of the 4th Week of Advent",
+"color": [
+"purple"
+],
+"grade": 0,
+"date": "2026-12-24T00:00:00+00:00",
+"liturgical_season": "ADVENT"
+},
+{
+"event_key": "Christmas_vigil",
+"name": "Christmas Vigil Mass",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2026-12-24T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "Christmas",
+"name": "Christmas",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2026-12-25T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StStephenProtomartyr",
+"name": "Saint Stephen, The First Martyr",
+"color": [
+"red"
+],
+"grade": 4,
+"date": "2026-12-26T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "HolyFamily_vigil",
+"name": "Holy Family of Jesus, Mary and Joseph Vigil Mass",
+"color": [
+"white"
+],
+"grade": 5,
+"date": "2026-12-26T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "HolyFamily",
+"name": "Holy Family of Jesus, Mary and Joseph",
+"color": [
+"white"
+],
+"grade": 5,
+"date": "2026-12-27T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "HolyInnocents",
+"name": "The Holy Innocents, Martyrs",
+"color": [
+"red"
+],
+"grade": 4,
+"date": "2026-12-28T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "ChristmasWeekdayDec29",
+"name": "5th Day of the Octave of Christmas",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2026-12-29T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StThomasBecket",
+"name": "Saint Thomas Becket, Bishop and Martyr",
+"color": [
+"white",
+"red"
+],
+"grade": 1,
+"date": "2026-12-29T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "ChristmasWeekdayDec30",
+"name": "6th Day of the Octave of Christmas",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2026-12-30T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "ChristmasWeekdayDec31",
+"name": "7th Day of the Octave of Christmas",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2026-12-31T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StSylvesterIPope",
+"name": "Saint Sylvester I, Pope",
+"color": [
+"white"
+],
+"grade": 1,
+"date": "2026-12-31T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "MaryMotherOfGod_vigil",
+"name": "Mary, Mother of God Vigil Mass",
+"color": [
+"white"
+],
+"grade": 6,
+"date": "2026-12-31T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "MaryMotherOfGod",
+"name": "Mary, Mother of God",
+"color": [
+"white"
+],
+"grade": 6,
+"date": "2027-01-01T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StsBasilGreg",
+"name": "Saints Basil the Great and Gregory Nazianzen, Bishops and Doctors of the Church",
+"color": [
+"white"
+],
+"grade": 3,
+"date": "2027-01-02T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "Epiphany_vigil",
+"name": "Epiphany Vigil Mass",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2027-01-02T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "Epiphany",
+"name": "Epiphany",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2027-01-03T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StElizabethSeton",
+"name": "[ US ] Saint Elizabeth Ann Seton, Religious",
+"color": [
+"white"
+],
+"grade": 3,
+"date": "2027-01-04T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StJohnNeumann",
+"name": "[ US ] Saint John Neumann, Bishop",
+"color": [
+"white"
+],
+"grade": 3,
+"date": "2027-01-05T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "DayAfterEpiphanyWednesday",
+"name": "Wednesday - Christmas Weekday",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2027-01-06T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StAndreBessette",
+"name": "[ US ] Saint Andr\u00e9 Bessette, Religious",
+"color": [
+"white"
+],
+"grade": 2,
+"date": "2027-01-06T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "DayAfterEpiphanyThursday",
+"name": "Thursday - Christmas Weekday",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2027-01-07T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "StRayPenyafort",
+"name": "Saint Raymond of Penyafort, Priest",
+"color": [
+"white"
+],
+"grade": 2,
+"date": "2027-01-07T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "DayAfterEpiphanyFriday",
+"name": "Friday - Christmas Weekday",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2027-01-08T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "DayAfterEpiphanySaturday",
+"name": "Saturday - Christmas Weekday",
+"color": [
+"white"
+],
+"grade": 0,
+"date": "2027-01-09T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "BaptismLord_vigil",
+"name": "Baptism of the Lord Vigil Mass",
+"color": [
+"white"
+],
+"grade": 5,
+"date": "2027-01-09T00:00:00+00:00",
+"is_vigil_mass": true,
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "BaptismLord",
+"name": "Baptism of the Lord",
+"color": [
+"white"
+],
+"grade": 5,
+"date": "2027-01-10T00:00:00+00:00",
+"liturgical_season": "CHRISTMAS"
+},
+{
+"event_key": "OrdWeekday1Monday",
+"name": "Monday of the 1st Week of Ordinary Time",
+"color": [
+"green"
+],
+"grade": 0,
+"date": "2027-01-11T00:00:00+00:00",
+"liturgical_season": "ORDINARY_TIME"
+},
+{
+"event_key": "OrdWeekday1Tuesday",
+"name": "Tuesday of the 1st Week of Ordinary Time",
+"color": [
+"green"
+],
+"grade": 0,
+"date": "2027-01-12T00:00:00+00:00",
+"liturgical_season": "ORDINARY_TIME"
+},
+{
+"event_key": "Lent4",
+"name": "Fourth Sunday of Lent",
+"color": [
+"rose",
+"purple"
+],
+"grade": 7,
+"date": "2027-03-07T00:00:00+00:00",
+"liturgical_season": "LENT"
+},
+{
+"event_key": "HolyThursChrism",
+"name": "Chrism Mass",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2027-03-25T00:00:00+00:00",
+"liturgical_season": "LENT"
+},
+{
+"event_key": "HolyThurs",
+"name": "Holy Thursday",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2027-03-25T00:00:00+00:00",
+"liturgical_season": "EASTER_TRIDUUM"
+},
+{
+"event_key": "GoodFri",
+"name": "Good Friday",
+"color": [
+"red"
+],
+"grade": 7,
+"date": "2027-03-26T00:00:00+00:00",
+"liturgical_season": "EASTER_TRIDUUM"
+},
+{
+"event_key": "EasterVigil",
+"name": "Easter Vigil",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2027-03-27T00:00:00+00:00",
+"liturgical_season": "EASTER_TRIDUUM"
+},
+{
+"event_key": "Easter",
+"name": "Easter Sunday",
+"color": [
+"white"
+],
+"grade": 7,
+"date": "2027-03-28T00:00:00+00:00",
+"liturgical_season": "EASTER"
+}
+]
+}

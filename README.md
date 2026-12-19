@@ -4,6 +4,8 @@ A one-page site with the day’s prayer recordings in this order: Invitatory, La
 
 How it works: `build.py` reads the publishers’ public podcast feeds every few hours, matches each recording to the **prayer date** (never the upload date), and writes `site/data.json`. The page works out today in Boston time when you open it. It is a static site with no server, no accounts and no audio copies; every Play button streams from the publisher.
 
+Under the date, the page shows the day’s celebration and its liturgical color (for example *Saturday of the 3rd Week of Advent · Advent · Violet*), with any optional memorials listed beneath.
+
 ## Setup (about 10 minutes)
 
 1. Create a new **public** repository on your personal GitHub account, e.g. `prayers`. (Free GitHub Pages needs a public repo. It contains only code and links to public recordings.)
@@ -38,6 +40,7 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 | Compline (sung) | Sing the Hours on the Chants & Rants YouTube playlist | Seven videos, Saturday–Friday. Which one is taken from Divine Office’s Night Prayer for that date: `sun-np1` = Saturday form (also eves of solemnities), `sun-np2` = Sunday form (also solemnities), otherwise the named weekday. | Opens YouTube (leaves the app). If Divine Office posts nothing, it falls back to the weekday and says so. |
 | Compline (spoken) | Divine Office Night Prayer | Same feed and date rule as the Invitatory. | Plays in the page. |
 | Compline (Latin chant) | Le Barroux, `barrouxchant.com/podcast.rss` | The title reads `Compline for 2026-12-18`. | Traditional monastic Compline of the Abbaye Sainte-Madeleine du Barroux, recorded from the abbey’s livestream by an independent project (not the abbey). Plays in the page. Optional feed. |
+| Day and color | Liturgical Calendar API, `litcal.johnromanodorazio.com`, US calendar | One file per *liturgical* year (2027 runs from Advent 2026). The day is the highest-ranked celebration, skipping vigil Masses. If nothing outranks an optional memorial, the weekday is shown and the memorials are listed. | Optional source. Ascension and Epiphany on Sunday, as in Boston. The Archdiocese of Boston’s own proper days are not included. |
 | Salve Regina | Nashville Dominican Sisters (Dominican Sisters of St. Cecilia); Washington Dominican friars | Fixed links: their 2016 album track on SoundCloud and a 2013 video on Vimeo; also the Dominican House of Studies friars’ recording (album *Ave Maria*, 2014) on YouTube. | Opens outside the app. |
 
 Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a large **Compline (sung)** button at the top opens tonight’s Sing the Hours video in one tap; it is hidden during the day and when browsing other dates.

@@ -33,7 +33,11 @@ FEEDS = {
     "barroux": "https://barrouxchant.com/podcast.rss",
     "commuter": "https://media.rss.com/dailycommuterrosary/feed.xml",
 }
-OPTIONAL_FEEDS = {"barroux", "commuter"}
+OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
+# The day's celebration and color, US calendar (Ascension and Epiphany on
+# Sunday, as in Boston). One file per *liturgical* year: 2027 runs from
+# Advent 2026 to the Saturday before Advent 2027.
+LITCAL = "https://litcal.johnromanodorazio.com/api/dev/calendar/nation/US/{year}"
 
 # How many days around today to publish. USCCB posts ~6 weeks ahead,
 # Divine Office ~10 days, Sing the Hours ~1 day.
@@ -249,6 +253,51 @@ def parse_commuter(xml_bytes):
     return out
 
 
+# ---------------------------------------------------------- Liturgical calendar
+SEASONS = {"ADVENT": "Advent", "CHRISTMAS": "Christmas", "LENT": "Lent",
+           "EASTER_TRIDUUM": "Easter Triduum", "EASTER": "Easter",
+           "ORDINARY_TIME": "Ordinary Time"}
+
+
+def litcal_years(start, end):
+    """Liturgical years covering start..end. Advent begins Nov 27 at the
+    earliest, so a date from then on may belong to the next year."""
+    years = set()
+    for d in (start, end):
+        years.add(d.year)
+        if (d.month, d.day) >= (11, 27):
+            years.add(d.year + 1)
+    return sorted(years)
+
+
+def parse_litcal(json_bytes):
+    """{iso: {name, color, season, also}} from one liturgical year.
+    The day is the highest-ranked celebration (vigil Masses skipped). When
+    nothing outranks an optional memorial, the weekday is the day and the
+    optional memorials and commemorations are listed under "also"."""
+    by_date = {}
+    for i, e in enumerate(json.loads(json_bytes)["litcal"]):
+        if e.get("is_vigil_mass"):
+            continue
+        by_date.setdefault(e["date"][:10], []).append((e["grade"], i, e))
+    out = {}
+    for iso, evs in by_date.items():
+        top = max(evs, key=lambda t: t[:2])  # ties: the later entry (Holy Thursday, not the Chrism Mass)
+        if top[0] <= 2:
+            weekdays = [t for t in evs if t[0] == 0]
+            top = weekdays[0] if weekdays else top
+        also = [] if top[0] > 0 else [clean_name(t[2]["name"]) for t in evs
+                                      if t is not top and t[0] in (1, 2)]
+        e = top[2]
+        out[iso] = {"name": clean_name(e["name"]), "color": (e.get("color") or [None])[0],
+                    "season": SEASONS.get(e.get("liturgical_season")), "also": also}
+    return out
+
+
+def clean_name(name):
+    return re.sub(r"^\[\s*USA?\s*\]\s*", "", name).strip()
+
+
 # ---------------------------------------------------------------- assemble days
 def compline_for(date, do_day):
     nps = (do_day or {}).get("nightprayer") or []
@@ -265,8 +314,8 @@ def compline_for(date, do_day):
     }
 
 
-def assemble(today, do, sth, usccb, barroux=None, commuter=None):
-    barroux, commuter = barroux or {}, commuter or {}
+def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
+    barroux, commuter, litcal = barroux or {}, commuter or {}, litcal or {}
     days = {}
     for offset in range(-DAYS_BACK, DAYS_AHEAD + 1):
         date = today + dt.timedelta(days=offset)
@@ -274,6 +323,7 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None):
         d_do, d_sth, d_us = do.get(iso, {}), sth.get(iso, {}), usccb.get(iso, {})
         mysteries = ROSARY_BY_WEEKDAY[date.weekday()]
         days[iso] = {
+            "liturgical": litcal.get(iso),
             "invitatory": d_do.get("invitatory", []),
             "lauds": d_sth.get("lauds", []),
             "readings": d_do.get("readings", []),
@@ -307,13 +357,22 @@ def main():
         except Exception as e:  # one bad feed only affects its own rows
             print(f"warning: {name}: {e}", file=sys.stderr)
             parsed[name], status[name] = {}, f"error: {type(e).__name__}"
+    parsed["litcal"], status["litcal"] = {}, "ok"
+    try:
+        for year in litcal_years(now.date() - dt.timedelta(days=DAYS_BACK),
+                                 now.date() + dt.timedelta(days=DAYS_AHEAD)):
+            parsed["litcal"].update(parse_litcal(fetch(LITCAL.format(year=year), timeout=60)))
+    except Exception as e:
+        print(f"warning: litcal: {e}", file=sys.stderr)
+        status["litcal"] = f"error: {type(e).__name__}"
     data = {
         "built": now.isoformat(timespec="minutes"),
         "timezone": "America/New_York",
         "sources": status,
         "compline_playlist": COMPLINE_PLAYLIST,
         "days": assemble(now.date(), parsed["divineoffice"], parsed["singthehours"],
-                         parsed["usccb"], parsed["barroux"], parsed["commuter"]),
+                         parsed["usccb"], parsed["barroux"], parsed["commuter"],
+                         parsed["litcal"]),
     }
     OUT.mkdir(exist_ok=True)
     for f in (ROOT / "web").iterdir():
