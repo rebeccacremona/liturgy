@@ -53,13 +53,16 @@
   /* Sized to the enlarged initials, and centered on the capitals rather than the line box. */
   .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
   /* Sized to fill the line on any phone: the heading is about 11 times its font size wide. */
-  h1 { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-size: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.2rem); font-weight: 500;
+  main { --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.2rem); }
+  h1 { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-size: var(--h1); font-weight: 500;
        letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
-  .date { color: var(--muted); margin: .8rem 0 0; }
+  /* The date in the book's serif, lined up under the T (past the Chi-Rho and its gap). */
+  .date { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic;
+          font-size: .95rem; color: var(--muted); margin: -.25rem 0 0 calc(var(--h1) * 1.24 + .6rem); }
   /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
-  .ornament { margin: .85rem 0 1.4rem; }
+  .ornament { margin: .5rem 0 1.4rem; }
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
   .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
@@ -79,12 +82,16 @@
   .litday { margin: 0 0 1.75rem; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
-  .litday .name { display: flex; align-items: baseline; gap: .5rem; }
+  /* The day's feast or weekday, in the book's serif. */
+  .litday .name { display: flex; align-items: baseline; gap: .5rem; font-size: 1.15rem; line-height: 1.35;
+                  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .litday .name .swatch { width: .7em; height: .7em; }
   .litday .sub { color: var(--muted); font-size: .85rem; margin: 0; }
   /* Vestment color: a dot with a hairline ring, so white shows on white. */
   .swatch { width: .8em; height: .8em; border-radius: 50%; flex: none; align-self: center;
             border: 1px solid var(--field); }
   nav.days { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  nav.days button { padding: 0 .7rem; }
   button, .btn {
     font: inherit; font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif;
     font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
@@ -150,7 +157,9 @@
             font-size: 1.5rem; font-weight: 400; line-height: 1.25; margin: 0; }
   .latin { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic;
            color: var(--rubric); font-size: .9rem; margin: 0; }
-  .meta a { color: inherit; text-underline-offset: .2em; }
+  .meta a { color: inherit; text-underline-offset: .2em; position: relative; }
+  /* An invisible 44-point tap area around the small text links. */
+  .meta a::after { content: ""; position: absolute; inset: -.85rem -.3rem; }
   /* A quiet, private "prayed" mark. No counts, no streaks. */
   .rowhead { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
   .prayed { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin: -.45rem 0;
@@ -261,9 +270,17 @@ function addDays(iso, n) {
   const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+// "Saturday, the nineteenth of December", as a calendar or breviary says it.
+// The year is added only when it isn't this year.
+const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth",
+  "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth",
+  "eighteenth", "nineteenth", "twentieth", "twenty-first", "twenty-second", "twenty-third",
+  "twenty-fourth", "twenty-fifth", "twenty-sixth", "twenty-seventh", "twenty-eighth", "twenty-ninth",
+  "thirtieth", "thirty-first"];
 function longDate(iso) {
-  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
-    { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const d = new Date(iso + "T12:00:00Z"), opt = (o) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...o });
+  const year = iso.slice(0, 4) === bostonNow().iso.slice(0, 4) ? "" : `, ${iso.slice(0, 4)}`;
+  return `${opt({ weekday: "long" })}, the ${ORDINALS[d.getUTCDate() - 1]} of ${opt({ month: "long" })}${year}`;
 }
 function monthDay(iso) {
   return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
