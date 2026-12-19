@@ -123,7 +123,7 @@
     <button id="next" type="button" aria-label="Next day">Next ›</button>
   </nav>
   <div id="banner"></div>
-  <a class="btn primary compline-cta" id="complineCta" href="#compline" target="_blank" rel="noopener" hidden>Compline</a>
+  <div id="complineCta" hidden></div>
   <ol class="rows" id="rows"></ol>
   <footer id="footer"></footer>
 </main>
@@ -224,8 +224,8 @@ const ANTIPHONS = {
 function antiphonBlock(key, heading) {
   const a = ANTIPHONS[key];
   return [el("p", { class: "subhead" }, heading),
-    el("div", { class: "actions" }, a.options.map(([src, what, url]) =>
-      optLink(url, src, what, `${src}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))];
+    el("div", { class: "actions" }, preferredFirst("antiphon:" + key, a.options.map(([src, what, url]) =>
+      remember("antiphon:" + key, url, optLink(url, src, what, `${src}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))))];
 }
 
 // Red wax, gold rim and flame; a soft radial glow in dark mode. No animation.
@@ -284,6 +284,19 @@ function optLink(href, src, what, aria, primary = false) {
     el("span", { class: "src" }, src), el("span", { class: "what" }, what));
 }
 
+// Remembered choices: the option last used in a group is listed first next
+// time. Saved on tap, applied at the next redraw, so nothing moves under a finger.
+const PREF = "pref:";
+function remember(group, key, node) {
+  node.dataset.pref = key;
+  node.addEventListener("click", () => localStorage.setItem(PREF + group, key));
+  return node;
+}
+function preferredFirst(group, nodes) {
+  const want = localStorage.getItem(PREF + group);
+  return [...nodes].sort((a, b) => (b.dataset.pref === want) - (a.dataset.pref === want));
+}
+
 const mins = (d) => {   // "18:22" or "1:02:05" -> "18 min" / "62 min"
   if (!d) return null;
   const t = d.split(":").map(Number).reduce((a, b) => a * 60 + b, 0);
@@ -292,6 +305,15 @@ const mins = (d) => {   // "18:22" or "1:02:05" -> "18 min" / "62 min"
 
 function providerLink(slot, text = "Open publisher page") {
   return el("a", { class: "btn", href: slot.page, target: "_blank", rel: "noopener" }, text + " ↗");
+}
+
+function complineTracks(cd, c) {
+  return {
+    latin: c.latin && { src: c.latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
+      artist: "Abbaye Sainte-Madeleine du Barroux" },
+    spoken: c.spoken && { src: c.spoken.audio, title: `Divine Office · Night Prayer · ${shortDate(cd)}`,
+      artist: "Divine Office" },
+  };
 }
 
 function renderRow(slot, day, iso) {
@@ -303,15 +325,15 @@ function renderRow(slot, day, iso) {
   if (slot.id === "rosary") {
     const r = day.rosary, m = `${r.mysteries} Mysteries`;
     meta = m;
-    actions.push(playButton({ src: r.standard, title: `Rosary Army · ${m}`, artist: "Rosary Army" },
-      null, { src: "Rosary Army", what: "Standard · plays here" }));
-    actions.push(playButton({ src: r.scriptural, title: `Rosary Army · Scriptural · ${m}`, artist: "Rosary Army" },
-      null, { src: "Rosary Army", what: "Scriptural · plays here" }));
+    actions.push(remember("rosary", "standard", playButton({ src: r.standard, title: `Rosary Army · ${m}`, artist: "Rosary Army" },
+      null, { src: "Rosary Army", what: "Standard · plays here" })));
+    actions.push(remember("rosary", "scriptural", playButton({ src: r.scriptural, title: `Rosary Army · Scriptural · ${m}`, artist: "Rosary Army" },
+      null, { src: "Rosary Army", what: "Scriptural · plays here" })));
     const weekend = new Date(iso + "T12:00:00Z").getUTCDay() % 6 === 0;
     if (r.commuter) {
-      actions.push(playButton({ src: r.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`,
+      actions.push(remember("rosary", "commuter", playButton({ src: r.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`,
         artist: "Daily Commuter Rosary" }, null, { src: "Daily Commuter Rosary",
-        what: ["Today’s episode", mins(r.commuter.duration), "plays here"].filter(Boolean).join(" · ") }));
+        what: ["Today’s episode", mins(r.commuter.duration), "plays here"].filter(Boolean).join(" · ") })));
     } else if (weekend) {
       notes.push("Daily Commuter Rosary posts on weekdays only.");
     } else if (data.sources.commuter !== "ok") {
@@ -320,6 +342,7 @@ function renderRow(slot, day, iso) {
       notes.push(iso >= bostonNow().iso ? "Today’s Daily Commuter Rosary is not posted yet."
                                          : "No Daily Commuter Rosary was found for this date.");
     }
+    actions = preferredFirst("rosary", actions);
   } else if (slot.id === "compline") {
     const cd = complineDate(), c = (data.days[cd] || {}).compline;
     title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
@@ -330,18 +353,14 @@ function renderRow(slot, day, iso) {
         "Choose Compline on Sing the Hours’ YouTube playlist"));
     } else {
       meta = c.form_label;
-      actions.push(optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
-        `Sing the Hours: sung ${c.form_label} on YouTube`, true));
-      if (c.latin) {
-        actions.push(playButton({ src: c.latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
-          artist: "Abbaye Sainte-Madeleine du Barroux" }, null,
-          { src: "Le Barroux", what: "Chanted, Latin · plays here" }));
-      }
-      if (c.spoken) {
-        actions.push(playButton({ src: c.spoken.audio, title: `Divine Office · Night Prayer · ${shortDate(cd)}`,
-          artist: "Divine Office" }, null,
-          { src: "Divine Office", what: ["Spoken, English", mins(c.spoken.duration), "plays here"].filter(Boolean).join(" · ") }));
-      }
+      const t = complineTracks(cd, c);
+      actions.push(remember("compline", "sung", optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
+        `Sing the Hours: sung ${c.form_label} on YouTube`, true)));
+      if (t.latin) actions.push(remember("compline", "latin", playButton(t.latin, null,
+        { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
+      if (t.spoken) actions.push(remember("compline", "spoken", playButton(t.spoken, null,
+        { src: "Divine Office", what: ["Spoken, English", mins(c.spoken.duration), "plays here"].filter(Boolean).join(" · ") })));
+      actions = preferredFirst("compline", actions);
       if (c.matched_by === "weekday")
         notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
       if (!c.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
@@ -435,16 +454,21 @@ function render() {
   // Evening shortcut: one tap opens tonight's sung Compline. Hidden by day
   // and when browsing other dates.
   const cd = complineDate(), tonight = (data.days[cd] || {}).compline;
+  // It follows the remembered Compline choice when tonight has that recording.
   const cta = $("complineCta");
   const evening = now.hour >= EVENING_START_HOUR || now.hour < BEDTIME_CUTOFF_HOUR;
   cta.hidden = !(evening && !explicitDate && tonight);
+  cta.replaceChildren();
   if (tonight) {
-    cta.href = tonight.url;
-    cta.classList.add("opt");
-    cta.replaceChildren(el("span", { class: "src" }, "Compline"),
-      el("span", { class: "what" }, "Sing the Hours · opens YouTube ↗"));
-    cta.setAttribute("aria-label",
-      `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube (leaves this app)`);
+    const t = complineTracks(cd, tonight), pref = localStorage.getItem(PREF + "compline");
+    const node = pref === "latin" && t.latin
+        ? playButton(t.latin, null, { src: "Compline", what: "Le Barroux, Latin · plays here" })
+      : pref === "spoken" && t.spoken
+        ? playButton(t.spoken, null, { src: "Compline", what: "Divine Office, spoken · plays here" })
+      : optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
+          `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`, true);
+    node.classList.add("compline-cta");
+    cta.append(node);
   }
   $("prev").disabled = !data.days[addDays(viewDate, -1)];
   $("next").disabled = !data.days[addDays(viewDate, 1)];
@@ -487,7 +511,8 @@ function playTrack(track) {
   }
 }
 function showError(track, err) {
-  if (err && err.name === "NotAllowedError") return;  // user can press Play again
+  // Not failures: the phone wants a tap first, or another choice replaced this one.
+  if (err && (err.name === "NotAllowedError" || err.name === "AbortError")) return;
   $("now").textContent = `Couldn’t play “${track.title}”. Check your connection, then press Play again.`;
 }
 function skip(s) { audio.currentTime = Math.max(0, Math.min((audio.duration || 0), audio.currentTime + s)); }

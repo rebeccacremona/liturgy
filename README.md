@@ -47,6 +47,8 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 
 Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a large **Compline (sung)** button at the top opens tonight’s Sing the Hours video in one tap; it is hidden during the day and when browsing other dates.
 
+**Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. The evening Compline button follows your Compline choice when that recording exists for tonight. Stored only on the phone.
+
 ## Known gaps
 
 - **Sung Compline with the screen locked**: YouTube stops in the background unless you have YouTube Premium. The Le Barroux Latin chant and the spoken Divine Office version play in the page. The Sing the Hours members area (Podia) was not checked.
