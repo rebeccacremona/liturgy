@@ -195,6 +195,45 @@ class LiturgicalCalendar(unittest.TestCase):
         self.assertEqual(self.d["2027-03-28"]["season"], "Easter")
 
 
+class SeasonalCompline(unittest.TestCase):
+    def setUp(self):
+        self.lit = {**build.parse_litcal(load("litcal-2026.json")),
+                    **build.parse_litcal(load("litcal-2027.json"))}
+        self.do = build.parse_divineoffice(load("divineoffice.xml"))
+
+    def c(self, y, m, d):
+        date = dt.date(y, m, d)
+        return build.compline_for(date, self.do.get(date.isoformat()), self.lit)
+
+    def test_easter_dates(self):
+        self.assertEqual(build.easter(2026), dt.date(2026, 4, 5))
+        self.assertEqual(build.easter(2027), dt.date(2027, 3, 28))
+
+    def test_advent_set_uses_divine_office_form(self):
+        c = self.c(2026, 12, 18)   # Friday in Advent
+        self.assertEqual((c["video"], c["video_set"]), (build.COMPLINE_SEASONAL["Advent"]["fri"], "Advent"))
+        c = self.c(2026, 12, 19)   # Saturday: Night Prayer I of the 4th Sunday of Advent
+        self.assertEqual(c["video"], build.COMPLINE_SEASONAL["Advent"]["sat"])
+        self.assertEqual(c["form_label"], "Saturday Compline · Advent set")
+
+    def test_eve_of_advent_and_christmas(self):
+        self.assertEqual(self.c(2026, 11, 28)["video_set"], "Advent")
+        c = self.c(2026, 12, 24)   # Christmas Eve: no Christmas set, year-round Saturday form
+        self.assertEqual((c["video"], c["video_set"]), (build.COMPLINE_VIDEOS["sat"], None))
+        self.assertTrue(c["season_known"])
+
+    def test_lent_triduum_and_easter_octave(self):
+        self.assertEqual(self.c(2027, 3, 7)["video_set"], "Lent")
+        self.assertEqual(self.c(2027, 3, 25)["video_set"], "Lent")            # Holy Thursday
+        self.assertEqual(self.c(2027, 3, 27)["video"], build.COMPLINE_EASTER_OCTAVE)  # Holy Saturday night
+        self.assertEqual(self.c(2027, 3, 28)["video_set"], "Easter Octave")
+        self.assertEqual(self.c(2026, 5, 14)["video_set"], "Easter")
+
+    def test_unknown_season_uses_year_round(self):
+        c = build.compline_for(dt.date(2026, 12, 18), self.do["2026-12-18"])
+        self.assertEqual((c["video"], c["season_known"]), (build.COMPLINE_VIDEOS["fri"], False))
+
+
 class MarianAntiphon(unittest.TestCase):
     def setUp(self):
         self.d = {**build.parse_litcal(load("litcal-2026.json")),

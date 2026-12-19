@@ -69,6 +69,21 @@ COMPLINE_VIDEOS = {
     "tue": "DEDl8FPLYcQ", "wed": "vmoSnWgwo-E", "thu": "lmIKCDQgOjo",
     "fri": "G-HO5ebWR2s",
 }
+# Seasonal sets on the same channel, one video per night (verified 2026-12-19
+# by title and description, e.g. "Compline ... for Mondays in Lent"). There
+# is no Christmas set: Christmas uses the year-round videos.
+COMPLINE_SEASONAL = {
+    "Advent": {"sat": "6c4V-Yi3Ufs", "sun": "_0PdWXM5qCU", "mon": "N4d8xTnoTQs",
+               "tue": "5RIwecw6og8", "wed": "6TatH_eUXcI", "thu": "3N-dpjkPreA",
+               "fri": "Ot8dj8eNpn0"},
+    "Lent": {"sat": "nFk_UndcZok", "sun": "Pca_HQIf0sM", "mon": "kzShL4IS24s",
+             "tue": "_xUrT0nDbdk", "wed": "M4DbnKxUEnY", "thu": "Wpac_TJprE8",
+             "fri": "pYun3plT6hQ"},
+    "Easter": {"sat": "idI5h3nqp5A", "sun": "7T7OHgMvM8g", "mon": "dcViEusVXYM",
+               "tue": "H0QZf_TvF9Y", "wed": "f0GwfI9Fp-g", "thu": "G8tLjGM2p5U",
+               "fri": "kcGpYLfUVzI"},
+}
+COMPLINE_EASTER_OCTAVE = "IxWvd0M_CJI"   # "Compline for the Octave of Easter"
 COMPLINE_PLAYLIST = "https://www.youtube.com/playlist?list=PLTznj9fyCSlDnwpS21E4VqMGNOrRj5F5_"
 DAY_NAMES = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday",
              "fri": "Friday", "sat": "Saturday", "sun": "Sunday"}
@@ -338,16 +353,58 @@ def clean_name(name):
 
 
 # ---------------------------------------------------------------- assemble days
-def compline_for(date, do_day):
+def easter(year):
+    """Gregorian Easter Sunday (anonymous Gregorian algorithm)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = divmod(b, 4)
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month, day = divmod(h + l - 7 * m + 114, 31)
+    return dt.date(year, month, day + 1)
+
+
+def night_season(date, litcal, eve=False):
+    """The season of Compline on the night of `date`. Saturday night is Night
+    Prayer I of Sunday, so it takes Sunday's season; so does any night that
+    Divine Office marks as Night Prayer I (`eve`, e.g. Christmas Eve).
+    None if unknown."""
+    lit = litcal.get(date.isoformat())
+    nxt = litcal.get((date + dt.timedelta(days=1)).isoformat())
+    if nxt and (date.weekday() == 5 or eve):
+        lit = nxt
+    return (lit or {}).get("season")
+
+
+def compline_for(date, do_day, litcal=None):
+    """Which Sing the Hours video: the night's form (from Divine Office's
+    Night Prayer, else the weekday) in the set for the night's season."""
     nps = (do_day or {}).get("nightprayer") or []
     form = nps[0].get("form") if nps else None
     confirmed = form is not None
     if not form:
         form = WEEKDAY_KEYS[date.weekday()]
+    season = night_season(date, litcal or {}, eve=confirmed and form == "sat")
+    e = easter(date.year)
+    if season and e - dt.timedelta(days=1) <= date <= e + dt.timedelta(days=7):
+        video, label, video_set = COMPLINE_EASTER_OCTAVE, "Easter Octave Compline", "Easter Octave"
+    else:
+        # The Triduum's Night Prayer is in the Lenten style (no alleluia).
+        video_set = {"Easter Triduum": "Lent"}.get(season, season)
+        if video_set in COMPLINE_SEASONAL:
+            video = COMPLINE_SEASONAL[video_set][form]
+            label = f"{DAY_NAMES[form]} Compline · {video_set} set"
+        else:
+            video, label, video_set = COMPLINE_VIDEOS[form], f"{DAY_NAMES[form]} Compline", None
     return {
-        "video": COMPLINE_VIDEOS[form],
-        "url": f"https://www.youtube.com/watch?v={COMPLINE_VIDEOS[form]}",
-        "form_label": f"{DAY_NAMES[form]} Compline",
+        "video": video,
+        "url": f"https://www.youtube.com/watch?v={video}",
+        "form_label": label,
+        "video_set": video_set,          # None: the year-round videos
+        "season": season,
+        "season_known": season is not None,
         "matched_by": "divineoffice" if confirmed else "weekday",
         "spoken": nps[0] if nps else None,
     }
@@ -364,11 +421,7 @@ def antiphon_for(date, litcal):
     Holy Saturday night the Regina caeli. Returns (antiphon, older_custom):
     older_custom is "alma" in Ordinary Time up to Feb 2, when the Alma was
     traditionally kept until Candlemas. (None, None) if the season is unknown."""
-    lit = litcal.get(date.isoformat())
-    nxt = litcal.get((date + dt.timedelta(days=1)).isoformat())
-    if nxt and date.weekday() == 5:
-        lit = nxt
-    key = ANTIPHON_BY_SEASON.get((lit or {}).get("season"))
+    key = ANTIPHON_BY_SEASON.get(night_season(date, litcal))
     older = "alma" if key == "salve" and (date.month, date.day) <= (2, 2) else None
     return key, older
 
@@ -396,7 +449,7 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
                        "commuter": commuter.get(iso)},
             "daytime": {h: d_do.get(h, []) for h in DAYTIME},
             "vespers": d_sth.get("vespers", []),
-            "compline": {**compline_for(date, d_do), "latin": barroux.get(iso),
+            "compline": {**compline_for(date, d_do, litcal), "latin": barroux.get(iso),
                          **dict(zip(("antiphon", "antiphon_older"), antiphon_for(date, litcal)))},
         }
     return days
