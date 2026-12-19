@@ -68,7 +68,14 @@
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
   .ornament .rule span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.1rem; line-height: 1; }
   .ornament .verse { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-                     font-style: italic; color: var(--rubric); margin: .7rem 0 0; }
+                     font-style: italic; margin: .7rem 0 .2rem; line-height: 1.45; }
+  .ornament .vline { display: block; padding-left: 1.35em; text-indent: -1.35em; }
+  /* ℣ and ℟ in red, as printed in liturgical books: the letter with a slanted stroke. */
+  .vr { position: relative; display: inline-block; width: 1em; text-indent: 0; font-style: normal;
+        color: var(--rubric); font-weight: 600; }
+  .vr::after { content: ""; position: absolute; left: .32em; width: .62em; top: 50%; height: max(1px, .075em);
+               background: currentColor; transform: rotate(-58deg); }
+  .vr.v::after { left: .38em; width: .5em; top: 42%; transform: rotate(-18deg); }
   .ornament .verse-en { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
                         color: var(--muted); font-size: .9rem; margin: 0; }
   .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
@@ -82,7 +89,8 @@
             border: 1px solid var(--field); }
   nav.days { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
   button, .btn {
-    font: inherit; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    font: inherit; font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
     min-height: 44px; padding: 0 1.4rem; border-radius: 4px; line-height: 1.2;
     border: 1px solid var(--field); background: transparent; color: var(--fg);
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
@@ -96,8 +104,9 @@
   .opt { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
          gap: .15rem; padding: .5rem 1rem; white-space: normal; line-height: 1.25; }
   .actions .opt { flex: 1 1 15rem; align-self: stretch; }
-  .opt .src { font-size: .7rem; }
-  .opt .what { font-size: .85rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .opt .src { font-size: .75rem; }
+  .opt .what { font-family: "Raleway", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
+               font-size: .85rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
   .compline-cta.opt { align-items: center; text-align: center; }
   .subhead { font-size: .85rem; color: var(--muted); margin: 1.75rem 0 .6rem; }
   /* The season's color, as a band across the top (white gets a hairline). */
@@ -114,8 +123,23 @@
     background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat;
   }
-  .row.compline::before { content: ""; height: 0; margin: -1.5rem 0 1.25rem; background: none;
-                          border-top: 3px double var(--gold); }
+  .row.compline::before { content: "\2720\FE0E"; font-size: 1rem;
+    background:
+      linear-gradient(to right, var(--gold) calc(50% - 1.1em), transparent calc(50% - 1.1em),
+        transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% - 2px) / 100% 1px no-repeat,
+      linear-gradient(to right, var(--gold) calc(50% - 1.1em), transparent calc(50% - 1.1em),
+        transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% + 2px) / 100% 1px no-repeat; }
+  /* The Office's dismissal, closing the day. */
+  .dismissal { text-align: center; margin: 1.6rem 0 0;
+               font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .dismissal::before { content: "\2767\FE0E"; display: block; color: var(--gold); font-size: 1.05rem;
+                       line-height: 1; margin-bottom: .8rem; }
+  .dismissal p { margin: 0; font-style: italic; }
+  .dismissal .en { color: var(--muted); font-size: .9rem; font-style: normal; }
+  /* Once prayed, a small gold cross by the title. */
+  .row:has(.prayed input:checked) h2::after { content: "\2720\FE0E"; color: var(--gold); font-size: .6em;
+    margin-left: .4em; vertical-align: .35em; }
+  .row.compline:has(.prayed input:checked) h2::after { align-self: center; vertical-align: 0; margin-left: 0; }
   .row h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
             font-size: 1.5rem; font-weight: 400; line-height: 1.25; margin: 0; }
   .latin { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic;
@@ -186,6 +210,10 @@
   <div id="banner"></div>
   <div id="complineCta" hidden></div>
   <ol class="rows" id="rows"></ol>
+  <div class="dismissal">
+    <p lang="la">Benedicamus Domino. <span class="vr r" role="img" aria-label="Response">R</span> Deo gratias.</p>
+    <p class="en">Let us bless the Lord. Thanks be to God.</p>
+  </div>
   <footer id="footer"></footer>
 </main>
 
@@ -248,14 +276,24 @@ function complineDate() {
 // A Latin line for each season, under the date. Ordinary Time (and an
 // unknown season) takes the versicle that opens every Hour.
 // Each is [Latin, English, reference].
+// Each season's versicle and response: [Latin ℣, Latin ℟, English, reference].
 const SEASON_VERSE = {
-  "Advent": ["Rorate caeli desuper.", "Drop down dew, ye heavens, from above.", "Isaiah 45:8"],
-  "Christmas": ["Verbum caro factum est.", "The Word was made flesh.", "John 1:14"],
-  "Lent": ["Ecce nunc tempus acceptabile.", "Behold, now is the acceptable time.", "2 Corinthians 6:2"],
-  "Easter Triduum": ["Christus factus est pro nobis oboediens.", "Christ became obedient for us.", "Philippians 2:8"],
-  "Easter": ["Surrexit Dominus vere, alleluia.", "The Lord is risen indeed, alleluia.", "Luke 24:34"],
+  "Advent": ["Rorate, caeli, desuper, et nubes pluant iustum.", "Aperiatur terra, et germinet Salvatorem.",
+    "Drop down dew, ye heavens, from above, and let the clouds rain the Just One. Let the earth be opened, and bud forth a Saviour.", "Isaiah 45:8"],
+  "Christmas": ["Verbum caro factum est, alleluia.", "Et habitavit in nobis, alleluia.",
+    "The Word was made flesh, alleluia. And dwelt among us, alleluia.", "John 1:14"],
+  "Lent": ["Ecce nunc tempus acceptabile.", "Ecce nunc dies salutis.",
+    "Behold, now is the acceptable time. Behold, now is the day of salvation.", "2 Corinthians 6:2"],
+  "Easter Triduum": ["Christus factus est pro nobis oboediens usque ad mortem.", "Mortem autem crucis.",
+    "Christ became obedient for us unto death, even the death of the cross.", "Philippians 2:8"],
+  "Easter": ["Surrexit Dominus vere, alleluia.", "Et apparuit Simoni, alleluia.",
+    "The Lord is risen indeed, alleluia. And hath appeared to Simon, alleluia.", "Luke 24:34"],
 };
-const OPENING_VERSICLE = ["Deus, in adiutorium meum intende.", "O God, come to my assistance.", "Psalm 70:2"];
+// The Office's opening versicle, for Ordinary Time.
+const OPENING_VERSICLE = ["Deus, in adiutorium meum intende.", "Domine, ad adiuvandum me festina.",
+  "O God, come to my assistance. O Lord, make haste to help me.", "Psalm 70:2"];
+// ℣ and ℟, drawn (a letter with a stroke) so they look the same on every phone.
+const vr = (letter, name) => el("span", { class: "vr " + letter.toLowerCase(), role: "img", "aria-label": name }, letter);
 
 // Latin titles, as in the Liturgia Horarum.
 const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas", readings: "Ad Officium lectionis",
@@ -588,8 +626,9 @@ function render() {
   document.documentElement.style.setProperty("--season", bandHex || "transparent");
   band.classList.toggle("white", !!lit && lit.color === "white");
   litEl.replaceChildren();
-  const [latin, english, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
-  $("verse").textContent = latin;
+  const [vLatin, rLatin, english, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
+  $("verse").replaceChildren(el("span", { class: "vline" }, vr("V", "Versicle"), " ", vLatin),
+                             el("span", { class: "vline" }, vr("R", "Response"), " ", rLatin));
   $("verseEn").replaceChildren(english + " ", el("span", { class: "ref" }, "· " + ref));
   if (lit) {
     const [hex, word] = LIT_COLORS[lit.color] || [null, null];
