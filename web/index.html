@@ -83,7 +83,7 @@
     <button id="next" type="button" aria-label="Next day">Next ›</button>
   </nav>
   <div id="banner"></div>
-  <a class="btn primary compline-cta" id="complineCta" href="#compline">Compline</a>
+  <a class="btn primary compline-cta" id="complineCta" href="#compline" target="_blank" rel="noopener" hidden>Compline (sung) ↗</a>
   <ol class="rows" id="rows"></ol>
   <footer id="footer"></footer>
 </main>
@@ -106,6 +106,7 @@
 "use strict";
 const TZ = "America/New_York";
 const BEDTIME_CUTOFF_HOUR = 3;   // before 3 a.m., Compline means last night's
+const EVENING_START_HOUR = 19;   // the sung-Compline shortcut shows from 7 p.m.
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 let data = null, viewDate = null, explicitDate = false, current = null;
@@ -265,8 +266,18 @@ function render() {
   } else {
     for (const s of SLOTS) rows.append(renderRow(s, day, viewDate));
   }
-  const cd = complineDate();
-  $("complineCta").textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
+  // Evening shortcut: one tap opens tonight's sung Compline. Hidden by day
+  // and when browsing other dates.
+  const cd = complineDate(), tonight = (data.days[cd] || {}).compline;
+  const cta = $("complineCta");
+  const evening = now.hour >= EVENING_START_HOUR || now.hour < BEDTIME_CUTOFF_HOUR;
+  cta.hidden = !(evening && !explicitDate && tonight);
+  if (tonight) {
+    cta.href = tonight.url;
+    cta.textContent = "Compline (sung) ↗";
+    cta.setAttribute("aria-label",
+      `Open tonight’s sung ${tonight.form_label} on YouTube (leaves this app)`);
+  }
   $("prev").disabled = !data.days[addDays(viewDate, -1)];
   $("next").disabled = !data.days[addDays(viewDate, 1)];
   $("footer").replaceChildren(
@@ -342,7 +353,6 @@ function go(iso, explicit) {
 $("prev").onclick = () => go(addDays(viewDate, -1), true);
 $("next").onclick = () => go(addDays(viewDate, 1), true);
 $("today").onclick = () => go(bostonNow().iso, false);
-$("complineCta").onclick = (e) => { e.preventDefault(); $("compline").scrollIntoView(); $("compline").querySelector("a,button")?.focus(); };
 
 async function load() {
   try {
@@ -361,7 +371,8 @@ load();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 // Rolls the view over at midnight (and the Compline cutoff, and night colors)
 // without touching whatever is playing. Redraws only when something changed.
-const viewKey = () => { const n = bostonNow(); return [n.iso, complineDate(), n.hour >= 20 || n.hour < 5].join("|"); };
+const viewKey = () => { const n = bostonNow(); return [n.iso, complineDate(), n.hour >= 20 || n.hour < 5,
+  n.hour >= EVENING_START_HOUR || n.hour < BEDTIME_CUTOFF_HOUR].join("|"); };
 let lastKey = null;
 setInterval(() => {
   if (!data) return;

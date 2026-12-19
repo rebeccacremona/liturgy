@@ -37,7 +37,7 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 | Compline (sung) | Sing the Hours on the Chants & Rants YouTube playlist | Seven videos, Saturday–Friday. Which one is taken from Divine Office’s Night Prayer for that date: `sun-np1` = Saturday form (also eves of solemnities), `sun-np2` = Sunday form (also solemnities), otherwise the named weekday. | Opens YouTube (leaves the app). If Divine Office posts nothing, it falls back to the weekday and says so. |
 | Compline (spoken) | Divine Office Night Prayer | Same feed and date rule as the Invitatory. | Plays in the page. |
 
-Compline before 3 a.m. means last night’s Compline.
+Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a large **Compline (sung)** button at the top opens tonight’s Sing the Hours video in one tap; it is hidden during the day and when browsing other dates.
 
 ## Known gaps
 
