@@ -127,6 +127,14 @@ class LeBarroux(unittest.TestCase):
         self.assertEqual(sorted(d), ["2026-12-17", "2026-12-18"])
         self.assertTrue(d["2026-12-18"]["audio"].endswith("2026-12-18-compline.mp3"))
 
+    def test_recent_recording_stands_in_for_a_missing_night(self):
+        d = build.parse_barroux(load("barroux.xml"))
+        self.assertEqual(build.latin_recent("2026-12-19", d)["date"], "2026-12-18")
+        self.assertIsNone(build.latin_recent("2027-01-05", d))   # more than a week old
+        days = build.assemble(dt.date(2026, 12, 18), {}, {}, {}, d)
+        self.assertIsNone(days["2026-12-18"]["compline"]["latin_recent"])  # has its own
+        self.assertEqual(days["2026-12-19"]["compline"]["latin_recent"]["date"], "2026-12-18")
+
 
 class CommuterRosary(unittest.TestCase):
     def test_weekdays_by_title_date(self):

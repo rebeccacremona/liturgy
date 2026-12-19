@@ -152,17 +152,21 @@
 const TZ = "America/New_York";
 const BEDTIME_CUTOFF_HOUR = 3;   // before 3 a.m., Compline means last night's
 const EVENING_START_HOUR = 19;   // the sung-Compline shortcut shows from 7 p.m.
+// Le Barroux's Compline is posted right after the monks sing it, about 1:40 p.m.
+// Boston time (checked over two weeks in December 2026). Past 2 p.m. it is late.
+const BARROUX_POSTED_HOUR = 14;
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 let data = null, viewDate = null, explicitDate = false, current = null;
 
 // ---------- dates (always Boston time) ----------
-function bostonNow() {
+function bostonAt(when) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
     timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23"
-  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  }).formatToParts(when).map(x => [x.type, x.value]));
   return { iso: `${p.year}-${p.month}-${p.day}`, hour: +p.hour };
 }
+function bostonNow() { return bostonAt(new Date()); }
 function addDays(iso, n) {
   const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
@@ -170,6 +174,9 @@ function addDays(iso, n) {
 function longDate(iso) {
   return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
     { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" });
+}
+function monthDay(iso) {
+  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
 }
 function shortDate(iso) {
   return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
@@ -329,9 +336,38 @@ function complineTracks(cd, c) {
   return {
     latin: c.latin && { src: c.latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
       artist: "Abbaye Sainte-Madeleine du Barroux" },
+    // A stand-in, only once that night's recording is overdue.
+    recent: !c.latin && c.latin_recent && barrouxState(cd) === "missing" && { src: c.latin_recent.audio,
+      title: `Le Barroux · Compline in Latin · ${shortDate(c.latin_recent.date)} recording`,
+      artist: "Abbaye Sainte-Madeleine du Barroux", date: c.latin_recent.date },
     spoken: c.spoken && { src: c.spoken.audio, title: `Divine Office · Night Prayer · ${shortDate(cd)}`,
       artist: "Divine Office" },
   };
+}
+
+// Where the night `cd`'s Le Barroux recording stands, when it isn't in the list:
+// "waiting" (not due yet), "stale" (due, but the list predates it), "missing".
+function barrouxState(cd) {
+  const after = (p) => p.iso > cd || (p.iso === cd && p.hour >= BARROUX_POSTED_HOUR);
+  if (!after(bostonNow())) return "waiting";
+  return after(bostonAt(new Date(data.built))) ? "missing" : "stale";
+}
+
+// What to say about Le Barroux for the night `cd`.
+function barrouxNotes(cd, c, t) {
+  const about = "Le Barroux: the monks’ traditional Compline in Latin, recorded automatically from the abbey’s livestream by an independent project, not by the abbey.";
+  if (c.latin) return [about];
+  if (data.sources.barroux !== "ok") return ["Le Barroux’s Latin Compline is unavailable right now."];
+  const state = barrouxState(cd), now = bostonNow();
+  const usual = "Le Barroux’s Latin Compline is usually posted around 1:45 p.m. Boston time.";
+  const out = [];
+  if (state === "waiting") out.push(usual);
+  else if (state === "stale") out.push(usual + " This list was last updated before then; it updates every three hours.");
+  else out.push((cd === now.iso ? "Tonight’s Latin Compline from Le Barroux hasn’t been posted, and may not be."
+                                : "No Le Barroux recording was found for this night.") +
+                " Some nights are missed.");
+  if (t.recent) out.push(`In the monastic Office, Compline is nearly the same every night (Psalms 4, 91 and 134), so the ${monthDay(t.recent.date)} recording is a close substitute.`);
+  return [...out, about];
 }
 
 function renderRow(slot, day, iso) {
@@ -394,6 +430,8 @@ function renderRow(slot, day, iso) {
         `Sing the Hours: sung ${c.form_label} on YouTube`, true)));
       if (t.latin) actions.push(remember("compline", "latin", playButton(t.latin, null,
         { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
+      else if (t.recent) actions.push(remember("compline", "latin", playButton(t.recent, null,
+        { src: "Le Barroux", what: `Latin · ${monthDay(t.recent.date)} recording · plays here` })));
       if (t.spoken) actions.push(remember("compline", "spoken", playButton(t.spoken, null,
         { src: "Divine Office", what: ["Spoken, English", mins(c.spoken.duration), "plays here"].filter(Boolean).join(" · ") })));
       actions = preferredFirst("compline", actions);
@@ -404,13 +442,7 @@ function renderRow(slot, day, iso) {
       if (c.matched_by === "weekday")
         notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
       if (!c.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
-      if (c.latin) {
-        notes.push("Le Barroux: the monks’ traditional Compline in Latin, recorded from the abbey’s livestream by an independent project, not by the abbey.");
-      } else {
-        notes.push(data.sources.barroux !== "ok" ? "Le Barroux’s Latin Compline is unavailable right now."
-          : cd >= bostonNow().iso ? "Le Barroux’s Latin Compline for this night is not posted yet. Check back later."
-          : "No Le Barroux recording was found for this night.");
-      }
+      notes.push(...barrouxNotes(cd, c, t));
       notes.push("“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium.");
     }
     // The season's antiphon first; Dominicans sing the Salve every night,
@@ -511,6 +543,8 @@ function render() {
     const t = complineTracks(cd, tonight), pref = localStorage.getItem(PREF + "compline");
     const node = pref === "latin" && t.latin
         ? playButton(t.latin, null, { src: "Compline", what: "Le Barroux, Latin · plays here" })
+      : pref === "latin" && t.recent
+        ? playButton(t.recent, null, { src: "Compline", what: `Le Barroux, ${monthDay(t.recent.date)} recording · plays here` })
       : pref === "spoken" && t.spoken
         ? playButton(t.spoken, null, { src: "Compline", what: "Divine Office, spoken · plays here" })
       : optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
@@ -631,7 +665,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 // Rolls the view over at midnight (and the Compline cutoff, and night colors)
 // without touching whatever is playing. Redraws only when something changed.
 const viewKey = () => { const n = bostonNow(); return [n.iso, complineDate(), n.hour >= 20 || n.hour < 5,
-  n.hour >= EVENING_START_HOUR || n.hour < BEDTIME_CUTOFF_HOUR].join("|"); };
+  n.hour >= EVENING_START_HOUR || n.hour < BEDTIME_CUTOFF_HOUR, n.hour >= BARROUX_POSTED_HOUR].join("|"); };
 let lastKey = null;
 setInterval(() => {
   if (!data) return;

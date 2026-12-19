@@ -426,6 +426,15 @@ def antiphon_for(date, litcal):
     return key, older
 
 
+def latin_recent(iso, barroux, days=7):
+    """The latest Le Barroux Compline before `iso`, within a week: a stand-in
+    when that night's recording is missing. Monastic Compline is nearly the
+    same every night (Psalms 4, 91 and 134 daily)."""
+    earliest = (dt.date.fromisoformat(iso) - dt.timedelta(days=days)).isoformat()
+    prior = [k for k in barroux if earliest <= k < iso]
+    return {**barroux[max(prior)], "date": max(prior)} if prior else None
+
+
 def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
     barroux, commuter, litcal = barroux or {}, commuter or {}, litcal or {}
     days = {}
@@ -450,6 +459,7 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
             "daytime": {h: d_do.get(h, []) for h in DAYTIME},
             "vespers": d_sth.get("vespers", []),
             "compline": {**compline_for(date, d_do, litcal), "latin": barroux.get(iso),
+                         "latin_recent": None if iso in barroux else latin_recent(iso, barroux),
                          **dict(zip(("antiphon", "antiphon_older"), antiphon_for(date, litcal)))},
         }
     return days
