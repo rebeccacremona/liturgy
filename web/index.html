@@ -80,6 +80,7 @@
   ol.rows { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--line); }
   .row { border-top: 1px solid var(--line); padding: 1.1rem 0 1.25rem; }
   .row h2 { font-size: 1.4rem; font-weight: 300; letter-spacing: -.01em; line-height: 1.3; margin: 0; }
+  .meta a { color: inherit; text-underline-offset: .2em; }
   .meta { color: var(--muted); font-size: .9rem; margin: .1rem 0 .75rem; font-variant-numeric: lining-nums tabular-nums; }
   .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
   .status { font-size: .9rem; font-weight: 600; }
@@ -297,6 +298,7 @@ function renderRow(slot, day, iso) {
   const li = el("li", { class: "row " + slot.id, id: slot.id });
   const title = el("h2", {}, slot.name);
   let meta = slot.source, actions = [], notes = [], after = [];
+  let text = (day.text || {})[slot.id], textSrc = slot.id === "mass" ? "USCCB" : "Divine Office";
 
   if (slot.id === "rosary") {
     const r = day.rosary, m = `${r.mysteries} Mysteries`;
@@ -321,6 +323,7 @@ function renderRow(slot, day, iso) {
   } else if (slot.id === "compline") {
     const cd = complineDate(), c = (data.days[cd] || {}).compline;
     title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
+    text = ((data.days[cd] || {}).text || {}).compline;
     if (!c) {
       actions.push(el("span", { class: "status missing" }, "Not in this build"));
       actions.push(optLink(data.compline_playlist, "Sing the Hours", "Choose a recording · opens YouTube ↗",
@@ -394,7 +397,10 @@ function renderRow(slot, day, iso) {
     if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
   }
   if (slot.id === "compline") title.insertAdjacentHTML("afterbegin", CANDLE_SVG);
-  li.append(title, el("p", { class: "meta" }, meta), el("div", { class: "actions" }, actions),
+  // Read-along text, on the publisher's site.
+  const textLink = text ? [" · ", el("a", { href: text, target: "_blank", rel: "noopener",
+    "aria-label": `Text of ${slot.name} at ${textSrc} (leaves this app)` }, "Text ↗")] : [];
+  li.append(title, el("p", { class: "meta" }, meta, textLink), el("div", { class: "actions" }, actions),
     ...notes.map(n => el("p", { class: "note" }, n)), ...after);
   return li;
 }

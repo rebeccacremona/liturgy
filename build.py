@@ -81,6 +81,7 @@ def items(xml_bytes):
         yield {
             "title": " ".join((it.findtext("title") or "").split()),
             "audio": enc.get("url") if enc is not None else None,
+            "link": (it.findtext("link") or "").strip() or None,
             "duration": (it.findtext(ITUNES + "duration") or "").strip() or None,
         }
 
@@ -101,25 +102,40 @@ def norm_duration(d):
 # ---------------------------------------------------------------- Divine Office
 DO_PRAYERS = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
               "NightPrayer": "nightprayer"}
+# Read-along text pages, by the row they serve. Sing the Hours sings the same
+# US translation, so Lauds and Vespers link to Divine Office's text too.
+DO_TEXT = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
+           "MorningPrayer": "lauds", "EveningPrayer": "vespers", "NightPrayer": "compline"}
+
+
+def do_prayer_date(url):
+    q = urllib.parse.parse_qs(urllib.parse.urlsplit(url or "").query)
+    prayer, date = q.get("prayer", [None])[0], q.get("date", [None])[0]
+    if not date or not re.fullmatch(r"\d{8}", date):
+        return prayer, None
+    return prayer, f"{date[:4]}-{date[4:6]}-{date[6:]}"
 
 
 def parse_divineoffice(xml_bytes):
     """Match on the prayer and date the publisher puts in the audio URL,
     e.g. ...psalm95.mp3?prayer=Invitatory&date=20261219."""
-    out = {}
+    out, text = {}, {}
     for it in items(xml_bytes):
+        prayer, iso = do_prayer_date(it["link"])
+        if prayer in DO_TEXT and iso:
+            text.setdefault(iso, {}).setdefault(DO_TEXT[prayer], it["link"])
         if not it["audio"]:
             continue
-        q = urllib.parse.parse_qs(urllib.parse.urlsplit(it["audio"]).query)
-        prayer, date = q.get("prayer", [None])[0], q.get("date", [None])[0]
-        if prayer not in DO_PRAYERS or not date or not re.fullmatch(r"\d{8}", date):
+        prayer, iso = do_prayer_date(it["audio"])
+        if prayer not in DO_PRAYERS or not iso:
             continue
-        iso = f"{date[:4]}-{date[4:6]}-{date[6:]}"
         entry = {"audio": it["audio"], "duration": norm_duration(it["duration"]),
                  "source_title": it["title"]}
         if prayer == "NightPrayer":
             entry["form"] = night_prayer_form(it["audio"])
         out.setdefault(iso, {}).setdefault(DO_PRAYERS[prayer], []).append(entry)
+    for iso, links in text.items():
+        out.setdefault(iso, {})["text"] = links
     return out
 
 
@@ -344,6 +360,8 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
         mysteries = ROSARY_BY_WEEKDAY[date.weekday()]
         days[iso] = {
             "liturgical": litcal.get(iso),
+            "text": {**d_do.get("text", {}),
+                     "mass": f"https://bible.usccb.org/bible/readings/{date:%m%d%y}.cfm"},
             "invitatory": d_do.get("invitatory", []),
             "lauds": d_sth.get("lauds", []),
             "readings": d_do.get("readings", []),

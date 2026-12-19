@@ -31,7 +31,9 @@ class DivineOffice(unittest.TestCase):
         self.assertEqual(day["invitatory"][0]["duration"], "3:51")
 
     def test_morning_prayer_is_not_mistaken_for_another_hour(self):
-        for slot in self.d["2026-12-18"].values():
+        for name, slot in self.d["2026-12-18"].items():
+            if name == "text":
+                continue
             for r in slot:
                 self.assertNotIn("MorningPrayer", r["audio"])
 
@@ -42,6 +44,14 @@ class DivineOffice(unittest.TestCase):
 
     def test_night_prayer_without_audio_is_missing_not_guessed(self):
         self.assertNotIn("nightprayer", self.d.get("2026-12-27", {}))
+
+    def test_text_links_per_hour(self):
+        t = self.d["2026-12-18"]["text"]
+        self.assertEqual(sorted(t), ["compline", "invitatory", "lauds", "readings", "vespers"])
+        self.assertIn("prayer=MorningPrayer", t["lauds"])
+        self.assertIn("prayer=EveningPrayer", t["vespers"])
+        # Text is offered even when the recording is missing.
+        self.assertIn("octave-sun-np2", self.d["2026-12-27"]["text"]["compline"])
 
     def test_compline_fallback_is_marked(self):
         c = build.compline_for(dt.date(2026, 12, 27), self.d.get("2026-12-27"))
@@ -199,6 +209,8 @@ class Assemble(unittest.TestCase):
         self.assertEqual(day["invitatory"], [])
         self.assertEqual(day["rosary"]["mysteries"], "Joyful")  # Monday
         self.assertEqual(days["2026-12-24"]["rosary"]["mysteries"], "Luminous")  # Thursday
+        self.assertEqual(days["2026-12-21"]["text"]["mass"],
+                         "https://bible.usccb.org/bible/readings/122126.cfm")
 
     def test_rosary_weekdays(self):
         want = {0: "Joyful", 1: "Sorrowful", 2: "Glorious", 3: "Luminous",
