@@ -59,6 +59,9 @@
   .ornament .rule span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.1rem; line-height: 1; }
   .ornament .verse { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
                      font-style: italic; color: var(--rubric); margin: .3rem 0 0; }
+  .ornament .verse-en { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+                        color: var(--muted); font-size: .9rem; margin: 0; }
+  .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
   .litday { margin: 0 0 1.25rem; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
@@ -152,6 +155,7 @@
   <div class="ornament">
     <div class="rule" aria-hidden="true"><span>&#x2720;&#xFE0E;</span></div>
     <p class="verse" id="verse" lang="la"></p>
+    <p class="verse-en" id="verseEn"></p>
   </div>
   <div class="litday" id="litday"></div>
   <nav class="days" aria-label="Change day">
@@ -223,14 +227,15 @@ function complineDate() {
 // ---------- rendering ----------
 // A Latin line for each season, under the date. Ordinary Time (and an
 // unknown season) takes the versicle that opens every Hour.
+// Each is [Latin, English, reference].
 const SEASON_VERSE = {
-  "Advent": "Rorate caeli desuper.",                          // Isaiah 45:8
-  "Christmas": "Verbum caro factum est.",                     // John 1:14
-  "Lent": "Ecce nunc tempus acceptabile.",                    // 2 Corinthians 6:2
-  "Easter Triduum": "Christus factus est pro nobis oboediens.", // Philippians 2:8
-  "Easter": "Surrexit Dominus vere, alleluia.",               // Luke 24:34
+  "Advent": ["Rorate caeli desuper.", "Drop down dew, ye heavens, from above.", "Isaiah 45:8"],
+  "Christmas": ["Verbum caro factum est.", "The Word was made flesh.", "John 1:14"],
+  "Lent": ["Ecce nunc tempus acceptabile.", "Behold, now is the acceptable time.", "2 Corinthians 6:2"],
+  "Easter Triduum": ["Christus factus est pro nobis oboediens.", "Christ became obedient for us.", "Philippians 2:8"],
+  "Easter": ["Surrexit Dominus vere, alleluia.", "The Lord is risen indeed, alleluia.", "Luke 24:34"],
 };
-const OPENING_VERSICLE = "Deus, in adiutorium meum intende.";   // Psalm 70:2
+const OPENING_VERSICLE = ["Deus, in adiutorium meum intende.", "O God, come to my assistance.", "Psalm 70:2"];
 
 // Latin titles, as in the Liturgia Horarum.
 const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas", readings: "Ad Officium lectionis",
@@ -561,7 +566,9 @@ function render() {
   document.documentElement.style.setProperty("--season", bandHex || "transparent");
   band.classList.toggle("white", !!lit && lit.color === "white");
   litEl.replaceChildren();
-  $("verse").textContent = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
+  const [latin, english, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
+  $("verse").textContent = latin;
+  $("verseEn").replaceChildren(english + " ", el("span", { class: "ref" }, "· " + ref));
   if (lit) {
     const [hex, word] = LIT_COLORS[lit.color] || [null, null];
     litEl.append(el("p", { class: "name" },
