@@ -8,10 +8,10 @@ Under the date, the page shows the day’s celebration and its liturgical color 
 
 ## Setup (about 10 minutes)
 
-1. Create a new **public** repository on your personal GitHub account, e.g. `prayers`. (Free GitHub Pages needs a public repo. It contains only code and links to public recordings.)
+1. Create a new **public** repository on your personal GitHub account, e.g. `liturgy`. (Free GitHub Pages needs a public repo. It contains only code and links to public recordings.)
 2. Push these files to its `main` branch.
 3. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. **Actions** tab → “Build and publish” → **Run workflow**. After about a minute your page is at `https://<your-username>.github.io/prayers/`.
+4. **Actions** tab → “Build and publish” → **Run workflow**. After about a minute your page is at `https://<your-username>.github.io/liturgy/` (this one: `https://rebeccacremona.github.io/liturgy/`).
 5. On the iPhone, open that address in **Safari** → Share → **Add to Home Screen**.
 
 After that it rebuilds itself every 3 hours. If a feed is down, that build fails and the last good page stays up. The page warns you when its list is more than 12 hours old.
