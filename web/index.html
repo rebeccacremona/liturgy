@@ -502,7 +502,10 @@ function playTrack(track) {
   $("player").hidden = false;
   $("now").textContent = track.title;
   if ("mediaSession" in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: "Today’s Prayers" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: "Today’s Prayers",
+      // The Chi-Rho on the lock screen and in Control Center.
+      artwork: [{ src: new URL("artwork.png", location.href).href, sizes: "512x512", type: "image/png" },
+                { src: new URL("icon.png", location.href).href, sizes: "180x180", type: "image/png" }] });
     navigator.mediaSession.setActionHandler("seekbackward", () => skip(-15));
     navigator.mediaSession.setActionHandler("seekforward", () => skip(30));
     // No previous/next: choosing what plays next is always done by hand.

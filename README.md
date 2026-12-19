@@ -61,7 +61,7 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 
 - [ ] Add to Home Screen; the icon opens the page full-screen.
 - [ ] Play the Invitatory, lock the screen: does it keep playing to the end?
-- [ ] Lock-screen and headphone controls: play/pause, ±15/30 s skip, and the correct title.
+- [ ] Lock-screen and headphone controls: play/pause, ±15/30 s skip, the correct title, and the Chi-Rho artwork.
 - [ ] At the end of a recording, nothing else starts.
 - [ ] Pause, switch apps, come back: does it resume where you left off?
 - [ ] Airplane mode for a few seconds mid-recording: does pressing Play again recover?
