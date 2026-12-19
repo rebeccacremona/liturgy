@@ -12,6 +12,7 @@ import json
 import re
 import shutil
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -471,6 +472,22 @@ def fetch(url, timeout=30):
         return r.read()
 
 
+# A feed sometimes returns a broken page for a moment (seen twice on GitHub's runners
+# on 2026-12-19, from Divine Office). Try again after a pause before giving up.
+RETRY_WAITS = (20, 60)   # seconds before the 2nd and 3rd tries
+
+
+def with_retries(name, job, waits=RETRY_WAITS, sleep=time.sleep):
+    for wait in (*waits, None):
+        try:
+            return job()
+        except Exception as e:
+            if wait is None:
+                raise
+            print(f"retrying {name} in {wait}s: {e}", file=sys.stderr)
+            sleep(wait)
+
+
 def main():
     now = dt.datetime.now(TZ)
     parsed, status = {}, {}
@@ -478,7 +495,7 @@ def main():
                "usccb": parse_usccb, "barroux": parse_barroux, "commuter": parse_commuter}
     for name, url in FEEDS.items():
         try:
-            parsed[name] = parsers[name](fetch(url))
+            parsed[name] = with_retries(name, lambda: parsers[name](fetch(url)))
             status[name] = "ok"
         except Exception as e:  # one bad feed only affects its own rows
             print(f"warning: {name}: {e}", file=sys.stderr)
@@ -487,7 +504,8 @@ def main():
     try:
         for year in litcal_years(now.date() - dt.timedelta(days=DAYS_BACK),
                                  now.date() + dt.timedelta(days=DAYS_AHEAD)):
-            parsed["litcal"].update(parse_litcal(fetch(LITCAL.format(year=year), timeout=60)))
+            parsed["litcal"].update(with_retries(
+                "litcal", lambda: parse_litcal(fetch(LITCAL.format(year=year), timeout=60))))
     except Exception as e:
         print(f"warning: litcal: {e}", file=sys.stderr)
         status["litcal"] = f"error: {type(e).__name__}"

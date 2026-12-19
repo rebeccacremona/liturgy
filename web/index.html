@@ -21,12 +21,14 @@
     font-weight: 500 600; font-style: normal; font-display: swap;
   }
   :root {
-    /* Contrast (WCAG): white on red 13:1; #111 on gold 5.4:1; gold on red 3.7:1. */
-    --red: #5e1620; --gold: #ae812b;
+    /* One red by day (buttons, rubrics, initials), one gold by night.
+       Contrast (WCAG): white on red 11.6:1, red on paper 10.7:1;
+       #111 on night gold 6.4:1, night gold on black 6.6:1. */
+    --red: #6e1823; --gold: #ae812b;
     /* Warm paper by day, warm black by night. --rubric: red as in liturgical books. */
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
     --accent: var(--red); --accent-fg: #fff; --warn: #8a4b00; --bad: #9b1c1c; --focus: #1a5fb4;
-    --rubric: #8a1c28; --season: transparent;
+    --rubric: var(--red); --season: transparent;
     color-scheme: light;   /* checkboxes, the slider and menus follow the page's colors */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --caps: "Cinzel", var(--serif);
@@ -35,9 +37,10 @@
     --track: .08em;   /* one letter-spacing for every line of small capitals */
   }
   .night {
+    --gold: #b8913f;
     --bg: #100e0d; --fg: #ebe6df; --muted: #aaa298; --line: #2f2a26; --field: #4f4842;
     --accent: var(--gold); --accent-fg: #111; --warn: #f0b35a; --bad: #ff9a9a; --focus: #9cc4ff;
-    --rubric: #c69a45;
+    --rubric: var(--gold);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }

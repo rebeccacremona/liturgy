@@ -288,3 +288,23 @@ class Assemble(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Retries(unittest.TestCase):
+    def test_a_passing_second_try_is_used(self):
+        tries, waits = [], []
+        def job():
+            tries.append(1)
+            if len(tries) == 1:
+                raise ValueError("broken page")
+            return "ok"
+        self.assertEqual(build.with_retries("feed", job, waits=(20, 60), sleep=waits.append), "ok")
+        self.assertEqual(waits, [20])
+
+    def test_gives_up_after_the_last_try(self):
+        waits = []
+        def job():
+            raise ValueError("still broken")
+        with self.assertRaises(ValueError):
+            build.with_retries("feed", job, waits=(20, 60), sleep=waits.append)
+        self.assertEqual(waits, [20, 60])
