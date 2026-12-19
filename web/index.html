@@ -147,7 +147,7 @@
   ol.rows { list-style: none; padding: 0; margin: 0; border-top: 3px double var(--gold); }
   .row:last-child { padding-bottom: 1rem; }
   .row { padding: 1.5rem 0 1.6rem; }
-  /* Between Hours: a hairline broken by a gold fleuron. Before Compline: a gold double rule. */
+  /* Between Hours: a hairline broken by a gold fleuron. */
   .row + .row::before {
     content: "\2767\FE0E"; content: "\2767\FE0E" / ""; display: block; text-align: center; color: var(--gold);
     font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.05rem; line-height: 1;
@@ -155,12 +155,6 @@
     background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat;
   }
-  .row.compline::before { content: "\2720\FE0E"; content: "\2720\FE0E" / ""; font-size: 1rem;
-    background:
-      linear-gradient(to right, var(--gold) calc(50% - 1.1em), transparent calc(50% - 1.1em),
-        transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% - 2px) / 100% 1px no-repeat,
-      linear-gradient(to right, var(--gold) calc(50% - 1.1em), transparent calc(50% - 1.1em),
-        transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% + 2px) / 100% 1px no-repeat; }
   /* The Office's dismissal, closing the day. */
   .dismissal { text-align: center; margin: 0; }
   .dismissal::before { content: "\2767\FE0E"; content: "\2767\FE0E" / ""; display: block; color: var(--gold); font-size: 1.05rem;
@@ -169,9 +163,17 @@
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat; }
   .dismissal p { margin: 0; font-style: italic; }
   .dismissal .en { color: var(--muted); font-size: var(--fs-sm); font-style: normal; }
-  /* Once prayed, a small gold cross by the title. */
-  .row:has(.prayed input:checked) h2::after { content: "\2720\FE0E"; content: "\2720\FE0E" / ""; color: var(--gold); font-size: .6em;
-    margin-left: .4em; vertical-align: .35em; }
+  /* A prayed Hour folds to its title, a button that opens it again. */
+  .row.folded h2, .row.folded .prayed { color: var(--muted); }
+  .fold { display: inline-block; font: inherit; letter-spacing: 0; text-transform: none; color: inherit;
+          text-align: left; border: 0; padding: .45rem 0; margin: -.45rem 0; white-space: normal; }
+  /* A small chevron that follows the last word: › when folded, ⌄ when open. */
+  .fold::after { content: ""; display: inline-block; width: .38em; height: .38em; margin-left: .45em;
+                 vertical-align: .18em; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+                 transform: rotate(-45deg); }
+  .fold[aria-expanded="true"]::after { vertical-align: .3em; transform: rotate(45deg); }
+  /* Today, an Hour whose time has passed: its buttons step back to outlines. */
+  .row.passed .primary { background: transparent; color: var(--fg); border-color: var(--field); }
   .row h2 { font-size: var(--fs-xl); font-weight: 400; line-height: 1.25; margin: 0; }
   .latin { font-style: italic;
            color: var(--rubric); font-size: var(--fs-sm); margin: 0; }

@@ -1,7 +1,7 @@
 // Today's Prayers: draws the page from data.json and plays one recording at a time.
 // The rules it follows (Boston time, the Compline night, times of day) are in logic.js.
 import { TZ, BARROUX_POSTED_HOUR, bostonAt, addDays, longDate, monthDay, shortDate, isWeekend,
-  spellOrdinals, mins, dots, complineDate as complineNight, isNight, isEvening, currentLittleHour,
+  spellOrdinals, mins, dots, complineDate as complineNight, isNight, isEvening, currentLittleHour, hourPassed,
   barrouxState as barrouxStateAt } from "./logic.js";
 
 const $ = (id) => document.getElementById(id);
@@ -363,18 +363,39 @@ function renderRow(slot, day, iso) {
     "aria-label": `Text of ${slot.name} at ${slot.id === "mass" ? "USCCB" : "Divine Office"} (leaves this app)` }, "Text ↗");
   const meta = dots(...p.meta);
   const pkey = `prayed:${slot.id === "compline" ? complineDate() : iso}:${slot.id}`;
-  const box = el("input", { type: "checkbox", onchange: (e) => {
-    if (e.target.checked) localStorage.setItem(pkey, "1"); else localStorage.removeItem(pkey);
-  } });
-  box.checked = localStorage.getItem(pkey) === "1";
-  return el("li", { class: "row " + slot.id, id: slot.id },
-    el("div", { class: "rowhead" }, el("h2", {}, p.title),
-      el("label", { class: "prayed", "aria-label": `Prayed: ${p.title}` }, box, "Prayed")),
+  // Today, an Hour whose time has gone by stays playable but steps back.
+  const passed = hourPassed(slot.id, iso, bostonNow());
+  const earlier = passed ? el("em", {}, "Earlier today") : null;
+  const metaParts = [earlier, meta || null, textLink].filter(Boolean)
+    .flatMap((x, i) => i ? [" · ", x] : [x]);
+  const body = el("div", { class: "rowbody", id: `body-${slot.id}` },
     LATIN[slot.id] ? el("p", { class: "latin", lang: "la" }, LATIN[slot.id]) : null,
-    meta || textLink ? el("p", { class: "meta" }, meta, meta && textLink ? " · " : null, textLink) : null,
+    metaParts.length ? el("p", { class: "meta" }, ...metaParts) : null,
     el("div", { class: "actions" }, p.actions),
     p.notes.map(n => el("p", { class: "note" }, n)), p.after);
+  const h2 = el("h2", {});
+  const li = el("li", { class: "row " + slot.id + (passed ? " passed" : ""), id: slot.id });
+  // A prayed Hour folds to its title; the title opens it again (until the next redraw of the day).
+  const toggle = el("button", { type: "button", class: "fold", "aria-controls": body.id, onclick: () => {
+    unfolded.has(pkey) ? unfolded.delete(pkey) : unfolded.add(pkey); fold(true); } }, p.title);
+  const fold = (prayed) => {
+    const open = !prayed || unfolded.has(pkey);
+    li.classList.toggle("folded", !open);
+    body.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (!h2.firstChild || prayed !== h2.contains(toggle)) h2.replaceChildren(prayed ? toggle : p.title);
+  };
+  const box = el("input", { type: "checkbox", onchange: (e) => {
+    if (e.target.checked) localStorage.setItem(pkey, "1"); else localStorage.removeItem(pkey);
+    unfolded.delete(pkey); fold(e.target.checked);
+  } });
+  box.checked = localStorage.getItem(pkey) === "1";
+  fold(box.checked);
+  li.append(el("div", { class: "rowhead" }, h2,
+      el("label", { class: "prayed", "aria-label": `Prayed: ${p.title}` }, box, "Prayed")), body);
+  return li;
 }
+const unfolded = new Set();   // prayed Hours opened again by hand, this visit only
 
 function render() {
   const now = bostonNow();
@@ -559,7 +580,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 // Rolls the view over at midnight (and the Compline cutoff, and night colors)
 // without touching whatever is playing. Redraws only when something changed.
 const viewKey = () => { const n = bostonNow(); return [n.iso, complineDate(), isNight(n.hour),
-  isEvening(n.hour), n.hour >= BARROUX_POSTED_HOUR].join("|"); };
+  isEvening(n.hour), n.hour >= BARROUX_POSTED_HOUR, currentLittleHour(n.iso, n),
+  SLOTS.filter(s => hourPassed(s.id, viewDate, n)).length].join("|"); };
 let lastKey = null;
 setInterval(() => {
   if (!data) return;

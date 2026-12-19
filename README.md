@@ -13,7 +13,7 @@ Rebecca Lynn Cremona directed this project. Most of the code and text were writt
 What has been checked, and how:
 
 - **The build** (`build.py`): Python tests built from real feed captures of 19 December 2026 (`tests/test_build.py`).
-- **The page's rules** (`web/logic.js`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day, Le Barroux's timing, and the date in words, tested with Node's built-in runner (`tests/test-logic.mjs`).
+- **The page's rules** (`web/logic.js`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day and when each Hour's time has passed, Le Barroux's timing, and the date in words, tested with Node's built-in runner (`tests/test-logic.mjs`).
 - Both test suites run on GitHub before every publish; if either fails, nothing is published.
 - **The layout**: checked by Claude in a desktop browser at iPhone widths (320–430 px) and at tablet and desktop widths, by day and by night, with screenshots shown to Rebecca. Not yet on a real iPhone or in Safari: see *Still to test on the iPhone*.
 - **The liturgical texts and customs**: see [SOURCES.md](SOURCES.md). Much of it comes from Claude's knowledge and has **not yet been checked by a person who knows the liturgy**.
@@ -72,7 +72,9 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 
 **Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. In Rosary and Compline that first choice is the one filled in red and the others are outlined, so each prayer has one red button. The evening Compline button follows your Compline choice when that recording exists for tonight. Stored only on the phone.
 
-**Prayed:** each row has a quiet *Prayed* box. It is stored only on the phone, keeps no counts or streaks, and forgets marks after 60 days.
+**Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone, with no counts or streaks, and marks are forgotten after 60 days.
+
+**Earlier today:** once an Hour's customary time has passed (Lauds and the Invitatory at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines and the row says *Earlier today*. It still plays: praying late is better than not at all. Vespers, Compline, the Office of Readings, Mass readings and the Rosary never step back. The times are in `web/logic.js` and listed in SOURCES.md.
 
 ## Known gaps
 
@@ -95,7 +97,8 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 - [ ] Spoken Compline keeps playing with the screen locked.
 - [ ] Open the app after midnight: Compline shows last night’s; the rest shows the new day.
 - [ ] Larger Text (Settings → Accessibility → Display & Text Size) and VoiceOver: buttons stay readable and labeled.
-- [ ] VoiceOver skips the ornaments (❧ between Hours, ✠ before Compline and after a prayed Hour). Expected, not yet heard.
+- [ ] VoiceOver skips the ornaments (❧ between Hours, ✠ above the opening verse). Expected, not yet heard.
+- [ ] VoiceOver reads a prayed Hour's title as a button, "collapsed" or "expanded".
 
 ## Fonts
 

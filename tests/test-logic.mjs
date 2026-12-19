@@ -81,3 +81,16 @@ test("Le Barroux: waiting before 2 p.m., then stale or missing by when the list 
   assert.equal(L.barrouxState("2026-12-19", p("2026-12-19", 16), p("2026-12-19", 14)), "missing");
   assert.equal(L.barrouxState("2026-12-19", p("2026-12-20", 1), p("2026-12-19", 22)), "missing");
 });
+
+test("hourPassed: only today, only Hours with a set time", () => {
+  const at = (hour) => ({ iso: "2026-12-19", hour });
+  assert.equal(L.hourPassed("lauds", "2026-12-19", at(11)), false);
+  assert.equal(L.hourPassed("lauds", "2026-12-19", at(12)), true);
+  assert.equal(L.hourPassed("invitatory", "2026-12-19", at(12)), true);
+  assert.equal(L.hourPassed("daytime", "2026-12-19", at(16)), false);
+  assert.equal(L.hourPassed("daytime", "2026-12-19", at(17)), true);
+  for (const id of ["readings", "mass", "rosary", "vespers", "compline", "toString"])
+    assert.equal(L.hourPassed(id, "2026-12-19", at(23)), false, id);
+  assert.equal(L.hourPassed("lauds", "2026-12-18", at(23)), false, "another day is never 'passed'");
+  assert.equal(L.hourPassed("lauds", "2026-12-20", at(23)), false);
+});
