@@ -26,7 +26,14 @@ FEEDS = {
     "divineoffice": "https://divineoffice.org/feed/podcast/",
     "singthehours": "https://feeds.castos.com/x8g54",
     "usccb": "https://feeds.soundcloud.com/users/soundcloud:users:838970026/sounds.rss",
+    # Optional extras: if one fails, only its button is affected and the build
+    # still publishes.
+    # Unofficial: an independent project's recordings of the Abbaye
+    # Sainte-Madeleine du Barroux's public livestream (https://barrouxchant.com/).
+    "barroux": "https://barrouxchant.com/podcast.rss",
+    "commuter": "https://media.rss.com/dailycommuterrosary/feed.xml",
 }
+OPTIONAL_FEEDS = {"barroux", "commuter"}
 
 # How many days around today to publish. USCCB posts ~6 weeks ahead,
 # Divine Office ~10 days, Sing the Hours ~1 day.
@@ -204,6 +211,44 @@ def parse_usccb(xml_bytes):
     return out
 
 
+# ------------------------------------------------------------------- Le Barroux
+BARROUX_RE = re.compile(r"^Compline for (\d{4}-\d{2}-\d{2})$")
+
+
+def parse_barroux(xml_bytes):
+    """Titles look like 'Compline for 2026-12-18'; other Hours are ignored."""
+    out = {}
+    for it in items(xml_bytes):
+        m = BARROUX_RE.match(it["title"])
+        if m and it["audio"]:
+            out[m.group(1)] = {"audio": it["audio"], "source_title": it["title"],
+                               "duration": norm_duration(it["duration"])}
+    return out
+
+
+# ------------------------------------------------------- Daily Commuter Rosary
+COMMUTER_RE = re.compile(r"^(\w+day)\s*-\s*([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$")
+
+
+def parse_commuter(xml_bytes):
+    """Titles look like 'Friday - December 18, 2026'. Posted Monday-Friday.
+    The weekday in the title must agree with the date, or the item is skipped."""
+    out = {}
+    for it in items(xml_bytes):
+        m = COMMUTER_RE.match(it["title"])
+        if not m or not it["audio"] or m.group(2).lower() not in MONTHS:
+            continue
+        try:
+            date = dt.date(int(m.group(4)), MONTHS[m.group(2).lower()], int(m.group(3)))
+        except ValueError:
+            continue
+        if date.strftime("%A").lower() != m.group(1).lower():
+            continue
+        out[date.isoformat()] = {"audio": it["audio"], "source_title": it["title"],
+                                 "duration": norm_duration(it["duration"])}
+    return out
+
+
 # ---------------------------------------------------------------- assemble days
 def compline_for(date, do_day):
     nps = (do_day or {}).get("nightprayer") or []
@@ -220,7 +265,8 @@ def compline_for(date, do_day):
     }
 
 
-def assemble(today, do, sth, usccb):
+def assemble(today, do, sth, usccb, barroux=None, commuter=None):
+    barroux, commuter = barroux or {}, commuter or {}
     days = {}
     for offset in range(-DAYS_BACK, DAYS_AHEAD + 1):
         date = today + dt.timedelta(days=offset)
@@ -235,9 +281,10 @@ def assemble(today, do, sth, usccb):
             "mass_note": d_us.get("mass_note"),
             "rosary": {"mysteries": mysteries,
                        "standard": ROSARY[mysteries][0],
-                       "scriptural": ROSARY[mysteries][1]},
+                       "scriptural": ROSARY[mysteries][1],
+                       "commuter": commuter.get(iso)},
             "vespers": d_sth.get("vespers", []),
-            "compline": compline_for(date, d_do),
+            "compline": {**compline_for(date, d_do), "latin": barroux.get(iso)},
         }
     return days
 
@@ -252,7 +299,7 @@ def main():
     now = dt.datetime.now(TZ)
     parsed, status = {}, {}
     parsers = {"divineoffice": parse_divineoffice, "singthehours": parse_singthehours,
-               "usccb": parse_usccb}
+               "usccb": parse_usccb, "barroux": parse_barroux, "commuter": parse_commuter}
     for name, url in FEEDS.items():
         try:
             parsed[name] = parsers[name](fetch(url))
@@ -266,14 +313,15 @@ def main():
         "sources": status,
         "compline_playlist": COMPLINE_PLAYLIST,
         "days": assemble(now.date(), parsed["divineoffice"], parsed["singthehours"],
-                         parsed["usccb"]),
+                         parsed["usccb"], parsed["barroux"], parsed["commuter"]),
     }
     OUT.mkdir(exist_ok=True)
     for f in (ROOT / "web").iterdir():
         shutil.copy(f, OUT / f.name)
     (OUT / "data.json").write_text(json.dumps(data, indent=1))
     print(f"wrote {OUT/'data.json'}: {len(data['days'])} days, sources {status}")
-    return 0 if all(v == "ok" for v in status.values()) else 1
+    # A failed core feed fails the build, so the last good site stays up.
+    return 0 if all(v == "ok" for k, v in status.items() if k not in OPTIONAL_FEEDS) else 1
 
 
 if __name__ == "__main__":

@@ -95,6 +95,38 @@ class USCCB(unittest.TestCase):
         self.assertEqual([r["variant"] for r in recs if r["default"]], ["Weekday"])
 
 
+class LeBarroux(unittest.TestCase):
+    def test_only_compline_by_title_date(self):
+        d = build.parse_barroux(load("barroux.xml"))
+        self.assertEqual(sorted(d), ["2026-12-17", "2026-12-18"])
+        self.assertTrue(d["2026-12-18"]["audio"].endswith("2026-12-18-compline.mp3"))
+
+
+class CommuterRosary(unittest.TestCase):
+    def test_weekdays_by_title_date(self):
+        d = build.parse_commuter(load("commuter.xml"))
+        self.assertIn("2026-12-18", d)
+        self.assertIn("2026-12-14", d)
+        self.assertNotIn("2026-12-12", d)  # Saturday: not published
+
+    def test_weekday_that_contradicts_date_is_skipped(self):
+        xml = b"""<rss><channel><title>t</title>
+          <item><title>Monday - December 18, 2026</title><enclosure url="https://x/a.mp3"/></item>
+          <item><title>Friday - December 18, 2026</title><enclosure url="https://x/b.mp3"/></item>
+        </channel></rss>"""
+        d = build.parse_commuter(xml)
+        self.assertEqual(d["2026-12-18"]["audio"], "https://x/b.mp3")
+
+    def test_assembled_into_rows(self):
+        days = build.assemble(dt.date(2026, 12, 18), {}, {}, {},
+                              build.parse_barroux(load("barroux.xml")),
+                              build.parse_commuter(load("commuter.xml")))
+        self.assertIsNotNone(days["2026-12-18"]["rosary"]["commuter"])
+        self.assertIsNone(days["2026-12-19"]["rosary"]["commuter"])
+        self.assertIsNotNone(days["2026-12-18"]["compline"]["latin"])
+        self.assertIsNone(days["2026-12-19"]["compline"]["latin"])
+
+
 class Assemble(unittest.TestCase):
     def test_missing_rows_stay_in_place_and_never_borrow_another_day(self):
         do = build.parse_divineoffice(load("divineoffice.xml"))

@@ -60,6 +60,14 @@
   .primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .compline-cta { display: flex; width: 100%; min-height: 56px; font-size: .85rem; margin-bottom: 1.5rem; }
+  /* Two-line option buttons: source (small caps) over what it is and where it plays. */
+  .opt { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
+         gap: .15rem; padding: .5rem 1rem; white-space: normal; line-height: 1.25; }
+  .actions .opt { flex: 1 1 15rem; }
+  .opt .src { font-size: .7rem; }
+  .opt .what { font-size: .85rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .compline-cta.opt { align-items: center; text-align: center; }
+  .subhead { font-size: .85rem; color: var(--muted); margin: 1.1rem 0 .5rem; }
   ol.rows { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--line); }
   .row { border-top: 1px solid var(--line); padding: 1.1rem 0 1.25rem; }
   .row h2 { font-size: 1.4rem; font-weight: 300; letter-spacing: -.01em; line-height: 1.3; margin: 0; }
@@ -104,7 +112,7 @@
     <button id="next" type="button" aria-label="Next day">Next ›</button>
   </nav>
   <div id="banner"></div>
-  <a class="btn primary compline-cta" id="complineCta" href="#compline" target="_blank" rel="noopener" hidden>Compline (sung) ↗</a>
+  <a class="btn primary compline-cta" id="complineCta" href="#compline" target="_blank" rel="noopener" hidden>Compline</a>
   <ol class="rows" id="rows"></ol>
   <footer id="footer"></footer>
 </main>
@@ -173,6 +181,13 @@ const SLOTS = [
   { id: "compline", name: "Compline", source: "Sing the Hours" },
 ];
 
+// Dominican Sisters of St. Cecilia (Nashville Dominicans), on their own accounts:
+// audio from their 2016 album (SoundCloud) and a 2013 video (Vimeo).
+const SALVE_REGINA_AUDIO = "https://soundcloud.com/nashville-dominicans/5-salve-regina";
+const SALVE_REGINA_VIDEO = "https://vimeo.com/78790623";
+// Friars of the Dominican House of Studies, Washington (album "Ave Maria", 2014), on YouTube.
+const SALVE_REGINA_FRIARS = "https://www.youtube.com/watch?v=PwM3C0_WpTw";
+
 // Red wax, gold rim and flame; a soft radial glow in dark mode. No animation.
 const CANDLE_SVG = `<svg class="candle" viewBox="0 0 24 42" aria-hidden="true" focusable="false">
   <defs><radialGradient id="candleGlow"><stop offset="0" stop-color="#ae812b" stop-opacity=".45"/>
@@ -203,14 +218,33 @@ function missingStatus(slot, iso) {
   return el("span", { class: "status missing" }, "Not found in the feed");
 }
 
-function playButton(track, label = "Play") {
+// A Play button. With `opt` ({src, what}) it is a two-line option button.
+function playButton(track, label = "Play", opt = null) {
   const playing = current && current.src === track.src && !audio.paused;
+  const idle = opt ? opt.what : label;
+  const kids = opt ? [el("span", { class: "src" }, opt.src),
+                      el("span", { class: "what" }, playing ? "Pause" : idle)]
+                   : [playing ? "Pause" : label];
   return el("button", {
-    type: "button", class: "primary play", "data-src": track.src, "data-label": label,
-    "data-title": track.title, "aria-label": `${playing ? "Pause" : label}: ${track.title}`,
+    type: "button", class: "primary play" + (opt ? " opt" : ""), "data-src": track.src,
+    "data-label": idle, "data-title": track.title,
+    "aria-label": `${playing ? "Pause" : "Play"}: ${track.title}`,
     onclick: () => playTrack(track),
-  }, playing ? "Pause" : label);
+  }, kids);
 }
+
+// A two-line link that leaves the app.
+function optLink(href, src, what, aria, primary = false) {
+  return el("a", { class: "btn opt" + (primary ? " primary" : ""), href, target: "_blank",
+    rel: "noopener", "aria-label": aria + " (leaves this app)" },
+    el("span", { class: "src" }, src), el("span", { class: "what" }, what));
+}
+
+const mins = (d) => {   // "18:22" or "1:02:05" -> "18 min" / "62 min"
+  if (!d) return null;
+  const t = d.split(":").map(Number).reduce((a, b) => a * 60 + b, 0);
+  return `${Math.max(1, Math.round(t / 60))} min`;
+};
 
 function providerLink(slot, text = "Open publisher page") {
   return el("a", { class: "btn", href: slot.page, target: "_blank", rel: "noopener" }, text + " ↗");
@@ -219,35 +253,69 @@ function providerLink(slot, text = "Open publisher page") {
 function renderRow(slot, day, iso) {
   const li = el("li", { class: "row " + slot.id, id: slot.id });
   const title = el("h2", {}, slot.name);
-  let meta = slot.source, actions = [], notes = [];
+  let meta = slot.source, actions = [], notes = [], after = [];
 
   if (slot.id === "rosary") {
-    const r = day.rosary;
-    meta = `Rosary Army · ${r.mysteries} Mysteries`;
-    actions.push(playButton({ src: r.standard, title: `Rosary · ${r.mysteries} Mysteries`, artist: "Rosary Army" }, "Play standard"));
-    actions.push(playButton({ src: r.scriptural, title: `Scriptural Rosary · ${r.mysteries} Mysteries`, artist: "Rosary Army" }, "Play Scriptural"));
+    const r = day.rosary, m = `${r.mysteries} Mysteries`;
+    meta = m;
+    actions.push(playButton({ src: r.standard, title: `Rosary Army · ${m}`, artist: "Rosary Army" },
+      null, { src: "Rosary Army", what: "Standard · plays here" }));
+    actions.push(playButton({ src: r.scriptural, title: `Rosary Army · Scriptural · ${m}`, artist: "Rosary Army" },
+      null, { src: "Rosary Army", what: "Scriptural · plays here" }));
+    const weekend = new Date(iso + "T12:00:00Z").getUTCDay() % 6 === 0;
+    if (r.commuter) {
+      actions.push(playButton({ src: r.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`,
+        artist: "Daily Commuter Rosary" }, null, { src: "Daily Commuter Rosary",
+        what: ["Today’s episode", mins(r.commuter.duration), "plays here"].filter(Boolean).join(" · ") }));
+    } else if (weekend) {
+      notes.push("Daily Commuter Rosary posts on weekdays only.");
+    } else if (data.sources.commuter !== "ok") {
+      notes.push("Daily Commuter Rosary is unavailable right now.");
+    } else {
+      notes.push(iso >= bostonNow().iso ? "Today’s Daily Commuter Rosary is not posted yet."
+                                         : "No Daily Commuter Rosary was found for this date.");
+    }
   } else if (slot.id === "compline") {
     const cd = complineDate(), c = (data.days[cd] || {}).compline;
     title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
     if (!c) {
       actions.push(el("span", { class: "status missing" }, "Not in this build"));
-      actions.push(el("a", { class: "btn", href: data.compline_playlist, target: "_blank", rel: "noopener" },
-        "Choose on Sing the Hours ↗"));
+      actions.push(optLink(data.compline_playlist, "Sing the Hours", "Choose a recording · opens YouTube ↗",
+        "Choose Compline on Sing the Hours’ YouTube playlist"));
     } else {
-      meta = `Sing the Hours · ${c.form_label}`;
-      actions.push(el("a", { class: "btn primary", href: c.url, target: "_blank", rel: "noopener",
-        "aria-label": `Open sung ${c.form_label} on YouTube (leaves this app)` }, "Sung · opens YouTube ↗"));
+      meta = c.form_label;
+      actions.push(optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
+        `Sing the Hours: sung ${c.form_label} on YouTube`, true));
+      if (c.latin) {
+        actions.push(playButton({ src: c.latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
+          artist: "Abbaye Sainte-Madeleine du Barroux" }, null,
+          { src: "Le Barroux", what: "Chanted, Latin · plays here" }));
+      }
       if (c.spoken) {
-        actions.push(playButton({ src: c.spoken.audio, title: `Night Prayer · ${shortDate(cd)}`,
-          artist: "Divine Office" }, "Play spoken (Divine Office)"));
-      } else {
-        notes.push("Divine Office has not posted spoken Night Prayer for this date.");
+        actions.push(playButton({ src: c.spoken.audio, title: `Divine Office · Night Prayer · ${shortDate(cd)}`,
+          artist: "Divine Office" }, null,
+          { src: "Divine Office", what: ["Spoken, English", mins(c.spoken.duration), "plays here"].filter(Boolean).join(" · ") }));
       }
       if (c.matched_by === "weekday")
-        notes.push("Picked by weekday only. On a feast or solemnity, check that this is the right night.");
-      notes.push("YouTube stops when the screen locks unless you have YouTube Premium." +
-        (c.spoken ? " The spoken version plays in this page." : ""));
+        notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
+      if (!c.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
+      if (c.latin) {
+        notes.push("Le Barroux: the monks’ traditional Compline in Latin, recorded from the abbey’s livestream by an independent project, not by the abbey.");
+      } else {
+        notes.push(data.sources.barroux !== "ok" ? "Le Barroux’s Latin Compline is unavailable right now."
+          : cd >= bostonNow().iso ? "Le Barroux’s Latin Compline for this night is not posted yet. Check back later."
+          : "No Le Barroux recording was found for this night.");
+      }
+      notes.push("“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium.");
     }
+    after.push(el("p", { class: "subhead" }, "After Compline: Salve Regina"),
+      el("div", { class: "actions" },
+        optLink(SALVE_REGINA_AUDIO, "Nashville Dominicans", "Audio · opens SoundCloud ↗",
+          "Nashville Dominican Sisters: Salve Regina audio on SoundCloud"),
+        optLink(SALVE_REGINA_VIDEO, "Nashville Dominicans", "Video · opens Vimeo ↗",
+          "Nashville Dominican Sisters: Salve Regina video on Vimeo"),
+        optLink(SALVE_REGINA_FRIARS, "Dominican friars, Washington", "Audio · opens YouTube ↗",
+          "Dominican friars of Washington: Salve Regina on YouTube")));
   } else {
     const recs = day[slot.id] || [];
     if (!recs.length) {
@@ -278,7 +346,7 @@ function renderRow(slot, day, iso) {
   }
   if (slot.id === "compline") title.insertAdjacentHTML("afterbegin", CANDLE_SVG);
   li.append(title, el("p", { class: "meta" }, meta), el("div", { class: "actions" }, actions),
-    ...notes.map(n => el("p", { class: "note" }, n)));
+    ...notes.map(n => el("p", { class: "note" }, n)), ...after);
   return li;
 }
 
@@ -308,9 +376,11 @@ function render() {
   cta.hidden = !(evening && !explicitDate && tonight);
   if (tonight) {
     cta.href = tonight.url;
-    cta.textContent = "Compline (sung) ↗";
+    cta.classList.add("opt");
+    cta.replaceChildren(el("span", { class: "src" }, "Compline"),
+      el("span", { class: "what" }, "Sing the Hours · opens YouTube ↗"));
     cta.setAttribute("aria-label",
-      `Open tonight’s sung ${tonight.form_label} on YouTube (leaves this app)`);
+      `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube (leaves this app)`);
   }
   $("prev").disabled = !data.days[addDays(viewDate, -1)];
   $("next").disabled = !data.days[addDays(viewDate, 1)];
@@ -320,7 +390,12 @@ function render() {
     el("a", { href: "https://divineoffice.org/" }, "Divine Office"), ", ",
     el("a", { href: "https://www.singthehours.org/" }, "Sing the Hours"), ", ",
     el("a", { href: "https://bible.usccb.org/podcasts/audio" }, "USCCB"), ", ",
-    el("a", { href: "https://rosaryarmy.com/pray/" }, "Rosary Army"), ".");
+    el("a", { href: "https://rosaryarmy.com/pray/" }, "Rosary Army"), ", ",
+    el("a", { href: "https://media.rss.com/dailycommuterrosary/" }, "Daily Commuter Rosary"), ", ",
+    el("a", { href: "https://www.barroux.org/" }, "Abbaye Sainte-Madeleine du Barroux"),
+    " (via ", el("a", { href: "https://barrouxchant.com/" }, "barrouxchant.com"), "), ",
+    el("a", { href: "https://nashvilledominican.org/" }, "Nashville Dominicans"), ", ",
+    el("a", { href: "https://www.dominicanajournal.org/" }, "Dominican friars"), ".");
 }
 
 // ---------- player: one track at a time, never auto-advances ----------
@@ -356,8 +431,9 @@ function syncButtons() {
   $("toggle").setAttribute("aria-label", audio.paused ? "Play" : "Pause");
   for (const b of document.querySelectorAll("button.play")) {
     const on = current && b.dataset.src === current.src && !audio.paused;
-    b.textContent = on ? "Pause" : b.dataset.label;
-    b.setAttribute("aria-label", `${on ? "Pause" : b.dataset.label}: ${b.dataset.title}`);
+    const what = b.querySelector(".what");
+    (what || b).textContent = on ? "Pause" : b.dataset.label;
+    b.setAttribute("aria-label", `${on ? "Pause" : "Play"}: ${b.dataset.title}`);
   }
 }
 
