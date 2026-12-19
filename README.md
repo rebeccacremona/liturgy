@@ -4,7 +4,19 @@ A one-page site with the day’s prayer recordings in breviary order: Invitatory
 
 How it works: `build.py` reads the publishers’ public podcast feeds every few hours, matches each recording to the **prayer date** (never the upload date), and writes `site/data.json`. The page works out today in Boston time when you open it. It is a static site with no server, no accounts and no audio copies; every Play button streams from the publisher.
 
-Under the date, the page shows the day’s celebration and its liturgical color (for example *Saturday of the 3rd Week of Advent · Advent · Violet*), with any optional memorials listed beneath.
+Under the date, the page shows the day’s celebration and its liturgical color (for example *Saturday of the Third Week of Advent · Advent · Violet*), with any optional memorials listed beneath.
+
+## How this was built
+
+Rebecca Lynn Cremona directed this project. Most of the code and text were written by Claude (Anthropic's AI model, Claude Opus 5.5), working with her in Claude Code in December 2026. She saw a draft of every change before it was committed, and every commit names Claude as co-author.
+
+What has been checked, and how:
+
+- **The build** (`build.py`): Python tests built from real feed captures of 19 December 2026 (`tests/test_build.py`).
+- **The page's rules** (`web/logic.js`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day, Le Barroux's timing, and the date in words, tested with Node's built-in runner (`tests/test-logic.mjs`).
+- Both test suites run on GitHub before every publish; if either fails, nothing is published.
+- **The layout**: checked by Claude in a desktop browser at iPhone widths (320–430 px) and at tablet and desktop widths, by day and by night, with screenshots shown to Rebecca. Not yet on a real iPhone or in Safari: see *Still to test on the iPhone*.
+- **The liturgical texts and customs**: see [SOURCES.md](SOURCES.md). Much of it comes from Claude's knowledge and has **not yet been checked by a person who knows the liturgy**.
 
 ## Setup (about 10 minutes)
 
@@ -28,6 +40,10 @@ Run locally:
 
 ```bash
 python3 -m unittest discover tests
+```
+
+```bash
+node --test tests/test-logic.mjs
 ```
 
 ```bash
@@ -79,9 +95,18 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 - [ ] Spoken Compline keeps playing with the screen locked.
 - [ ] Open the app after midnight: Compline shows last night’s; the rest shows the new day.
 - [ ] Larger Text (Settings → Accessibility → Display & Text Size) and VoiceOver: buttons stay readable and labeled.
+- [ ] VoiceOver skips the ornaments (❧ between Hours, ✠ before Compline and after a prayed Hour). Expected, not yet heard.
 
 ## Fonts
 
 Text is set in **Iowan Old Style**, the book serif built into every iPhone and Mac, so it needs no download. Elsewhere the page falls back to Palatino or Georgia.
 
-**Cinzel** (the heading, buttons and small capitals) is served from this site, so the page never contacts a font service. SIL Open Font License, from Google Fonts.
+**Cinzel** (the heading, buttons and small capitals) is served from this site, so the page never contacts a font service. SIL Open Font License, from Google Fonts; the license travels with the font as `web/cinzel-OFL.txt`.
+
+## Privacy
+
+The page has no accounts, analytics or cookies. What it remembers (your choices, *Prayed* marks, where you left off in a recording) stays in the phone's storage, and old entries are cleared after 60 days. A content security policy in `web/index.html` makes the browser refuse anything but the page's own files and the publishers' audio, so nothing can be sent elsewhere.
+
+## License
+
+The code is under the MIT License (see `LICENSE`). The recordings, texts and videos it links to belong to their publishers; the site only links to them and copies none.
