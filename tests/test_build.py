@@ -308,3 +308,54 @@ class Retries(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.with_retries("feed", job, waits=(20, 60), sleep=waits.append)
         self.assertEqual(waits, [20, 60])
+
+
+class SavedCopies(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.cache = Path(self.tmp.name)
+        self.parse = lambda raw: raw.decode().upper()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def get(self, fetch, now=None):
+        import time
+        return build.get_feed("feed", "https://example.invalid/", self.parse, cache=self.cache,
+                              fetch=fetch, sleep=lambda s: None, now=now or time.time)
+
+    def test_a_good_feed_is_used_and_saved(self):
+        self.assertEqual(self.get(lambda url, timeout: b"fresh"), ("FRESH", None))
+        self.assertEqual((self.cache / "feed").read_bytes(), b"fresh")
+
+    def test_a_broken_feed_falls_back_to_the_saved_copy(self):
+        self.get(lambda url, timeout: b"good")
+        def broken(url, timeout):
+            raise ValueError("mismatched tag")
+        result, saved_at = self.get(broken)
+        self.assertEqual(result, "GOOD")
+        self.assertIsNotNone(saved_at)
+
+    def test_no_saved_copy_means_the_feed_fails(self):
+        def broken(url, timeout):
+            raise ValueError("mismatched tag")
+        with self.assertRaises(ValueError):
+            self.get(broken)
+
+    def test_a_copy_older_than_the_limit_is_not_used(self):
+        import time
+        self.get(lambda url, timeout: b"old")
+        def broken(url, timeout):
+            raise ValueError("mismatched tag")
+        later = lambda: time.time() + (build.CACHE_MAX_DAYS + 1) * 86400
+        with self.assertRaises(ValueError):
+            self.get(broken, now=later)
+
+    def test_an_unparseable_page_is_described_in_the_error(self):
+        def parse(raw):
+            raise ValueError("mismatched tag")
+        with self.assertRaises(ValueError) as cm:
+            build.get_feed("feed", "https://example.invalid/", parse, cache=self.cache,
+                           fetch=lambda url, timeout: b"<html>Just a moment...</html>", sleep=lambda s: None)
+        self.assertIn("Just a moment", str(cm.exception))

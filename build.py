@@ -22,6 +22,9 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("America/New_York")
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "site"
+# The last good copy of each feed. The workflow keeps it between builds (actions/cache).
+CACHE = ROOT / "feed-cache"
+CACHE_MAX_DAYS = 3   # older than this, a saved copy is too thin to publish from
 
 FEEDS = {
     "divineoffice": "https://divineoffice.org/feed/podcast/",
@@ -472,8 +475,8 @@ def fetch(url, timeout=30):
         return r.read()
 
 
-# A feed sometimes returns a broken page for a moment (seen twice on GitHub's runners
-# on 2026-12-19, from Divine Office). Try again after a pause before giving up.
+# A feed sometimes returns a broken page (Divine Office, to GitHub's runners, several
+# times on 2026-12-19). Try again after a pause before giving up.
 RETRY_WAITS = (20, 60)   # seconds before the 2nd and 3rd tries
 
 
@@ -488,14 +491,38 @@ def with_retries(name, job, waits=RETRY_WAITS, sleep=time.sleep):
             sleep(wait)
 
 
+def get_feed(name, url, parse, timeout=30, cache=CACHE, fetch=fetch, sleep=time.sleep, now=time.time):
+    """Fetch and parse a feed, with retries. Each good copy is saved; when the feed
+    fails, the saved copy (up to CACHE_MAX_DAYS old) is used instead.
+    Returns (parsed, saved_at): saved_at is None for a fresh copy, else when the copy was saved."""
+    def job():
+        raw = fetch(url, timeout=timeout)
+        try:
+            return raw, parse(raw)
+        except Exception as e:   # say what was received, so the cause can be seen in the log
+            raise ValueError(f"{e}; received {len(raw)} bytes starting {raw[:160]!r}") from e
+    path = cache / name
+    try:
+        raw, result = with_retries(name, job, sleep=sleep)
+    except Exception as e:
+        if not path.exists() or now() - path.stat().st_mtime > CACHE_MAX_DAYS * 86400:
+            raise
+        saved_at = dt.datetime.fromtimestamp(path.stat().st_mtime, TZ).isoformat(timespec="minutes")
+        print(f"warning: {name}: using the copy saved {saved_at}, after: {e}", file=sys.stderr)
+        return parse(path.read_bytes()), saved_at
+    cache.mkdir(exist_ok=True)
+    path.write_bytes(raw)
+    return result, None
+
+
 def main():
     now = dt.datetime.now(TZ)
-    parsed, status = {}, {}
+    parsed, status, saved = {}, {}, {}
     parsers = {"divineoffice": parse_divineoffice, "singthehours": parse_singthehours,
                "usccb": parse_usccb, "barroux": parse_barroux, "commuter": parse_commuter}
     for name, url in FEEDS.items():
         try:
-            parsed[name] = with_retries(name, lambda: parsers[name](fetch(url)))
+            parsed[name], saved[name] = get_feed(name, url, parsers[name])
             status[name] = "ok"
         except Exception as e:  # one bad feed only affects its own rows
             print(f"warning: {name}: {e}", file=sys.stderr)
@@ -504,8 +531,9 @@ def main():
     try:
         for year in litcal_years(now.date() - dt.timedelta(days=DAYS_BACK),
                                  now.date() + dt.timedelta(days=DAYS_AHEAD)):
-            parsed["litcal"].update(with_retries(
-                "litcal", lambda: parse_litcal(fetch(LITCAL.format(year=year), timeout=60))))
+            result, saved[f"litcal-{year}"] = get_feed(f"litcal-{year}", LITCAL.format(year=year),
+                                                       parse_litcal, timeout=60)
+            parsed["litcal"].update(result)
     except Exception as e:
         print(f"warning: litcal: {e}", file=sys.stderr)
         status["litcal"] = f"error: {type(e).__name__}"
@@ -513,6 +541,8 @@ def main():
         "built": now.isoformat(timespec="minutes"),
         "timezone": "America/New_York",
         "sources": status,
+        # Feeds published from their last good copy this time, and when it was saved.
+        "from_saved_copy": {k: v for k, v in saved.items() if v},
         "compline_playlist": COMPLINE_PLAYLIST,
         "days": assemble(now.date(), parsed["divineoffice"], parsed["singthehours"],
                          parsed["usccb"], parsed["barroux"], parsed["commuter"],
@@ -522,7 +552,8 @@ def main():
     for f in (ROOT / "web").iterdir():
         shutil.copy(f, OUT / f.name)
     (OUT / "data.json").write_text(json.dumps(data, indent=1))
-    print(f"wrote {OUT/'data.json'}: {len(data['days'])} days, sources {status}")
+    print(f"wrote {OUT/'data.json'}: {len(data['days'])} days, sources {status}"
+          + (f", from saved copies {data['from_saved_copy']}" if data["from_saved_copy"] else ""))
     # A failed core feed fails the build, so the last good site stays up.
     return 0 if all(v == "ok" for k, v in status.items() if k not in OPTIONAL_FEEDS) else 1
 

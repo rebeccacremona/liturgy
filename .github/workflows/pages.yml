@@ -29,6 +29,13 @@ jobs:
           python-version: "3.12"
       - name: Test
         run: python -m unittest discover tests
+      # The last good copy of each feed, kept between builds: when a publisher sends
+      # a broken page, the build publishes from it instead of failing.
+      - uses: actions/cache@v6
+        with:
+          path: feed-cache
+          key: feeds-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: feeds-
       # If any feed fails, this step fails and the last good site stays up.
       - name: Build
         run: python build.py

@@ -14,7 +14,7 @@ Under the date, the page shows the day’s celebration and its liturgical color 
 4. **Actions** tab → “Build and publish” → **Run workflow**. After about a minute your page is at `https://<your-username>.github.io/liturgy/` (this one: `https://rebeccacremona.github.io/liturgy/`).
 5. On the iPhone, open that address in **Safari** → Share → **Add to Home Screen**.
 
-After that it rebuilds itself every 3 hours. If a feed returns an error, the build tries it twice more (after 20 seconds, then a minute); if it is still down, that build fails and the last good page stays up. The page warns you when its list is more than 12 hours old.
+After that it rebuilds itself every 3 hours. If a feed returns an error, the build tries it twice more (after 20 seconds, then a minute). If it is still down, the build uses that feed's last good copy, saved by an earlier build (up to 3 days old), and the log says so. With no usable copy, that build fails and the last good page stays up. The page warns you when its list is more than 12 hours old.
 
 ## Upkeep
 
