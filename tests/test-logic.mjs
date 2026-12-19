@@ -86,10 +86,9 @@ test("hourPassed: only today, only Hours with a set time", () => {
   const at = (hour) => ({ iso: "2026-12-19", hour });
   assert.equal(L.hourPassed("lauds", "2026-12-19", at(11)), false);
   assert.equal(L.hourPassed("lauds", "2026-12-19", at(12)), true);
-  assert.equal(L.hourPassed("invitatory", "2026-12-19", at(12)), true);
   assert.equal(L.hourPassed("daytime", "2026-12-19", at(16)), false);
   assert.equal(L.hourPassed("daytime", "2026-12-19", at(17)), true);
-  for (const id of ["readings", "mass", "rosary", "vespers", "compline", "toString"])
+  for (const id of ["invitatory", "readings", "mass", "rosary", "vespers", "compline", "toString"])
     assert.equal(L.hourPassed(id, "2026-12-19", at(23)), false, id);
   assert.equal(L.hourPassed("lauds", "2026-12-18", at(23)), false, "another day is never 'passed'");
   assert.equal(L.hourPassed("lauds", "2026-12-20", at(23)), false);

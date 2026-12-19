@@ -69,10 +69,11 @@ export function currentLittleHour(iso, now) {
 }
 
 // Whether an Hour's customary time has passed, today only (Boston time). A general custom,
-// not a rubric: Lauds, and the Invitatory that opens the day, by noon; the Little Hours by
-// 5 p.m., when Vespers begins. Vespers keeps until the day ends and Compline until the
-// 3 a.m. cutoff; the Office of Readings, Mass readings and the Rosary have no set hour.
-export const PASSED_AT = { invitatory: 12, lauds: 12, daytime: 17 };
+// not a rubric: Lauds by noon; the Little Hours by 5 p.m., when Vespers begins. Vespers keeps
+// until the day ends and Compline until the 3 a.m. cutoff. The Invitatory is simply the day's
+// first prayer, whenever that is; the Office of Readings, Mass readings and the Rosary have
+// no set hour.
+export const PASSED_AT = { lauds: 12, daytime: 17 };
 export const hourPassed = (id, iso, now) =>
   iso === now.iso && Object.hasOwn(PASSED_AT, id) && now.hour >= PASSED_AT[id];
 
