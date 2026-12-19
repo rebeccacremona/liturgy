@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Prayers">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+<meta name="theme-color" id="themeColor" content="#faf6ee">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Today’s Prayers</title>
 <style>
@@ -26,6 +27,7 @@
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
     --accent: var(--red); --accent-fg: #fff; --warn: #8a4b00; --bad: #9b1c1c; --focus: #1a5fb4;
     --rubric: #8a1c28; --season: transparent;
+    color-scheme: light;   /* checkboxes, the slider and menus follow the page's colors */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --caps: "Cinzel", var(--serif);
     /* The type scale: labels, secondary text, body, lead, section heading (the title is sized to fit). */
@@ -36,6 +38,7 @@
     --bg: #100e0d; --fg: #ebe6df; --muted: #aaa298; --line: #2f2a26; --field: #4f4842;
     --accent: var(--gold); --accent-fg: #111; --warn: #f0b35a; --bad: #ff9a9a; --focus: #9cc4ff;
     --rubric: #c69a45;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -140,13 +143,13 @@
   .row { padding: 1.5rem 0 1.6rem; }
   /* Between Hours: a hairline broken by a gold fleuron. Before Compline: a gold double rule. */
   .row + .row::before {
-    content: "\2767\FE0E"; display: block; text-align: center; color: var(--gold);
+    content: "\2767\FE0E"; content: "\2767\FE0E" / ""; display: block; text-align: center; color: var(--gold);
     font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.05rem; line-height: 1;
     margin: -2rem 0 .9rem;
     background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat;
   }
-  .row.compline::before { content: "\2720\FE0E"; font-size: 1rem;
+  .row.compline::before { content: "\2720\FE0E"; content: "\2720\FE0E" / ""; font-size: 1rem;
     background:
       linear-gradient(to right, var(--gold) calc(50% - 1.1em), transparent calc(50% - 1.1em),
         transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% - 2px) / 100% 1px no-repeat,
@@ -154,14 +157,14 @@
         transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% + 2px) / 100% 1px no-repeat; }
   /* The Office's dismissal, closing the day. */
   .dismissal { text-align: center; margin: 0; }
-  .dismissal::before { content: "\2767\FE0E"; display: block; color: var(--gold); font-size: 1.05rem;
+  .dismissal::before { content: "\2767\FE0E"; content: "\2767\FE0E" / ""; display: block; color: var(--gold); font-size: 1.05rem;
     line-height: 1; margin-bottom: 1.6rem;
     background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat; }
   .dismissal p { margin: 0; font-style: italic; }
   .dismissal .en { color: var(--muted); font-size: var(--fs-sm); font-style: normal; }
   /* Once prayed, a small gold cross by the title. */
-  .row:has(.prayed input:checked) h2::after { content: "\2720\FE0E"; color: var(--gold); font-size: .6em;
+  .row:has(.prayed input:checked) h2::after { content: "\2720\FE0E"; content: "\2720\FE0E" / ""; color: var(--gold); font-size: .6em;
     margin-left: .4em; vertical-align: .35em; }
   .row h2 { font-size: var(--fs-xl); font-weight: 400; line-height: 1.25; margin: 0; }
   .latin { font-style: italic;
@@ -176,6 +179,7 @@
   .prayed input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
   .meta { color: var(--muted); font-size: var(--fs-sm); margin: .15rem 0 1rem; font-variant-numeric: lining-nums tabular-nums; }
   .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .latin + .actions { margin-top: 1rem; }   /* the meta line's gap, when a row has none */
   .status { font-size: var(--fs-sm); font-weight: 600; }
   .status.pending { color: var(--warn); }
   .status.missing, .status.error { color: var(--bad); }
@@ -186,7 +190,7 @@
   .about summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .45rem;
                    list-style: none; font-weight: 600; }
   .about summary::-webkit-details-marker { display: none; }
-  .about summary::before { content: "\203A"; display: inline-block; width: .6em; font-size: 1.1rem;
+  .about summary::before { content: "\203A"; content: "\203A" / ""; display: inline-block; width: .6em; font-size: 1.1rem;
                            line-height: 1; color: var(--gold); transition: transform .15s; }
   .about[open] summary::before { transform: rotate(90deg); }
   .about p { margin: 0 0 .5rem; }
@@ -316,10 +320,8 @@ function complineDate() {
 }
 
 // ---------- rendering ----------
-// A Latin line for each season, under the date. Ordinary Time (and an
-// unknown season) takes the versicle that opens every Hour.
-// Each is [Latin, English, reference].
-// Each season's versicle and response: [Latin ℣, Latin ℟, English, reference].
+// Under the date, each season's versicle and response: [Latin ℣, Latin ℟, English, reference].
+// Ordinary Time (and an unknown season) takes the versicle that opens every Hour.
 const SEASON_VERSE = {
   "Advent": ["Rorate, caeli, desuper, et nubes pluant iustum.", "Aperiatur terra, et germinet Salvatorem.",
     "Drop down dew, ye heavens, from above, and let the clouds rain the Just One. Let the earth be opened, and bud forth a Saviour.", "Isaiah 45:8"],
@@ -339,14 +341,14 @@ const OPENING_VERSICLE = ["Deus, in adiutorium meum intende.", "Domine, ad adiuv
 const vr = (letter, name) => el("span", { class: "vr " + letter.toLowerCase(), role: "img", "aria-label": name }, letter);
 
 // Latin titles, as in the Liturgia Horarum.
-const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas", readings: "Ad Officium lectionis",
+const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas", readings: "Ad Officium lectionis · Matins",
   mass: "Lectiones Missae", rosary: "Rosarium", daytime: "Ad Horam mediam", vespers: "Ad Vesperas",
   compline: "Ad Completorium" };
 // Breviary order: the Invitatory opens the day's first Hour.
 const SLOTS = [
   { id: "invitatory", name: "Invitatory", source: "Divine Office", feed: "divineoffice",
     page: "https://divineoffice.org/" },
-  { id: "readings", name: "Office of Readings (Matins)", source: "Divine Office", feed: "divineoffice",
+  { id: "readings", name: "Office of Readings", source: "Divine Office", feed: "divineoffice",
     page: "https://divineoffice.org/" },
   { id: "lauds", name: "Lauds", source: "Sing the Hours", feed: "singthehours",
     page: "https://www.singthehours.org/listen" },
@@ -542,150 +544,169 @@ function aboutCompline(apple) {
     apple ? el("p", {}, "Apple Music plays the whole track only with a subscription.") : null);
 }
 
-function renderRow(slot, day, iso) {
-  const li = el("li", { class: "row " + slot.id, id: slot.id });
-  const title = el("h2", {}, slot.name);
-  let meta = slot.source, actions = [], notes = [], after = [];
-  let text = (day.text || {})[slot.id], textSrc = slot.id === "mass" ? "USCCB" : "Divine Office";
+// ---------- rows: each kind of prayer fills in the same parts ----------
+// title (if not the slot's name); meta: the line under the title; actions: its buttons;
+// notes: small print; after: anything further down (Compline's antiphons); text: read-along link.
+const dots = (...parts) => parts.filter(Boolean).join(" · ");   // "Spoken · 4 min · plays here"
+// How each source records its Hours.
+const KIND = { divineoffice: "Spoken", singthehours: "Sung", usccb: "Spoken" };
+// The outlined "Text ↗" beside a recording: its words, on the publisher's site.
+const textButton = (href, what, where) => el("a", { class: "btn textbtn", href, target: "_blank", rel: "noopener",
+  "aria-label": `Text of ${what} at ${where} (leaves this app)` }, "Text ↗");
 
-  if (slot.id === "rosary") {
-    const r = day.rosary, m = `${r.mysteries} Mysteries`;
-    meta = m;
-    actions.push(remember("rosary", "standard", playButton({ src: r.standard, title: `Rosary Army · ${m}`, artist: "Rosary Army" },
-      null, { src: "Rosary Army", what: "Standard · plays here" })));
-    actions.push(remember("rosary", "scriptural", playButton({ src: r.scriptural, title: `Rosary Army · Scriptural · ${m}`, artist: "Rosary Army" },
-      null, { src: "Rosary Army", what: "Scriptural · plays here" })));
-    const weekend = new Date(iso + "T12:00:00Z").getUTCDay() % 6 === 0;
-    if (r.commuter) {
-      actions.push(remember("rosary", "commuter", playButton({ src: r.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`,
-        artist: "Daily Commuter Rosary" }, null, { src: "Daily Commuter Rosary",
-        what: ["Today’s episode", mins(r.commuter.duration), "plays here"].filter(Boolean).join(" · ") })));
-    } else if (weekend) {
-      notes.push("Daily Commuter Rosary posts on weekdays only.");
-    } else if (data.sources.commuter !== "ok") {
-      notes.push("Daily Commuter Rosary is unavailable right now.");
-    } else {
-      notes.push(iso >= bostonNow().iso ? "Today’s Daily Commuter Rosary is not posted yet."
+function rosaryParts(slot, day, iso) {
+  const r = day.rosary, m = `${r.mysteries} Mysteries`, notes = [];
+  const actions = [
+    remember("rosary", "standard", playButton({ src: r.standard, title: `Rosary Army · ${m}`, artist: "Rosary Army" },
+      null, { src: "Rosary Army", what: "Standard · plays here" })),
+    remember("rosary", "scriptural", playButton({ src: r.scriptural, title: `Rosary Army · Scriptural · ${m}`, artist: "Rosary Army" },
+      null, { src: "Rosary Army", what: "Scriptural · plays here" }))];
+  const weekend = new Date(iso + "T12:00:00Z").getUTCDay() % 6 === 0;
+  if (r.commuter)
+    actions.push(remember("rosary", "commuter", playButton({ src: r.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`,
+      artist: "Daily Commuter Rosary" }, null, { src: "Daily Commuter Rosary",
+      what: dots("Today’s episode", mins(r.commuter.duration), "plays here") })));
+  else if (weekend) notes.push("Daily Commuter Rosary posts on weekdays only.");
+  else if (data.sources.commuter !== "ok") notes.push("Daily Commuter Rosary is unavailable right now.");
+  else notes.push(iso >= bostonNow().iso ? "Today’s Daily Commuter Rosary is not posted yet."
                                          : "No Daily Commuter Rosary was found for this date.");
+  return { meta: [m], actions: fillFirst(preferredFirst("rosary", actions)), notes };
+}
+
+// Pray one of the three, or all; each is its own recording, with its text beside it.
+// Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
+const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
+               ["midafternoon", "Midafternoon", "None"]];
+function daytimeParts(slot, day, iso) {
+  const now = bostonNow();
+  const nowHour = iso !== now.iso ? null : now.hour < 12 ? "midmorning" : now.hour < 15 ? "midday" : "midafternoon";
+  const recs = day.daytime || {}, texts = day.text || {}, actions = [], notes = [], missing = [];
+  for (const [id, name, latin] of HOURS) {
+    const rec = (recs[id] || [])[0], t = texts[id];
+    const textBtn = t && textButton(t, `${name} Prayer`, "Divine Office");
+    if (rec) actions.push(el("div", { class: "hour" },
+      playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" }, null,
+        { src: `${name} · ${latin}`, quiet: id !== nowHour, what: dots("Spoken", mins(rec.duration), "plays here") }),
+      textBtn));
+    else {
+      missing.push(name);
+      if (t) actions.push(el("div", { class: "hour" },
+        optLink(t, `${name} · ${latin}`, "Text only · opens Divine Office ↗", `Text of ${name} Prayer at Divine Office`)));
     }
-    actions = fillFirst(preferredFirst("rosary", actions));
-  } else if (slot.id === "daytime") {
-    // Pray one of the three, or all; each is its own recording, with its text beside it.
-    // Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
-    const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
-                   ["midafternoon", "Midafternoon", "None"]];
-    const now = bostonNow();
-    const nowHour = iso !== now.iso ? null : now.hour < 12 ? "midmorning" : now.hour < 15 ? "midday" : "midafternoon";
-    const dt = day.daytime || {}, missing = [];
-    for (const [id, name, latin] of HOURS) {
-      const rec = (dt[id] || [])[0], t = (day.text || {})[id];
-      const textBtn = t && el("a", { class: "btn textbtn", href: t, target: "_blank", rel: "noopener",
-        "aria-label": `Text of ${name} Prayer at Divine Office (leaves this app)` }, "Text ↗");
-      if (rec) actions.push(el("div", { class: "hour" },
-        playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" }, null,
-          { src: `${name} · ${latin}`, quiet: id !== nowHour,
-            what: ["Spoken", mins(rec.duration), "plays here"].filter(Boolean).join(" · ") }),
-        textBtn));
-      else {
-        missing.push(name);
-        if (t) actions.push(el("div", { class: "hour" },
-          optLink(t, `${name} · ${latin}`, "Text only · opens Divine Office ↗", `Text of ${name} Prayer at Divine Office`)));
-      }
-    }
-    if (!actions.length) { actions.push(missingStatus(slot, iso)); actions.push(providerLink(slot)); }
-    else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
-    meta = `${slot.source} · pray one, or all three`;
-  } else if (slot.id === "compline") {
-    const cd = complineDate(), c = (data.days[cd] || {}).compline;
-    title.textContent = cd === viewDate ? "Compline" : `Compline · ${shortDate(cd)} night`;
-    text = ((data.days[cd] || {}).text || {}).compline;
-    if (!c) {
-      actions.push(el("span", { class: "status missing" }, "Not in this build"));
-      actions.push(optLink(data.compline_playlist, "Sing the Hours", "Choose a recording · opens YouTube ↗",
-        "Choose Compline on Sing the Hours’ YouTube playlist"));
-    } else {
-      meta = c.form_label;
-      const t = complineTracks(cd, c);
-      actions.push(remember("compline", "sung", optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
-        `Sing the Hours: sung ${c.form_label} on YouTube`)));
-      if (t.latin) actions.push(remember("compline", "latin", playButton(t.latin, null,
-        { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
-      else if (t.recent) actions.push(remember("compline", "latin", playButton(t.recent, null,
-        { src: "Le Barroux", what: `Latin · ${monthDay(t.recent.date)} recording · plays here` })));
-      if (t.spoken) actions.push(remember("compline", "spoken", playButton(t.spoken, null,
-        { src: "Divine Office", what: ["Spoken, English", mins(c.spoken.duration), "plays here"].filter(Boolean).join(" · ") })));
-      actions = fillFirst(preferredFirst("compline", actions));
-      if (!c.season_known)
-        notes.push("The season isn’t known right now, so this is Sing the Hours’ year-round Compline.");
-      else if (c.season === "Christmas")
-        notes.push("Sing the Hours has no Christmas set of Compline videos, so this is the year-round one.");
-      if (c.matched_by === "weekday")
-        notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
-      if (!c.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
-      notes.push(...barrouxNotes(cd, c, t));
-    }
-    // The season's antiphon first; Dominicans sing the Salve every night,
-    // so it is always offered.
-    const ant = c && ANTIPHONS[c.antiphon] && c.antiphon !== "salve" ? c.antiphon : null;
-    if (ant) {
-      after.push(...antiphonBlock(ant, antiphonHead(ant)),
-        ...antiphonBlock("salve", "Or the Salve Regina, as Dominicans sing it every night"));
-    } else {
-      after.push(...antiphonBlock("salve", antiphonHead("salve")));
-      if (c && c.antiphon_older)
-        after.push(...antiphonBlock(c.antiphon_older,
-          `Or, by older custom until February 2: ${ANTIPHONS[c.antiphon_older].name}`));
-    }
-    after.push(aboutCompline(after.some(n => n.textContent && n.textContent.includes("Apple Music"))));
-  } else {
-    const recs = day[slot.id] || [];
-    if (!recs.length) {
-      actions.push(missingStatus(slot, iso));
-      actions.push(providerLink(slot));
-    } else {
-      let chosen = recs.find(r => r.default) || (recs.length === 1 ? recs[0] : null);
-      if (recs.length > 1) {
-        const key = `variant:${slot.id}:${iso}`;
-        const saved = sessionStorage.getItem(key);
-        if (saved != null && recs[+saved]) chosen = recs[+saved];
-        const sel = el("select", { "aria-label": `${slot.name} recording`,
-          onchange: (e) => { sessionStorage.setItem(key, e.target.value); render(); } },
-          !chosen ? el("option", { value: "" }, "Choose a recording…") : null,
-          recs.map((r, i) => el("option", { value: i, selected: r === chosen ? "" : null },
-            (r.variant || "Main") + (r.duration ? ` · ${r.duration}` : ""))));
-        actions.push(sel);
-      }
-      if (chosen) {
-        meta = slot.source + (chosen.variant ? ` · ${chosen.variant}` : "") + (chosen.duration ? ` · ${chosen.duration}` : "");
-        actions.push(playButton({ src: chosen.audio, title: `${slot.name}${chosen.variant ? " · " + chosen.variant : ""} · ${shortDate(iso)}`,
-          artist: slot.source }));
-      } else {
-        notes.push("Several recordings are listed for this date. Choose one.");
-      }
-    }
-    if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
   }
+  if (!actions.length) actions.push(missingStatus(slot, iso), providerLink(slot));
+  else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
+  return { meta: [slot.source, "pray one, or all three"], actions, notes };
+}
+
+// Tonight's Compline (last night's, before 3 a.m.), then the Marian antiphon.
+function complineParts(slot) {
+  const cd = complineDate(), cday = data.days[cd] || {}, c = cday.compline, notes = [], after = [];
+  let meta = [slot.source], actions = [];
+  if (!c) {
+    actions.push(el("span", { class: "status missing" }, "Not in this build"),
+      optLink(data.compline_playlist, "Sing the Hours", "Choose a recording · opens YouTube ↗",
+        "Choose Compline on Sing the Hours’ YouTube playlist"));
+  } else {
+    meta = [c.form_label];
+    const t = complineTracks(cd, c);
+    actions.push(remember("compline", "sung", optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
+      `Sing the Hours: sung ${c.form_label} on YouTube`)));
+    if (t.latin) actions.push(remember("compline", "latin", playButton(t.latin, null,
+      { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
+    else if (t.recent) actions.push(remember("compline", "latin", playButton(t.recent, null,
+      { src: "Le Barroux", what: `Latin · ${monthDay(t.recent.date)} recording · plays here` })));
+    if (t.spoken) actions.push(remember("compline", "spoken", playButton(t.spoken, null,
+      { src: "Divine Office", what: dots("Spoken, English", mins(c.spoken.duration), "plays here") })));
+    actions = fillFirst(preferredFirst("compline", actions));
+    if (!c.season_known)
+      notes.push("The season isn’t known right now, so this is Sing the Hours’ year-round Compline.");
+    else if (c.season === "Christmas")
+      notes.push("Sing the Hours has no Christmas set of Compline videos, so this is the year-round one.");
+    if (c.matched_by === "weekday")
+      notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
+    if (!c.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
+    notes.push(...barrouxNotes(cd, c, t));
+  }
+  // The season's antiphon first; Dominicans sing the Salve every night, so it is always offered.
+  const ant = c && ANTIPHONS[c.antiphon] && c.antiphon !== "salve" ? c.antiphon : null;
+  if (ant) {
+    after.push(...antiphonBlock(ant, antiphonHead(ant)),
+      ...antiphonBlock("salve", "Or the Salve Regina, as Dominicans sing it every night"));
+  } else {
+    after.push(...antiphonBlock("salve", antiphonHead("salve")));
+    if (c && c.antiphon_older)
+      after.push(...antiphonBlock(c.antiphon_older,
+        `Or, by older custom until February 2: ${ANTIPHONS[c.antiphon_older].name}`));
+  }
+  after.push(aboutCompline(after.some(n => n.textContent && n.textContent.includes("Apple Music"))));
+  return { title: cd === viewDate ? slot.name : `${slot.name} · ${shortDate(cd)} night`,
+           meta, actions, notes, after, text: (cday.text || {}).compline };
+}
+
+// One recording a day, with a menu when there are several (Mass: Vigil, Night, Dawn, Day…).
+function simpleParts(slot, day, iso) {
+  const recs = day[slot.id] || [], actions = [], notes = [];
+  let chosen = null;
+  if (!recs.length) {
+    actions.push(missingStatus(slot, iso), providerLink(slot));
+  } else {
+    chosen = recs.find(r => r.default) || (recs.length === 1 ? recs[0] : null);
+    if (recs.length > 1) {
+      const key = `variant:${slot.id}:${iso}`, saved = sessionStorage.getItem(key);
+      if (saved != null && recs[+saved]) chosen = recs[+saved];
+      actions.push(el("select", { "aria-label": `${slot.name} recording`,
+        onchange: (e) => { sessionStorage.setItem(key, e.target.value); render(); } },
+        !chosen ? el("option", { value: "" }, "Choose a recording…") : null,
+        recs.map((r, i) => el("option", { value: i, selected: r === chosen ? "" : null },
+          dots(r.variant || "Main", mins(r.duration))))));
+    }
+    const text = (day.text || {})[slot.id];
+    if (chosen)   // the recording, with its text beside it, as in Daytime Prayer
+      actions.push(el("div", { class: "hour" },
+        playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source },
+          null, { src: slot.source, what: dots(KIND[slot.feed], mins(chosen.duration), "plays here") }),
+        text && textButton(text, slot.name, slot.id === "mass" ? "USCCB" : "Divine Office")));
+    else notes.push("Several recordings are listed for this date. Choose one.");
+  }
+  if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
+  // The source is named on the button; with no recording, it is named here.
+  // With a recording, its text is the button beside it; without, the usual link under the title.
+  // The variant ("Vespers I") is named here, unless the menu already names it.
+  return { meta: !chosen ? [slot.source] : recs.length > 1 ? [] : [chosen.variant], actions, notes,
+           ...(chosen && { text: null }) };
+}
+
+const PARTS = { rosary: rosaryParts, daytime: daytimeParts, compline: complineParts };
+function renderRow(slot, day, iso) {
+  const p = { title: slot.name, meta: [], actions: [], notes: [], after: [], text: (day.text || {})[slot.id],
+              ...(PARTS[slot.id] || simpleParts)(slot, day, iso) };
   // Read-along text, on the publisher's site.
-  const textLink = text ? [" · ", el("a", { href: text, target: "_blank", rel: "noopener",
-    "aria-label": `Text of ${slot.name} at ${textSrc} (leaves this app)` }, "Text ↗")] : [];
+  const textLink = p.text && el("a", { href: p.text, target: "_blank", rel: "noopener",
+    "aria-label": `Text of ${slot.name} at ${slot.id === "mass" ? "USCCB" : "Divine Office"} (leaves this app)` }, "Text ↗");
+  const meta = dots(...p.meta);
   const pkey = `prayed:${slot.id === "compline" ? complineDate() : iso}:${slot.id}`;
   const box = el("input", { type: "checkbox", onchange: (e) => {
     if (e.target.checked) localStorage.setItem(pkey, "1"); else localStorage.removeItem(pkey);
   } });
   box.checked = localStorage.getItem(pkey) === "1";
-  const head = el("div", { class: "rowhead" }, title,
-    el("label", { class: "prayed", "aria-label": `Prayed: ${title.textContent}` }, box, "Prayed"));
-  li.append(head, ...(LATIN[slot.id] ? [el("p", { class: "latin", lang: "la" }, LATIN[slot.id])] : []),
-    el("p", { class: "meta" }, meta, textLink), el("div", { class: "actions" }, actions),
-    ...notes.map(n => el("p", { class: "note" }, n)), ...after);
-  return li;
+  return el("li", { class: "row " + slot.id, id: slot.id },
+    el("div", { class: "rowhead" }, el("h2", {}, p.title),
+      el("label", { class: "prayed", "aria-label": `Prayed: ${p.title}` }, box, "Prayed")),
+    LATIN[slot.id] ? el("p", { class: "latin", lang: "la" }, LATIN[slot.id]) : null,
+    meta || textLink ? el("p", { class: "meta" }, meta, meta && textLink ? " · " : null, textLink) : null,
+    el("div", { class: "actions" }, p.actions),
+    p.notes.map(n => el("p", { class: "note" }, n)), p.after);
 }
 
 function render() {
   const now = bostonNow();
   document.documentElement.classList.toggle("night",
     matchMedia("(prefers-color-scheme: dark)").matches || now.hour >= 20 || now.hour < 5);
-  $("date").textContent = longDate(viewDate);
+  // Safari's own bars take the page's paper (or night) color.
+  $("themeColor").content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const dateText = longDate(viewDate);
+  if ($("date").textContent !== dateText) $("date").textContent = dateText;
   const lit = (data.days[viewDate] || {}).liturgical, litEl = $("litday");
   const band = $("band"), bandHex = lit && (LIT_COLORS[lit.color] || [])[0];
   document.documentElement.style.setProperty("--season", bandHex || "transparent");
@@ -709,12 +730,14 @@ function render() {
   const ageH = (Date.now() - new Date(data.built).getTime()) / 36e5;
   if (ageH > 12) banner.append(el("p", { class: "banner", role: "status" },
     `This list was last updated ${Math.round(ageH)} hours ago. Recent recordings may be missing.`));
-  const rows = $("rows"); rows.replaceChildren();
+  const rows = $("rows"), aboutOpen = !!rows.querySelector(".about[open]");
+  rows.replaceChildren();
   if (!day) {
     rows.append(el("li", { class: "row" }, el("p", {},
       "This date is outside what the app has loaded. Use Today, or check the publishers directly.")));
   } else {
     for (const s of SLOTS) rows.append(renderRow(s, day, viewDate));
+    if (aboutOpen) rows.querySelector(".about")?.setAttribute("open", "");
   }
   // Evening shortcut: one tap opens tonight's sung Compline. Hidden by day
   // and when browsing other dates.
@@ -759,7 +782,13 @@ function render() {
 }
 
 // ---------- player: one track at a time, never auto-advances ----------
+// Where you left off in each recording: "pos:<url>" -> [seconds, date saved].
 const posKey = (src) => "pos:" + src;
+function savedPos(src) {
+  try { const v = JSON.parse(localStorage.getItem(posKey(src))); return Array.isArray(v) ? v[0] : 0; }
+  catch { return 0; }
+}
+const savePos = (src, t) => localStorage.setItem(posKey(src), JSON.stringify([Math.floor(t), bostonNow().iso]));
 function fmt(t) { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); }
 
@@ -767,8 +796,9 @@ function playTrack(track) {
   if (current && current.src === track.src) { audio.paused ? audio.play() : audio.pause(); return; }
   current = track;
   audio.src = track.src;
-  const saved = +localStorage.getItem(posKey(track.src)) || 0;
-  audio.addEventListener("loadedmetadata", () => { if (saved > 5) audio.currentTime = saved; }, { once: true });
+  const saved = savedPos(track.src);
+  // Only if this is still the chosen track: a quick second tap must not inherit this position.
+  audio.addEventListener("loadedmetadata", () => { if (current === track && saved > 5) audio.currentTime = saved; }, { once: true });
   audio.play().catch(err => showError(track, err));
   $("player").hidden = false;
   $("now").textContent = track.title;
@@ -809,10 +839,10 @@ let lastSave = 0;
 audio.addEventListener("timeupdate", () => {
   $("seek").max = Math.floor(audio.duration || 0); $("seek").value = Math.floor(audio.currentTime);
   $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
-  if (current && Date.now() - lastSave > 5000) { localStorage.setItem(posKey(current.src), audio.currentTime); lastSave = Date.now(); }
+  if (current && Date.now() - lastSave > 5000) { savePos(current.src, audio.currentTime); lastSave = Date.now(); }
 });
 audio.addEventListener("play", syncButtons);
-audio.addEventListener("pause", () => { syncButtons(); if (current) localStorage.setItem(posKey(current.src), audio.currentTime); });
+audio.addEventListener("pause", () => { syncButtons(); if (current) savePos(current.src, audio.currentTime); });
 audio.addEventListener("ended", () => { if (current) localStorage.removeItem(posKey(current.src)); syncButtons(); });
 audio.addEventListener("error", () => current && showError(current));
 
@@ -839,10 +869,12 @@ async function load() {
   render();
 }
 
-// Forget prayed marks after 60 days.
+// Forget prayed marks and saved positions after 60 days.
+const forgetBefore = addDays(bostonNow().iso, -60);
 for (const k of Object.keys(localStorage)) {
-  const m = /^prayed:(\d{4}-\d{2}-\d{2}):/.exec(k);
-  if (m && m[1] < addDays(bostonNow().iso, -60)) localStorage.removeItem(k);
+  let date = (/^prayed:(\d{4}-\d{2}-\d{2}):/.exec(k) || [])[1];
+  if (k.startsWith("pos:")) { try { date = JSON.parse(localStorage.getItem(k))[1] || ""; } catch { date = ""; } }
+  if (date != null && date < forgetBefore) localStorage.removeItem(k);
 }
 const q = new URLSearchParams(location.search).get("date");
 if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { viewDate = q; explicitDate = true; }
