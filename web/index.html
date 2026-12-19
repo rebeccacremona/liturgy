@@ -81,6 +81,11 @@
   .row { border-top: 1px solid var(--line); padding: 1.1rem 0 1.25rem; }
   .row h2 { font-size: 1.4rem; font-weight: 300; letter-spacing: -.01em; line-height: 1.3; margin: 0; }
   .meta a { color: inherit; text-underline-offset: .2em; }
+  /* A quiet, private "prayed" mark. No counts, no streaks. */
+  .rowhead { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+  .prayed { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: -.45rem;
+            font-size: .8rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .prayed input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
   .meta { color: var(--muted); font-size: .9rem; margin: .1rem 0 .75rem; font-variant-numeric: lining-nums tabular-nums; }
   .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
   .status { font-size: .9rem; font-weight: 600; }
@@ -419,7 +424,14 @@ function renderRow(slot, day, iso) {
   // Read-along text, on the publisher's site.
   const textLink = text ? [" · ", el("a", { href: text, target: "_blank", rel: "noopener",
     "aria-label": `Text of ${slot.name} at ${textSrc} (leaves this app)` }, "Text ↗")] : [];
-  li.append(title, el("p", { class: "meta" }, meta, textLink), el("div", { class: "actions" }, actions),
+  const pkey = `prayed:${slot.id === "compline" ? complineDate() : iso}:${slot.id}`;
+  const box = el("input", { type: "checkbox", onchange: (e) => {
+    if (e.target.checked) localStorage.setItem(pkey, "1"); else localStorage.removeItem(pkey);
+  } });
+  box.checked = localStorage.getItem(pkey) === "1";
+  const head = el("div", { class: "rowhead" }, title,
+    el("label", { class: "prayed", "aria-label": `Prayed: ${title.textContent}` }, box, "Prayed"));
+  li.append(head, el("p", { class: "meta" }, meta, textLink), el("div", { class: "actions" }, actions),
     ...notes.map(n => el("p", { class: "note" }, n)), ...after);
   return li;
 }
@@ -568,6 +580,11 @@ async function load() {
   render();
 }
 
+// Forget prayed marks after 60 days.
+for (const k of Object.keys(localStorage)) {
+  const m = /^prayed:(\d{4}-\d{2}-\d{2}):/.exec(k);
+  if (m && m[1] < addDays(bostonNow().iso, -60)) localStorage.removeItem(k);
+}
 const q = new URLSearchParams(location.search).get("date");
 if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { viewDate = q; explicitDate = true; }
 load();
