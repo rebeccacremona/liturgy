@@ -104,10 +104,16 @@ class USCCB(unittest.TestCase):
         self.assertEqual([r["variant"] for r in recs if r["default"]], ["Day"])
 
     def test_messy_label_and_boston_ascension(self):
+        # Boston keeps the Ascension on Thursday: its recording is the day's.
         thu = self.d["2026-05-14"]
         self.assertEqual(thu["mass"][0]["variant"], "Ascension")
-        self.assertIn("Sunday", thu["mass_note"])
-        self.assertNotIn("mass_note", self.d["2026-05-17"])
+        self.assertTrue(thu["mass"][0]["default"])
+        self.assertNotIn("mass_note", thu)
+        # On Sunday the Seventh Sunday of Easter is the default; the Ascension is offered.
+        sun = self.d["2026-05-17"]
+        self.assertEqual([r["variant"] for r in sun["mass"] if r["default"]], ["Seventh Sunday of Easter"])
+        self.assertIn("Ascension", [r["variant"] for r in sun["mass"]])
+        self.assertIn("Thursday", sun["mass_note"])
 
     def test_thanksgiving_offers_both_and_defaults_to_weekday(self):
         recs = self.d["2026-11-26"]["mass"]
@@ -175,8 +181,13 @@ class LiturgicalCalendar(unittest.TestCase):
     def test_memorial_and_feast_win(self):
         self.assertEqual(self.d["2026-12-14"]["name"], "Saint John of the Cross, Priest and Doctor of the Church")
         self.assertEqual(self.d["2026-12-14"]["also"], [])
-        self.assertEqual(self.d["2026-05-14"]["color"], "red")      # St Matthias
-        self.assertEqual(self.d["2026-05-17"]["name"], "Ascension")  # Sunday in Boston
+        self.assertEqual(self.d["2026-12-26"]["name"], "Saint Stephen, The First Martyr")
+
+    def test_boston_keeps_ascension_on_thursday(self):
+        thu, sun = self.d["2026-05-14"], self.d["2026-05-17"]
+        self.assertEqual((thu["name"], thu["color"]), ("Ascension", "white"))  # not St Matthias
+        self.assertIn("Boston", thu["note"])
+        self.assertEqual(sun["name"], "Seventh Sunday of Easter")
 
     def test_triduum(self):
         self.assertEqual(self.d["2027-03-25"]["name"], "Holy Thursday")

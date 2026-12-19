@@ -468,7 +468,8 @@ function render() {
     litEl.append(el("p", { class: "name" },
         hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null, lit.name),
       el("p", { class: "sub" }, [lit.season, word].filter(Boolean).join(" · ")),
-      ...(lit.also.length ? [el("p", { class: "sub" }, "Also: " + lit.also.join("; "))] : []));
+      ...(lit.also.length ? [el("p", { class: "sub" }, "Also: " + lit.also.join("; "))] : []),
+      ...(lit.note ? [el("p", { class: "sub" }, lit.note)] : []));
   }
   $("today").hidden = viewDate === now.iso;
   const day = data.days[viewDate];

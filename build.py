@@ -34,9 +34,10 @@ FEEDS = {
     "commuter": "https://media.rss.com/dailycommuterrosary/feed.xml",
 }
 OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
-# The day's celebration and color, US calendar (Ascension and Epiphany on
-# Sunday, as in Boston). One file per *liturgical* year: 2027 runs from
-# Advent 2026 to the Saturday before Advent 2027.
+# The day's celebration and color, US calendar (Epiphany and Corpus Christi
+# on Sunday). One file per *liturgical* year: 2027 runs from Advent 2026 to
+# the Saturday before Advent 2027. The Boston province keeps the Ascension on
+# Thursday; boston_ascension() moves it back.
 LITCAL = "https://litcal.johnromanodorazio.com/api/dev/calendar/nation/US/{year}"
 
 # How many days around today to publish. USCCB posts ~6 weeks ahead,
@@ -224,14 +225,16 @@ def parse_usccb(xml_bytes):
             default = unlabeled[0]
             default["variant"] = "Weekday"
         # Otherwise no default: the page asks the user to choose.
+        sunday = dt.date.fromisoformat(iso).weekday() == 6
+        ascension = any((r["variant"] or "").startswith("Ascension") for r in recs)
+        if sunday and ascension and default is not None and not default["variant"].startswith("Ascension"):
+            # Boston kept the Ascension on Thursday (Thursday's "Ascension"
+            # recording is the right one there). Today is the Seventh Sunday.
+            default["variant"] = "Seventh Sunday of Easter"
+            slots["mass_note"] = ("USCCB also lists the Ascension today, for dioceses that "
+                                  "moved it to Sunday. Boston kept it on Thursday.")
         for r in recs:
             r["default"] = r is default
-        # Boston keeps Ascension on Sunday; flag a Thursday Ascension recording.
-        if dt.date.fromisoformat(iso).weekday() == 3 and any(
-                (r["variant"] or "").startswith("Ascension") for r in recs):
-            slots["mass_note"] = ("USCCB lists Ascension today, but the Boston province "
-                                  "celebrates it on Sunday. Today's weekday readings were "
-                                  "not found in the feed.")
     return out
 
 
@@ -311,7 +314,23 @@ def parse_litcal(json_bytes):
         e = top[2]
         out[iso] = {"name": clean_name(e["name"]), "color": (e.get("color") or [None])[0],
                     "season": SEASONS.get(e.get("liturgical_season")), "also": also}
-    return out
+    return boston_ascension(out)
+
+
+def boston_ascension(days):
+    """The US calendar keeps the Ascension on the Seventh Sunday of Easter, but
+    the Boston province keeps it on Thursday. Move it, and give the Sunday back."""
+    for iso, d in list(days.items()):
+        date = dt.date.fromisoformat(iso)
+        if d["name"] == "Ascension" and date.weekday() == 6:
+            thu = (date - dt.timedelta(days=3)).isoformat()
+            days[thu] = {**d, "also": [],
+                         "note": "Boston keeps the Ascension today. Divine Office and Sing the "
+                                 "Hours may follow the US date, Sunday: check their titles."}
+            days[iso] = {"name": "Seventh Sunday of Easter", "color": "white", "season": "Easter",
+                         "also": [], "note": "Much of the US keeps the Ascension today. "
+                                             "Boston kept it on Thursday."}
+    return days
 
 
 def clean_name(name):
