@@ -11,12 +11,9 @@
 <link rel="apple-touch-icon" href="icon.png">
 <title>Today’s Prayers</title>
 <style>
-  /* Skeleton-style: Raleway, light headings, uppercase tracked buttons, hairlines.
-     Light by day; .night (dark mode, or 8 p.m.–5 a.m.) for bedtime. */
-  @font-face {
-    font-family: "Raleway"; src: url("raleway.woff2") format("woff2");
-    font-weight: 100 900; font-style: normal; font-display: swap;
-  }
+  /* Two families, as in a printed book: Cinzel capitals for display and labels, Iowan Old Style
+     (the book serif, on every iPhone) for all text. Light by day; .night (dark mode, or
+     8 p.m.–5 a.m.) for bedtime. */
   /* Cinzel: capitals after Roman inscriptions. SIL Open Font License. */
   @font-face {
     font-family: "Cinzel"; src: url("cinzel.woff2") format("woff2");
@@ -29,6 +26,11 @@
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
     --accent: var(--red); --accent-fg: #fff; --warn: #8a4b00; --bad: #9b1c1c; --focus: #1a5fb4;
     --rubric: #8a1c28; --season: transparent;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --caps: "Cinzel", var(--serif);
+    /* The type scale: labels, secondary text, body, lead, section heading (the title is sized to fit). */
+    --fs-xs: .8125rem; --fs-sm: .9375rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem;
+    --track: .08em;   /* one letter-spacing for every line of small capitals */
   }
   .night {
     --bg: #100e0d; --fg: #ebe6df; --muted: #aaa298; --line: #2f2a26; --field: #4f4842;
@@ -39,37 +41,36 @@
   [hidden] { display: none !important; }
   html {
     font-size: 100%; font: -apple-system-body;   /* follows iOS Larger Text */
-    font-family: "Raleway", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: var(--serif);
     -webkit-text-size-adjust: 100%;
   }
   body {
     margin: 0; background: var(--bg); color: var(--fg); font-weight: 400; line-height: 1.6;
     padding: env(safe-area-inset-top) 0 0; font-variant-numeric: lining-nums;
   }
-  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
   /* Room for the player bar, only while it shows. */
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
   h1 { display: flex; align-items: center; gap: .6rem; }
   /* Sized to the enlarged initials, and centered on the capitals rather than the line box. */
   .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
   /* Sized to fill the line on any phone: the heading is about 11 times its font size wide. */
-  main { --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.2rem); }
-  h1 { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-size: var(--h1); font-weight: 500;
+  main { --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.8rem); }
+  h1 { font-family: var(--caps); font-size: var(--h1); font-weight: 500;
        letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
   /* The date in the book's serif, lined up by eye with the T: past the Chi-Rho and its gap, then
      partway in under the T's arm (about .2 of the heading size), between its tip and its stem. */
-  .date { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic;
-          font-size: .95rem; color: var(--muted); margin: -.25rem 0 0 calc(var(--h1) * 1.44 + .6rem); }
+  .date { font-style: italic;
+          font-size: var(--fs-sm); color: var(--muted); margin: -.25rem 0 0 calc(var(--h1) * 1.44 + .6rem); }
   /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
   .ornament { margin: .85rem 0 1.4rem; }
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
   .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
   .ornament .rule span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.1rem; line-height: 1; }
-  .ornament .verse { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-                     font-style: italic; margin: .7rem 0 .6rem; line-height: 1.45; }
+  .ornament .verse { font-style: italic; margin: .7rem 0 .6rem; line-height: 1.45; }
   .ornament .vline { display: block; padding-left: 1.35em; text-indent: -1.35em; }
   /* ℣ and ℟ in red, as printed in liturgical books: the letter with a slanted stroke. */
   .vr { position: relative; display: inline-block; width: 1em; text-indent: 0; font-style: normal;
@@ -77,25 +78,23 @@
   .vr::after { content: ""; position: absolute; left: .32em; width: .62em; top: 50%; height: max(1px, .075em);
                background: currentColor; transform: rotate(-58deg); }
   .vr.v::after { left: .38em; width: .5em; top: 42%; transform: rotate(-18deg); }
-  .ornament .verse-en { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-                        color: var(--muted); font-size: .9rem; margin: 0; }
+  .ornament .verse-en { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
   .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
   .litday { margin: 0 0 1.75rem; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
   /* The day's feast or weekday, in the book's serif. */
-  .litday .name { display: flex; align-items: baseline; gap: .5rem; font-size: 1.15rem; line-height: 1.35;
-                  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .litday .name { display: flex; align-items: baseline; gap: .5rem; font-size: var(--fs-lg); line-height: 1.3; }
   .litday .name .swatch { width: .7em; height: .7em; }
-  .litday .sub { color: var(--muted); font-size: .85rem; margin: 0; }
+  .litday .sub { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
   /* Vestment color: a dot with a hairline ring, so white shows on white. */
   .swatch { width: .8em; height: .8em; border-radius: 50%; flex: none; align-self: center;
             border: 1px solid var(--field); }
   nav.days { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
   nav.days button { padding: 0 .7rem; }
   button, .btn {
-    font: inherit; font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif;
-    font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    font: inherit; font-family: var(--caps);
+    font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--track); text-transform: uppercase;
     min-height: 44px; padding: 0 1.4rem; border-radius: 4px; line-height: 1.2;
     border: 1px solid var(--field); background: transparent; color: var(--fg);
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
@@ -104,14 +103,14 @@
   button:disabled { opacity: .4; cursor: default; }
   .primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .compline-cta { display: flex; width: 100%; min-height: 56px; font-size: .85rem; margin-bottom: 1.5rem; }
+  .compline-cta { display: flex; width: 100%; min-height: 56px; font-size: var(--fs-sm); margin-bottom: 1.5rem; }
   /* Two-line option buttons: source (small caps) over what it is and where it plays. */
   .opt { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
          gap: .15rem; padding: .5rem 1rem; white-space: normal; line-height: 1.25; }
-  .actions .opt { flex: 1 1 15rem; align-self: stretch; }
-  .opt .src { font-size: .75rem; }
-  .opt .what { font-family: "Raleway", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
-               font-size: .85rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .actions .opt { flex: 1 1 100%; align-self: stretch; }   /* one choice per line, at every width */
+  .opt .src { font-size: var(--fs-xs); }
+  .opt .what { font-family: var(--serif);
+               font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; text-transform: none; }
   .compline-cta.opt { align-items: center; text-align: center; }
   /* Daytime Prayer: one row per Hour, its recording and a button for its text. */
   .hour { display: flex; gap: .6rem; flex: 1 1 100%; }
@@ -121,16 +120,18 @@
     .hour { gap: .45rem; }
     .hour .opt { padding: .5rem .7rem; }
     .hour .textbtn { padding: 0 .5rem; letter-spacing: .04em; }
+    .hour .opt .src { letter-spacing: .04em; }
+    .hour .opt .what { font-size: var(--fs-xs); }
   }
-  .subhead { font-size: .85rem; color: var(--muted); margin: 1.75rem 0 .6rem; }
+  .subhead { font-size: var(--fs-sm); color: var(--muted); margin: 1.75rem 0 .6rem; }
   /* The Marian antiphon after Compline: its own small heading. */
   .antiphon-head { margin: 2.25rem 0 .7rem; }
   .antiphon-head p { margin: 0; }
   .nowrap { white-space: nowrap; }
-  .antiphon-head .kicker { font-family: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif; font-weight: 600;
-    font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--rubric); }
-  .antiphon-head .aname { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    font-size: 1.15rem; line-height: 1.3; font-style: italic; }
+  .antiphon-head .kicker { font-family: var(--caps); font-weight: 600;
+    font-size: var(--fs-xs); letter-spacing: var(--track); text-transform: uppercase; color: var(--rubric); }
+  .antiphon-head .aname {
+    font-size: var(--fs-lg); line-height: 1.3; font-style: italic; }
   /* The season's color, as a band across the top (white gets a hairline). */
   #band { height: 5px; background: var(--season); }
   #band.white { box-shadow: inset 0 -1px 0 var(--field); }
@@ -152,62 +153,68 @@
       linear-gradient(to right, var(--gold) calc(50% - 1.1em), transparent calc(50% - 1.1em),
         transparent calc(50% + 1.1em), var(--gold) calc(50% + 1.1em)) 0 calc(50% + 2px) / 100% 1px no-repeat; }
   /* The Office's dismissal, closing the day. */
-  .dismissal { text-align: center; margin: 0;
-               font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .dismissal { text-align: center; margin: 0; }
   .dismissal::before { content: "\2767\FE0E"; display: block; color: var(--gold); font-size: 1.05rem;
     line-height: 1; margin-bottom: 1.6rem;
     background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat; }
   .dismissal p { margin: 0; font-style: italic; }
-  .dismissal .en { color: var(--muted); font-size: .9rem; font-style: normal; }
+  .dismissal .en { color: var(--muted); font-size: var(--fs-sm); font-style: normal; }
   /* Once prayed, a small gold cross by the title. */
   .row:has(.prayed input:checked) h2::after { content: "\2720\FE0E"; color: var(--gold); font-size: .6em;
     margin-left: .4em; vertical-align: .35em; }
-  .row h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-            font-size: 1.5rem; font-weight: 400; line-height: 1.25; margin: 0; }
-  .latin { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic;
-           color: var(--rubric); font-size: .9rem; margin: 0; }
+  .row h2 { font-size: var(--fs-xl); font-weight: 400; line-height: 1.25; margin: 0; }
+  .latin { font-style: italic;
+           color: var(--rubric); font-size: var(--fs-sm); margin: 0; }
   .meta a { color: inherit; text-underline-offset: .2em; position: relative; }
   /* An invisible 44-point tap area around the small text links. */
   .meta a::after { content: ""; position: absolute; inset: -.85rem -.3rem; }
   /* A quiet, private "prayed" mark. No counts, no streaks. */
   .rowhead { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
   .prayed { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin: -.45rem 0;
-            font-size: .8rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+            font-size: var(--fs-sm); color: var(--muted); cursor: pointer; white-space: nowrap; }
   .prayed input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
-  .meta { color: var(--muted); font-size: .9rem; margin: .15rem 0 1rem; font-variant-numeric: lining-nums tabular-nums; }
+  .meta { color: var(--muted); font-size: var(--fs-sm); margin: .15rem 0 1rem; font-variant-numeric: lining-nums tabular-nums; }
   .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
-  .status { font-size: .9rem; font-weight: 600; }
+  .status { font-size: var(--fs-sm); font-weight: 600; }
   .status.pending { color: var(--warn); }
   .status.missing, .status.error { color: var(--bad); }
-  .note { font-size: .85rem; color: var(--muted); margin: .75rem 0 0; }
+  .note { font-size: var(--fs-sm); color: var(--muted); margin: .75rem 0 0; }
   .note + .note { margin-top: .4rem; }
   /* Compline's standing notes, folded away. */
-  .about { margin-top: .7rem; font-size: .85rem; color: var(--muted); }
+  .about { margin-top: .7rem; font-size: var(--fs-sm); color: var(--muted); }
   .about summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .45rem;
-                   list-style: none; font-weight: 600; letter-spacing: .02em; }
+                   list-style: none; font-weight: 600; }
   .about summary::-webkit-details-marker { display: none; }
   .about summary::before { content: "\203A"; display: inline-block; width: .6em; font-size: 1.1rem;
                            line-height: 1; color: var(--gold); transition: transform .15s; }
   .about[open] summary::before { transform: rotate(90deg); }
   .about p { margin: 0 0 .5rem; }
   select {
-    font: inherit; font-size: .9rem; min-height: 44px; padding: 0 .6rem; border-radius: 4px;
+    font: inherit; font-size: var(--fs-sm); min-height: 44px; padding: 0 .6rem; border-radius: 4px;
     border: 1px solid var(--field); background: var(--bg); color: var(--fg); max-width: 100%;
   }
-  .banner { border-left: 3px solid var(--warn); padding: .2rem 0 .2rem .8rem; margin: 0 0 1.25rem; font-size: .9rem; }
-  footer { color: var(--muted); font-size: .8rem; margin-top: 2rem; }
+  .banner { border-left: 3px solid var(--warn); padding: .2rem 0 .2rem .8rem; margin: 0 0 1.25rem; font-size: var(--fs-sm); }
+  footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 2rem; }
   footer a { color: inherit; }
   #player {
     position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line);
     padding: .7rem 1.25rem calc(.7rem + env(safe-area-inset-bottom));
   }
-  #player .inner { max-width: 40rem; margin: 0 auto; }
-  #now { font-weight: 600; font-size: .9rem; margin: 0 0 .35rem; }
+  #player .inner { max-width: 31.5rem; margin: 0 auto; }
+  #now { font-weight: 600; font-size: var(--fs-sm); margin: 0 0 .35rem; }
   #player .controls { display: flex; flex-wrap: wrap; gap: 0 .5rem; align-items: center; }
   #player button { padding: 0 .9rem; }
   #seek { order: -1; flex: 1 0 100%; min-width: 0; min-height: 36px; margin: 0; accent-color: var(--accent); }
-  #time { margin-left: auto; font-variant-numeric: lining-nums tabular-nums; color: var(--muted); font-size: .8rem; }
+  #time { margin-left: auto; font-variant-numeric: lining-nums tabular-nums; color: var(--muted); font-size: var(--fs-sm); }
+  /* Line breaks: headings balanced, paragraphs without a lone last word. */
+  h1, h2, .litday .name, .antiphon-head p, .dismissal p { text-wrap: balance; }
+  p, .opt .what, .about p { text-wrap: pretty; }
+  /* "Opens elsewhere": a small drawn arrow in the text's own color. */
+  .ext { width: .66em; height: .66em; margin-left: .3em; vertical-align: .02em; flex: none; }
+  .opt .what .ext, .meta .ext { margin-left: .25em; }
+  /* Tablets and desktops: the whole page one step larger, not a phone-sized island. */
+  @media (min-width: 700px) { html { font-size: 112.5%; } }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 </head>
@@ -293,8 +300,11 @@ function longDate(iso) {
   return `${opt({ weekday: "long" })}, the ${ORDINALS[d.getUTCDate() - 1]} of ${opt({ month: "long" })}${year}`;
 }
 function monthDay(iso) {
-  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" });
 }
+// "3rd Week" -> "Third Week", as liturgical books print it.
+const spellOrdinals = (s) => s.replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/g, (m, n) =>
+  (ORDINALS[n - 1] || m).replace(/(^|-)([a-z])/g, (x, a, b) => a + b.toUpperCase()));
 function shortDate(iso) {
   return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US",
     { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
@@ -395,7 +405,7 @@ function antiphonHead(key) {
   const a = ANTIPHONS[key];
   return el("div", { class: "antiphon-head" },
     el("p", { class: "kicker" }, "After Compline",
-      a.when ? [" · ", el("span", { class: "nowrap" }, a.when)] : null),
+      a.when ? ["\u00a0· ", el("span", { class: "nowrap" }, a.when)] : null),
     el("p", { class: "aname", lang: "la" }, a.name));
 }
 function antiphonBlock(key, heading) {
@@ -415,8 +425,24 @@ function el(tag, attrs = {}, ...kids) {
     if (v == null || v === false) continue;
     if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v);
   }
-  for (const k of kids.flat()) if (k != null) e.append(k);
+  for (const k of kids.flat()) {
+    if (k == null) continue;
+    // A trailing " ↗" (opens elsewhere) becomes a drawn arrow, kept on the line with the last word.
+    if (typeof k === "string" && k.endsWith(" ↗")) {
+      const t = k.slice(0, -2), i = t.lastIndexOf(" ") + 1;
+      e.append(t.slice(0, i), el("span", { class: "nowrap" }, t.slice(i), extArrow()));
+    }
+    else e.append(k);
+  }
   return e;
+}
+function extArrow() {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+  for (const [k, v] of Object.entries({ class: "ext", viewBox: "0 0 10 10", "aria-hidden": "true", fill: "none",
+      stroke: "currentColor", "stroke-width": "1.15", "stroke-linecap": "round", "stroke-linejoin": "round" })) svg.setAttribute(k, v);
+  path.setAttribute("d", "M2 8 8 2M3.6 2H8v4.4");
+  svg.append(path);
+  return svg;
 }
 
 function missingStatus(slot, iso) {
@@ -672,7 +698,7 @@ function render() {
   if (lit) {
     const [hex, word] = LIT_COLORS[lit.color] || [null, null];
     litEl.append(el("p", { class: "name" },
-        hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null, lit.name),
+        hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null, spellOrdinals(lit.name)),
       el("p", { class: "sub" }, [lit.season, word].filter(Boolean).join(" · ")),
       ...(lit.also.length ? [el("p", { class: "sub" }, "Also: " + lit.also.join("; "))] : []),
       ...(lit.note ? [el("p", { class: "sub" }, lit.note)] : []));
@@ -714,7 +740,8 @@ function render() {
   $("prev").disabled = !data.days[addDays(viewDate, -1)];
   $("next").disabled = !data.days[addDays(viewDate, 1)];
   $("footer").replaceChildren(
-    `Updated ${new Date(data.built).toLocaleString("en-US", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })} (Boston time). `,
+    `Updated ${new Date(data.built).toLocaleString("en-US", { timeZone: TZ, dateStyle: "long", timeStyle: "short" })
+      .replace(/\s([AP])M\b/, (m, x) => `\u00a0${x.toLowerCase()}.m.`)} (Boston time). `,
     "Recordings © their publishers: ",
     el("a", { href: "https://divineoffice.org/" }, "Divine Office"), ", ",
     el("a", { href: "https://www.singthehours.org/" }, "Sing the Hours"), ", ",

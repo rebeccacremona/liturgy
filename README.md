@@ -82,6 +82,6 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 
 ## Fonts
 
-Both fonts are served from this site, so the page never contacts a font service.
+Text is set in **Iowan Old Style**, the book serif built into every iPhone and Mac, so it needs no download. Elsewhere the page falls back to Palatino or Georgia.
 
-- **Raleway** (body text) and **Cinzel** (the heading): SIL Open Font License, from Google Fonts.
+**Cinzel** (the heading, buttons and small capitals) is served from this site, so the page never contacts a font service. SIL Open Font License, from Google Fonts.
