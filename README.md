@@ -54,7 +54,7 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 
 Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a large **Compline (sung)** button at the top opens tonight’s Sing the Hours video in one tap; it is hidden during the day and when browsing other dates.
 
-**Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. The evening Compline button follows your Compline choice when that recording exists for tonight. Stored only on the phone.
+**Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. In Rosary and Compline that first choice is the one filled in red and the others are outlined, so each prayer has one red button. The evening Compline button follows your Compline choice when that recording exists for tonight. Stored only on the phone.
 
 **Prayed:** each row has a quiet *Prayed* box. It is stored only on the phone, keeps no counts or streaks, and forgets marks after 60 days.
 

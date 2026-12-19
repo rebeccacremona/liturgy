@@ -460,6 +460,8 @@ function preferredFirst(group, nodes) {
   const want = localStorage.getItem(PREF + group);
   return [...nodes].sort((a, b) => (b.dataset.pref === want) - (a.dataset.pref === want));
 }
+// One red button per prayer: the first choice (your usual one) is filled, the rest outlined.
+const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", i === 0), n));
 
 const mins = (d) => {   // "18:22" or "1:02:05" -> "18 min" / "62 min"
   if (!d) return null;
@@ -539,7 +541,7 @@ function renderRow(slot, day, iso) {
       notes.push(iso >= bostonNow().iso ? "Today’s Daily Commuter Rosary is not posted yet."
                                          : "No Daily Commuter Rosary was found for this date.");
     }
-    actions = preferredFirst("rosary", actions);
+    actions = fillFirst(preferredFirst("rosary", actions));
   } else if (slot.id === "daytime") {
     // Pray one of the three, or all; each is its own recording, with its text beside it.
     // Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
@@ -578,14 +580,14 @@ function renderRow(slot, day, iso) {
       meta = c.form_label;
       const t = complineTracks(cd, c);
       actions.push(remember("compline", "sung", optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
-        `Sing the Hours: sung ${c.form_label} on YouTube`, true)));
+        `Sing the Hours: sung ${c.form_label} on YouTube`)));
       if (t.latin) actions.push(remember("compline", "latin", playButton(t.latin, null,
         { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
       else if (t.recent) actions.push(remember("compline", "latin", playButton(t.recent, null,
         { src: "Le Barroux", what: `Latin · ${monthDay(t.recent.date)} recording · plays here` })));
       if (t.spoken) actions.push(remember("compline", "spoken", playButton(t.spoken, null,
         { src: "Divine Office", what: ["Spoken, English", mins(c.spoken.duration), "plays here"].filter(Boolean).join(" · ") })));
-      actions = preferredFirst("compline", actions);
+      actions = fillFirst(preferredFirst("compline", actions));
       if (!c.season_known)
         notes.push("The season isn’t known right now, so this is Sing the Hours’ year-round Compline.");
       else if (c.season === "Christmas")
