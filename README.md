@@ -22,7 +22,7 @@ After that it rebuilds itself every 3 hours. If a feed is down, that build fails
 
 What a failure email means: one of the core feeds (Divine Office, Sing the Hours, USCCB) could not be read. The page keeps showing the last good list. While that feed stays down, every 3-hourly build fails, so you may get several emails until it recovers. The optional sources (Le Barroux, Daily Commuter Rosary, the liturgical calendar) never fail the build; their buttons just say they are unavailable.
 
-**60-day pause.** GitHub pauses scheduled workflows in a public repository with no activity for 60 days, and emails you first. Re-enable it from the Actions tab, or make any small commit.
+**60-day pause.** GitHub pauses scheduled workflows in a public repository with no activity for 60 days. To prevent that, the workflow’s `keepalive` job adds an empty commit, “Keep scheduled builds running”, whenever the last commit is more than 45 days old. (Pull before you next push.) If it is paused anyway, GitHub emails you first; re-enable it from the Actions tab.
 
 Run locally:
 
