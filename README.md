@@ -1,6 +1,6 @@
 # Today’s Prayers
 
-A one-page site with the day’s prayer recordings in this order: Invitatory, Lauds, Office of Readings, Mass Readings, Rosary, Daytime Prayer, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own.
+A one-page site with the day’s prayer recordings in breviary order: Invitatory, Office of Readings, Lauds, Mass Readings, Daytime Prayer, Rosary, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own.
 
 How it works: `build.py` reads the publishers’ public podcast feeds every few hours, matches each recording to the **prayer date** (never the upload date), and writes `site/data.json`. The page works out today in Boston time when you open it. It is a static site with no server, no accounts and no audio copies; every Play button streams from the publisher.
 

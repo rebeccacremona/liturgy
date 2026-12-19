@@ -332,18 +332,19 @@ const vr = (letter, name) => el("span", { class: "vr " + letter.toLowerCase(), r
 const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas", readings: "Ad Officium lectionis",
   mass: "Lectiones Missae", rosary: "Rosarium", daytime: "Ad Horam mediam", vespers: "Ad Vesperas",
   compline: "Ad Completorium" };
+// Breviary order: the Invitatory opens the day's first Hour.
 const SLOTS = [
   { id: "invitatory", name: "Invitatory", source: "Divine Office", feed: "divineoffice",
     page: "https://divineoffice.org/" },
-  { id: "lauds", name: "Lauds", source: "Sing the Hours", feed: "singthehours",
-    page: "https://www.singthehours.org/listen" },
   { id: "readings", name: "Office of Readings (Matins)", source: "Divine Office", feed: "divineoffice",
     page: "https://divineoffice.org/" },
+  { id: "lauds", name: "Lauds", source: "Sing the Hours", feed: "singthehours",
+    page: "https://www.singthehours.org/listen" },
   { id: "mass", name: "Mass Readings", source: "USCCB", feed: "usccb",
     page: "https://bible.usccb.org/podcasts/audio" },
-  { id: "rosary", name: "Rosary", source: "Rosary Army" },
   { id: "daytime", name: "Daytime Prayer", source: "Divine Office", feed: "divineoffice",
     page: "https://divineoffice.org/" },
+  { id: "rosary", name: "Rosary", source: "Rosary Army" },
   { id: "vespers", name: "Vespers", source: "Sing the Hours", feed: "singthehours",
     page: "https://www.singthehours.org/listen" },
   { id: "compline", name: "Compline", source: "Sing the Hours" },
