@@ -2,7 +2,10 @@ name: Build and publish
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # every 3 hours
+    # Every 3 hours, at 1:05, 4:05, ... 22:05 UTC. 19:05 UTC is 2:05 p.m. in
+    # Boston (3:05 in summer): just after Le Barroux posts Compline (~1:40)
+    # and after the 2 p.m. point where the page treats it as overdue.
+    - cron: "5 1-22/3 * * *"
   workflow_dispatch:          # "Run workflow" button
   push:
     branches: [main]
