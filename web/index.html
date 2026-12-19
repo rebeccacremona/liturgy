@@ -50,7 +50,8 @@
   /* Room for the player bar, only while it shows. */
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
   h1 { display: flex; align-items: center; gap: .6rem; }
-  .emblem { width: 1.1em; height: 1.1em; flex: none; }
+  /* Sized to the enlarged initials, and centered on the capitals rather than the line box. */
+  .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
   /* Still candle by the Compline heading; the glow shows only at night. */
   .row.compline h2 { display: flex; align-items: flex-end; gap: .45rem; }
   .candle { width: .8em; height: 1.4em; flex: none; overflow: visible; }
@@ -68,7 +69,7 @@
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
   .ornament .rule span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.1rem; line-height: 1; }
   .ornament .verse { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-                     font-style: italic; margin: .7rem 0 .2rem; line-height: 1.45; }
+                     font-style: italic; margin: .7rem 0 .6rem; line-height: 1.45; }
   .ornament .vline { display: block; padding-left: 1.35em; text-indent: -1.35em; }
   /* ℣ and ℟ in red, as printed in liturgical books: the letter with a slanted stroke. */
   .vr { position: relative; display: inline-block; width: 1em; text-indent: 0; font-style: normal;
