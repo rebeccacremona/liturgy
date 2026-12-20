@@ -251,7 +251,7 @@ function rosaryParts(slot, day, iso) {
   return { meta: [m], actions: fillFirst(preferredFirst("rosary", actions)), notes };
 }
 
-// Pray one of the three, or all; each is its own recording, with its text beside it.
+// Three Hours, each its own recording, with its text beside it.
 // Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
 const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
                ["midafternoon", "Midafternoon", "None"]];
@@ -273,7 +273,7 @@ function daytimeParts(slot, day, iso) {
   }
   if (!actions.length) actions.push(missingStatus(slot, iso), providerLink(slot));
   else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
-  return { meta: [slot.source, "pray one, or all three"], actions, notes };
+  return { meta: [slot.source], actions, notes };
 }
 
 // Tonight's Compline (last night's, before 3 a.m.), then the Marian antiphon.
