@@ -94,12 +94,14 @@ function renderHeader(now, lit) {
 }
 
 // The celebration with its color, then the season and color in words, then any
-// optional memorials and the day's note.
+// optional memorials and the day's note. The season is left out when it is the day's
+// own name (Christmas), so the line doesn't say it twice.
 function litDayLines(lit, colorWord) {
   const swatch = colorWord ? el("span", { class: "swatch", "aria-hidden": "true" }) : null;
+  const season = lit.season === lit.name ? null : lit.season;
   const lines = [
     el("p", { class: "name" }, swatch, spellOrdinals(lit.name)),
-    el("p", { class: "sub" }, [lit.season, colorWord].filter(Boolean).join(" · ")),
+    el("p", { class: "sub" }, [season, colorWord].filter(Boolean).join(" · ")),
   ];
   if (lit.also.length) lines.push(el("p", { class: "sub" }, "Also: " + lit.also.join("; ")));
   if (lit.note) lines.push(el("p", { class: "sub" }, lit.note));
