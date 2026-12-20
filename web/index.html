@@ -129,8 +129,11 @@
   .vr::after { content: ""; position: absolute; left: .32em; width: .62em; top: 50%; height: max(1px, .075em);
                background: currentColor; transform: rotate(-58deg); }
   .vr.v::after { left: .38em; width: .5em; top: 42%; transform: rotate(-18deg); }
-  .ornament .verse-en { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
-  .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
+  /* Under each Latin line, its English, upright in gray; then the reference, in small caps. */
+  .ornament .gloss { display: block; font-style: normal; color: var(--muted); font-size: var(--fs-sm);
+                     margin: 0 0 .35rem; text-wrap: balance; }
+  .ornament .verse-ref { color: var(--muted); font-size: var(--fs-sm); margin: 0;
+                         font-variant: small-caps; letter-spacing: .04em; }
   /* The day's feast or weekday, in the book's serif, straight under the date. */
   .litday { margin: 1.4rem 0 0; text-align: center; }
   .litday:empty { display: none; }
@@ -351,7 +354,7 @@
   <div class="ornament">
     <div class="rule" aria-hidden="true"><span>&#x2720;&#xFE0E;</span></div>
     <p class="verse" id="verse" lang="la"></p>
-    <p class="verse-en" id="verseEn"></p>
+    <p class="verse-ref" id="verseRef"></p>
   </div>
   <div id="banner"></div>
   <div id="complineCta" hidden></div>

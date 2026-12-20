@@ -91,10 +91,12 @@ function renderHeader(now, lit) {
   if (colorWord) document.documentElement.dataset.lit = lit.color;
   else delete document.documentElement.dataset.lit;
 
-  const [vLatin, rLatin, english, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
-  $("verse").replaceChildren(el("span", { class: "vline" }, vr("V", "Versicle"), " ", vLatin),
-                             el("span", { class: "vline" }, vr("R", "Response"), " ", rLatin));
-  $("verseEn").replaceChildren(english + " ", el("span", { class: "ref" }, "· " + ref));
+  // Each Latin line, then its English under it, as in a bilingual missal; the reference below.
+  const [vLatin, rLatin, vEnglish, rEnglish, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
+  $("verse").replaceChildren(
+    el("span", { class: "vline" }, vr("V", "Versicle"), " ", vLatin), el("span", { class: "gloss", lang: "en" }, vEnglish),
+    el("span", { class: "vline" }, vr("R", "Response"), " ", rLatin), el("span", { class: "gloss", lang: "en" }, rEnglish));
+  $("verseRef").textContent = ref;
 
   $("litday").replaceChildren(...(lit ? litDayLines(lit, colorWord) : []));
 }
