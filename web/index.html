@@ -26,7 +26,7 @@
   :root {
     /* One red by day (buttons, rubrics, initials), one gold by night.
        Contrast (WCAG): white on red 11.6:1, red on paper 10.7:1;
-       #111 on night gold 6.4:1, night gold on black 6.6:1. */
+       By night: gold on black 7.7:1, text 12.3:1, muted text 6.5:1. */
     --red: #6e1823; --gold: #ae812b;
     /* Warm paper by day, warm black by night. --rubric: red as in liturgical books. */
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
@@ -42,12 +42,14 @@
     --fs-xs: .8125rem; --fs-sm: .9375rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem;
     --track: .08em;   /* one letter-spacing for every line of small capitals */
   }
+  /* Night is softer than day's paper turned inside out: a black lifted off pure black, text a
+     step dimmer than white, and a lighter, gentler gold. */
   .night {
-    --gold: #b8913f;
-    --bg: #100e0d; --fg: #ebe6df; --muted: #aaa298; --line: #2f2a26; --field: #4f4842;
+    --gold: #c6a15c;
+    --bg: #141110; --fg: #d9d0c3; --muted: #a0978b; --line: #2d2723; --field: #4b433c;
     --accent: var(--gold); --accent-fg: #111; --warn: #f0b35a; --bad: #ff9a9a; --focus: #9cc4ff;
     --rubric: var(--gold);
-    --tray: #1c1917; --tray-shadow: rgb(0 0 0 / .55);
+    --tray: #1c1816; --tray-shadow: rgb(0 0 0 / .55);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -127,10 +129,9 @@
   }
   button:disabled { opacity: .4; cursor: default; }
   .primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-  /* By night, solid gold is the brightest thing on a bedtime screen: a dim gold wash with a gold
-     edge instead, the text in the page's own light color (over 10:1). */
-  .night .primary { background: color-mix(in srgb, var(--gold) 22%, var(--bg)); color: var(--fg);
-                    border-color: var(--gold); }
+  /* By night, a filled button would be the brightest thing on a bedtime screen: gold outlines and
+     gold text instead, apart from the gray outlines of Hours already past. */
+  .night .primary { background: transparent; color: var(--gold); border-color: var(--gold); }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .compline-cta { display: flex; width: 100%; min-height: 56px; font-size: var(--fs-sm); margin-bottom: 1.5rem; }
   /* Two-line option buttons: source (small caps) over what it is and where it plays. */
