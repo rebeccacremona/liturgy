@@ -8,15 +8,15 @@ Under the date, the page shows the day’s celebration, then its season and litu
 
 ## How this was built
 
-Rebecca Lynn Cremona directed this project. Most of the code and text were written by Claude (Anthropic's AI model, Claude Opus 5.5), working with her in Claude Code in December 2026. She saw a draft of every change before it was committed, and every commit names Claude as co-author.
+Rebecca Lynn Cremona directed this project. Most of the code and text were written by Claude (Anthropic’s AI model, Claude Opus 5.5), working with her in Claude Code in December 2026. She saw a draft of every change before it was committed, and every commit names Claude as co-author.
 
 What has been checked, and how:
 
 - **The build** (`build.py`): Python tests built from real feed captures of 19 December 2026 (`tests/test_build.py`).
-- **The page's rules**, tested with Node's built-in runner (`tests/test-*.mjs`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day and when each Hour's time has passed, and Le Barroux's timing (`web/time.js`); the date in words (`web/words.js`); which recordings each prayer offers and what the page says when one is missing or late (`web/recordings.js`); and that the night colors set before the first paint (`web/night.js`) keep to the same hours.
+- **The page’s rules**, tested with Node’s built-in runner (`tests/test-*.mjs`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day and when each Hour’s time has passed, and Le Barroux’s timing (`web/time.js`); the date in words (`web/words.js`); which recordings each prayer offers and what the page says when one is missing or late (`web/recordings.js`); and that the night colors set before the first paint (`web/night.js`) keep to the same hours.
 - Both test suites run on GitHub before every publish; if either fails, nothing is published.
 - **The layout**: checked by Claude in a desktop browser at iPhone widths (320–430 px) and at tablet and desktop widths, by day and by night, with screenshots shown to Rebecca. Not yet on a real iPhone or in Safari: see *Still to test on the iPhone*.
-- **The liturgical texts and customs**: see [SOURCES.md](SOURCES.md). Much of it comes from Claude's knowledge and has **not yet been checked by a person who knows the liturgy**.
+- **The liturgical texts and customs**: see [SOURCES.md](SOURCES.md). Much of it comes from Claude’s knowledge and has **not yet been checked by a person who knows the liturgy**.
 
 ## Setup (about 10 minutes)
 
@@ -26,7 +26,7 @@ What has been checked, and how:
 4. **Actions** tab → “Build and publish” → **Run workflow**. After about a minute your page is at `https://<your-username>.github.io/liturgy/` (this one: `https://rebeccacremona.github.io/liturgy/`).
 5. On the iPhone, open that address in **Safari** → Share → **Add to Home Screen**.
 
-After that it rebuilds itself every 3 hours. If a feed returns an error, the build tries it twice more (after 20 seconds, then a minute). If it is still down, the build uses that feed's last good copy, saved by an earlier build (up to 3 days old), and the log says so. With no usable copy, that build fails and the last good page stays up. A page left open checks for a new list every half hour. The page warns you when its list is more than 12 hours old.
+After that it rebuilds itself every 3 hours. If a feed returns an error, the build tries it twice more (after 20 seconds, then a minute). If it is still down, the build uses that feed’s last good copy, saved by an earlier build (up to 3 days old), and the log says so. With no usable copy, that build fails and the last good page stays up. A page left open checks for a new list every half hour. The page warns you when its list is more than 12 hours old.
 
 ## Upkeep
 
@@ -74,7 +74,7 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 
 **Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
 
-**Hours whose time has passed:** once an Hour's customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines. It still plays: praying late is better than not at all. The Invitatory, the day's first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/time.js` and listed in SOURCES.md.
+**Hours whose time has passed:** once an Hour’s customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines. It still plays: praying late is better than not at all. The Invitatory, the day’s first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/time.js` and listed in SOURCES.md.
 
 ## Known gaps
 
@@ -97,7 +97,7 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 - [ ] Open the app after midnight: Compline shows last night’s; the rest shows the new day.
 - [ ] Larger Text (Settings → Accessibility → Display & Text Size) and VoiceOver: buttons stay readable and labeled.
 - [ ] VoiceOver skips the ornaments (❧ between Hours, ✠ above the versicle). Expected, not yet heard.
-- [ ] VoiceOver reads a prayed Hour's title as a button, "collapsed" or "expanded".
+- [ ] VoiceOver reads a prayed Hour’s title as a button, “collapsed” or “expanded”.
 
 ## Fonts
 
@@ -107,15 +107,15 @@ Text is set in **Iowan Old Style**, the book serif built into every iPhone and M
 
 ## Privacy
 
-The page has no accounts, analytics or cookies. What it remembers is kept in the browser's **local storage** (`localStorage`) for this site's address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. All the code that reads or writes it is in `web/storage.js`, and `tests/test-storage.mjs` checks that nothing else is kept. It holds:
+The page has no accounts, analytics or cookies. What it remembers is kept in the browser’s **local storage** (`localStorage`) for this site’s address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. All the code that reads or writes it is in `web/storage.js`, and `tests/test-storage.mjs` checks that nothing else is kept. It holds:
 
 - `pref:<group>`: your remembered choice for each group of recordings (Rosary, Compline, each Marian antiphon). Kept until replaced.
 - `prayed:<date>:<prayer>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
 - `pos:<recording URL>`: where you left off in a recording, and the date. Forgotten after 60 days, since the Rosary and antiphon recordings recur.
 
-One more thing is kept for the current visit only, in the browser's **session storage**, which is cleared when the tab or app closes: `variant:<prayer>:<date>`, the recording you picked from a menu where a day has several (Mass: Vigil, Night, Dawn, Day…).
+One more thing is kept for the current visit only, in the browser’s **session storage**, which is cleared when the tab or app closes: `variant:<prayer>:<date>`, the recording you picked from a menu where a day has several (Mass: Vigil, Night, Dawn, Day…).
 
-On the iPhone, the Home Screen app has its own storage, separate from the same address opened in a Safari tab. Opened in a tab, Safari may clear the site's storage after 7 days without a visit; the Home Screen app is exempt. Clearing Safari's website data, or removing the app, erases it all. A content security policy in `web/index.html` makes the browser refuse anything but the page's own files and the publishers' audio, so nothing can be sent elsewhere.
+On the iPhone, the Home Screen app has its own storage, separate from the same address opened in a Safari tab. Opened in a tab, Safari may clear the site’s storage after 7 days without a visit; the Home Screen app is exempt. Clearing Safari’s website data, or removing the app, erases it all. A content security policy in `web/index.html` makes the browser refuse anything but the page’s own files and the publishers’ audio, so nothing can be sent elsewhere.
 
 ## License
 
