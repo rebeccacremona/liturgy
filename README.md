@@ -74,7 +74,7 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 
 **Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
 
-**Earlier today:** once an Hour's customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines and the row says *Earlier today*. It still plays: praying late is better than not at all. The Invitatory, the day's first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/time.js` and listed in SOURCES.md.
+**Hours whose time has passed:** once an Hour's customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines. It still plays: praying late is better than not at all. The Invitatory, the day's first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/time.js` and listed in SOURCES.md.
 
 ## Known gaps
 

@@ -185,8 +185,7 @@ export function renderRow(slot, day, iso) {
   const foldKey = `${prayedOn}:${slot.id}`;   // its entry in `unfolded`
   // Today, an Hour whose time has gone by stays playable but steps back.
   const passed = hourPassed(slot.id, iso, bostonNow());
-  const earlier = passed ? el("em", {}, "Earlier today") : null;
-  const metaParts = [earlier, meta || null, textLink].filter(Boolean)
+  const metaParts = [meta || null, textLink].filter(Boolean)
     .flatMap((x, i) => i ? [" · ", x] : [x]);
   const body = el("div", { class: "rowbody", id: `body-${slot.id}` },
     LATIN[slot.id] ? el("p", { class: "latin", lang: "la" }, LATIN[slot.id]) : null,
