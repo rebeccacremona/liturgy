@@ -86,38 +86,38 @@
   }
   /* Room for the player bar, only while it shows. */
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
-  h1 { display: flex; align-items: center; gap: .6rem;
+  /* The header is centered, as a breviary's title page, down to the double gold rule; the Hours
+     below it are set flush left, as its text. */
+  h1 { display: flex; align-items: center; justify-content: center; gap: .6rem;
        font-family: var(--caps); font-size: var(--h1); font-weight: 500;
        letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Sized to the enlarged initials, and centered on the capitals rather than the line box. */
   .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
-  /* The date line: ‹ under the Chi-Rho, the date, ›, and Today when another day is showing.
-     The arrows' 44-point tap areas overhang the line rather than heighten it. */
-  .dayline { display: flex; align-items: center; flex-wrap: wrap; margin: .15rem 0 0; }
+  /* The date line: ‹ the date ›, centered, and Today under it when another day is showing.
+     The arrows keep their places either side; a date too long for a small phone wraps between
+     them. The arrows' 44-point tap areas overhang the line rather than heighten it. */
+  .dayline { display: grid; grid-template-columns: 44px minmax(0, max-content) 44px; justify-content: center;
+             align-items: center; margin: .15rem 0 0; }
   .dayline button { min-height: 44px; margin: -.65rem 0; border: 0; color: var(--muted); }
   .dayline .arrow { padding: 0; width: 44px; }
   .dayline .arrow svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6;
                         stroke-linecap: round; stroke-linejoin: round; }
-  /* ‹ fills the space up to the date, its chevron centered under the Chi-Rho (1.24 of the heading size). */
-  .dayline #prev { width: calc(var(--h1) * 1.44 + .6rem); min-width: 44px; justify-content: flex-start;
-                   padding-left: calc(var(--h1) * .62 - .5rem); }
   /* Today: its own line, under the date (a phone has no room beside it), in the date's gray like
      the arrows: a way back, quieter than the date it returns to. */
-  .dayline .today { flex: 0 0 calc(100% - var(--h1) * 1.44 - .6rem); margin-left: calc(var(--h1) * 1.44 + .6rem);
-                    justify-content: flex-start; padding: 0; }
-  /* The date in the book's serif, lined up by eye with the T (‹'s width takes it there): past the
-     Chi-Rho and its gap, then partway in under the T's arm (about .2 of the heading size). */
-  .date { font-style: italic; font-size: var(--fs-sm); color: var(--muted); margin: 0; }
+  .dayline .today { grid-column: 1 / -1; justify-self: center; padding: 0; }
+  /* The date in the book's serif. */
+  .date { font-style: italic; font-size: var(--fs-sm); color: var(--muted); margin: 0;
+          text-align: center; text-wrap: balance; }
   /* Under the celebration: a short gold rule broken by a cross, then the season's versicle,
      as an epigraph to the Hours. */
-  .ornament { margin: 1.5rem 0 2rem; }
-  .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
+  .ornament { margin: 1.5rem 0 2rem; text-align: center; }
+  .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; margin: 0 auto; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
   .ornament .rule span { font-family: var(--ornament); font-size: 1.1rem; line-height: 1; }
   .ornament .verse { font-style: italic; margin: .7rem 0 .6rem; line-height: 1.45; }
-  .ornament .vline { display: block; padding-left: 1.35em; text-indent: -1.35em; }
+  .ornament .vline { display: block; }
   /* ℣ and ℟ in red, as printed in liturgical books: the letter with a slanted stroke. */
   .vr { position: relative; display: inline-block; width: 1em; text-indent: 0; font-style: normal;
         color: var(--rubric); font-weight: 600; }
@@ -127,17 +127,16 @@
   .ornament .verse-en { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
   .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
   /* The day's feast or weekday, in the book's serif, straight under the date. */
-  .litday { margin: 1.4rem 0 0; }
+  .litday { margin: 1.4rem 0 0; text-align: center; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
-  .litday .name { display: flex; align-items: baseline; gap: .5rem; font-size: var(--fs-lg); line-height: 1.3; }
-  .litday .name .swatch { width: .7em; height: .7em; }
+  .litday .name { font-size: var(--fs-lg); line-height: 1.3; }
   .litday .sub { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
-  /* Vestment color: a dot with a hairline ring, so rose shows on paper. White is edged in gold
-     rather than gray, so it reads as a color and not an empty checkbox; black by night, in the
-     muted gray, so it shows on the black. */
-  .swatch { width: .8em; height: .8em; border-radius: 50%; flex: none; align-self: center;
-            background: var(--season); border: 1px solid var(--field); }
+  /* Vestment color: a dot just before the color's name, with a hairline ring, so rose shows on
+     paper. White is edged in gold rather than gray, so it reads as a color and not an empty
+     checkbox; black by night, in the muted gray, so it shows on the black. */
+  .swatch { display: inline-block; width: .8em; height: .8em; margin-right: .35em; vertical-align: -.05em;
+            border-radius: 50%; background: var(--season); border: 1px solid var(--field); }
   [data-lit="white"] .swatch { border: 2px solid var(--gold); }
   .night[data-lit="black"] .swatch { border-color: var(--muted); }
   button, .btn {
@@ -320,7 +319,7 @@
         <path d="M19.7 33V6.5h1.6a2.8 2.8 0 0 1 0 5.6h-1.6"/><path d="M12.7 14l14 14M26.7 14l-14 14"/>
       </g>
     </svg><span><span class="cap">T</span>oday’s <span class="cap">P</span>rayers</span></h1>
-  <!-- The date between the day arrows: ‹ under the Chi-Rho, › after the date. -->
+  <!-- The date between the day arrows. -->
   <nav class="dayline" aria-label="Change day">
     <button id="prev" class="arrow" type="button" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
     <p class="date" id="date" aria-live="polite"></p>

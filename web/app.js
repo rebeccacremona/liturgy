@@ -77,8 +77,14 @@ function renderTheme(now) {
 // The date, the season's color band and versicle, and the day's celebration.
 // `lit` is the day's liturgical entry, if the calendar had one.
 function renderHeader(now, lit) {
+  // The date in two unbreakable halves, so on a small phone it wraps only before "of"
+  // ("Friday, the twenty-fifth / of December"), never inside "twenty-fifth".
   const dateText = longDate(page.viewDate, now.iso);
-  if ($("date").textContent !== dateText) $("date").textContent = dateText;
+  if ($("date").textContent !== dateText) {
+    const i = dateText.indexOf(" of ");
+    $("date").replaceChildren(el("span", { class: "nowrap" }, dateText.slice(0, i)), " ",
+                              el("span", { class: "nowrap" }, dateText.slice(i + 1)));
+  }
 
   // The color as data-lit on <html>: the stylesheet gives the band and the dot their shade.
   const colorWord = (lit && LIT_COLORS[lit.color]) || null;
@@ -93,15 +99,15 @@ function renderHeader(now, lit) {
   $("litday").replaceChildren(...(lit ? litDayLines(lit, colorWord) : []));
 }
 
-// The celebration with its color, then the season and color in words, then any
-// optional memorials and the day's note. The season is left out when it is the day's
+// The celebration, then the season and its color, a dot of the color before its name, then
+// any optional memorials and the day's note. The season is left out when it is the day's
 // own name (Christmas), so the line doesn't say it twice.
 function litDayLines(lit, colorWord) {
-  const swatch = colorWord ? el("span", { class: "swatch", "aria-hidden": "true" }) : null;
   const season = lit.season === lit.name ? null : lit.season;
+  const color = colorWord && [el("span", { class: "swatch", "aria-hidden": "true" }), colorWord];
   const lines = [
-    el("p", { class: "name" }, swatch, spellOrdinals(lit.name)),
-    el("p", { class: "sub" }, [season, colorWord].filter(Boolean).join(" · ")),
+    el("p", { class: "name" }, spellOrdinals(lit.name)),
+    el("p", { class: "sub" }, season, season && color ? " · " : null, color),
   ];
   if (lit.also.length) lines.push(el("p", { class: "sub" }, "Also: " + lit.also.join("; ")));
   if (lit.note) lines.push(el("p", { class: "sub" }, lit.note));
