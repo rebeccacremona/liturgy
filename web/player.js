@@ -11,19 +11,17 @@ let current = null;
 // audio.currentTime is the 0 of a fresh load, and saving it would wipe that place.
 let restored = false;
 
-// A Play button. With `opt` ({src, what}) it is a two-line option button.
-export function playButton(track, label = "Play", opt = null) {
+// A two-line Play button: `opt.src` (the source, in small capitals) over `opt.what`
+// (what it is and where it plays), which reads "Pause" while this track plays.
+// `opt.quiet`: outlined rather than filled.
+export function playButton(track, opt) {
   const playing = current && current.src === track.src && !audio.paused;
-  const idle = opt ? opt.what : label;
-  const kids = opt ? [el("span", { class: "src" }, opt.src),
-                      el("span", { class: "what" }, playing ? "Pause" : idle)]
-                   : [playing ? "Pause" : label];
   return el("button", {
-    type: "button", class: (opt && opt.quiet ? "" : "primary ") + "play" + (opt ? " opt" : ""), "data-src": track.src,
-    "data-label": idle, "data-title": track.title,
+    type: "button", class: (opt.quiet ? "" : "primary ") + "play opt",
+    "data-src": track.src, "data-label": opt.what, "data-title": track.title,
     "aria-label": `${playing ? "Pause" : "Play"}: ${track.title}`,
     onclick: () => playTrack(track),
-  }, kids);
+  }, el("span", { class: "src" }, opt.src), el("span", { class: "what" }, playing ? "Pause" : opt.what));
 }
 
 // Where you left off in each recording (kept by storage.js).
@@ -77,8 +75,7 @@ function syncButtons() {
   $("toggle").setAttribute("aria-label", audio.paused ? "Play" : "Pause");
   for (const b of document.querySelectorAll("button.play")) {
     const on = current && b.dataset.src === current.src && !audio.paused;
-    const what = b.querySelector(".what");
-    (what || b).textContent = on ? "Pause" : b.dataset.label;
+    b.querySelector(".what").textContent = on ? "Pause" : b.dataset.label;
     b.setAttribute("aria-label", `${on ? "Pause" : "Play"}: ${b.dataset.title}`);
   }
 }

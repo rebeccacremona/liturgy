@@ -137,12 +137,12 @@ function shortcutButton(cd, tonight) {
   const t = complineTracks(cd, tonight);
   switch (shortcutChoice(preferred("compline"), t)) {
     case "latin":
-      return playButton(t.latin, null, { src: "Compline", what: "Le Barroux, Latin · plays here" });
+      return playButton(t.latin, { src: "Compline", what: "Le Barroux, Latin · plays here" });
     case "recent":
-      return playButton(t.recent, null,
+      return playButton(t.recent,
         { src: "Compline", what: `Le Barroux, ${monthDay(t.recent.date)} recording · plays here` });
     case "spoken":
-      return playButton(t.spoken, null, { src: "Compline", what: "Divine Office, spoken · plays here" });
+      return playButton(t.spoken, { src: "Compline", what: "Divine Office, spoken · plays here" });
     default:
       return optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
         `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`, true);
