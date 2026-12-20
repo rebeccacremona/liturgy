@@ -86,14 +86,17 @@
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
   /* The header is centered, as a breviary's title page, down to the double gold rule; the Hours
      below it are set flush left, as its text. */
-  /* At the top, the Chi-Rho as a medal, hung from a ribbon in the day's color, as the ribbon
-     markers of a breviary. The ribbon runs from the very top of the screen (under the iPhone's
-     status bar too) to the medal's center, behind it. --ribbon: the ribbon showing above the medal.
-     All three grow a little with the title, from a phone to a wide screen. */
+  /* At the top, the Chi-Rho as a seal on a ribbon in the day's color, as on a church document.
+     The ribbon runs from the very top of the screen (under the iPhone's status bar too), behind
+     the seal, and ends just below it in a forked tail. --ribbon: the ribbon above the seal;
+     --tail: the ribbon below it; --gap: from the tail to the title. All grow a little with the
+     title, from a phone to a wide screen. */
   .medal { --medal: clamp(2.125rem, calc(var(--h1) * .9), 2.5rem);
-           --ribbon: clamp(2rem, calc(var(--h1) * .9), 2.5rem);
-           --gap: clamp(1rem, calc(var(--h1) * .45), 1.25rem);
-           position: relative; display: flex; justify-content: center; padding: var(--ribbon) 0 var(--gap); }
+           --ribbon: clamp(2.5rem, calc(var(--h1) * .9 + .5rem), 3rem);
+           --tail: calc(var(--medal) * .55);
+           --gap: clamp(1.5rem, calc(var(--h1) * .45 + .5rem), 1.75rem);
+           position: relative; display: flex; justify-content: center;
+           padding: var(--ribbon) 0 calc(var(--tail) + var(--gap)); }
   .medal .emblem { width: var(--medal); height: var(--medal); position: relative; }
   h1 { display: flex; align-items: center; justify-content: center;
        font-family: var(--caps); font-size: var(--h1); font-weight: 500;
@@ -200,12 +203,22 @@
     font-size: var(--fs-xs); letter-spacing: var(--track); text-transform: uppercase; color: var(--rubric); }
   .antiphon-head .aname {
     font-size: var(--fs-lg); line-height: 1.3; font-style: italic; }
-  /* The ribbon, in the season's color. White is edged in gold, as its dot is; black by night, in gray. */
-  #band { position: absolute; left: 50%; width: calc(var(--medal) * .28); transform: translateX(-50%);
-          top: calc(-1 * env(safe-area-inset-top)); height: calc(env(safe-area-inset-top) + var(--ribbon) + var(--medal) / 2);
-          background: var(--season); }
-  [data-lit="white"] #band { box-shadow: inset 1.5px 0 var(--gold), inset -1.5px 0 var(--gold); }
-  .night[data-lit="black"] #band { box-shadow: inset 1px 0 var(--muted), inset -1px 0 var(--muted); }
+  /* The ribbon, in the season's color, its end cut in a fork. White is edged in gold, as its dot
+     is; black by night, in gray. The edge is the ribbon's own shape in --edge, with the fill
+     (::before) set inside it, so it follows the fork too. */
+  #band { --fill: var(--season); --edge: var(--fill); --edge-w: 0px;
+          --fork: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--medal) * .22), 0 100%);
+          position: absolute; left: 50%; width: calc(var(--medal) * .34); transform: translateX(-50%);
+          top: calc(-1 * env(safe-area-inset-top));
+          height: calc(env(safe-area-inset-top) + var(--ribbon) + var(--medal) + var(--tail));
+          clip-path: var(--fork); background: var(--edge); }
+  #band::before { content: ""; position: absolute; inset: 0 var(--edge-w) calc(var(--edge-w) * 1.5);
+                  clip-path: var(--fork); background: var(--fill); }
+  /* By night the day's shades are made to show as a small dot; a ribbon that size is softer, as
+     dyed cloth in dim light, half mixed into the black. */
+  .night #band { --fill: color-mix(in oklab, var(--season) 55%, var(--bg)); }
+  [data-lit="white"] #band { --edge: var(--gold); --edge-w: 1.5px; }
+  .night[data-lit="black"] #band { --edge: var(--muted); --edge-w: 1px; }
   ol.rows { list-style: none; padding: 0; margin: 0; border-top: 3px double var(--gold); }
   .row:last-child { padding-bottom: 1rem; }
   .row { padding: 1.5rem 0 1.6rem; }
@@ -331,7 +344,7 @@
 <script src="night.js"></script>
 </head>
 <body>
-<!-- The Chi-Rho as a medal, hung from a ribbon in the day's liturgical color. -->
+<!-- The Chi-Rho as a seal on a ribbon in the day’s liturgical color. -->
 <div class="medal" aria-hidden="true"><div id="band"></div><svg class="emblem" viewBox="0 0 40 40" focusable="false">
       <circle cx="20" cy="20" r="18.5" fill="var(--red)" stroke="var(--gold)" stroke-width="2"/>
       <!-- Chi-Rho after Constantine's labarum: a large Chi crossing at the circle's center, the Rho's
