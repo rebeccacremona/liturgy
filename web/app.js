@@ -582,15 +582,26 @@ async function load() {
     if (!data) { $("rows").replaceChildren(el("li", { class: "row" }, "Couldn’t load the prayer list. Check your connection and reopen.")); return; }
   }
   if (!explicitDate) viewDate = bostonNow().iso;   // never keep showing yesterday
+  forgetPrayed();
   render();
 }
 
-// Forget prayed marks and saved positions after 60 days.
+// Forget prayed marks for days the page no longer has (it keeps only a few days back).
+function forgetPrayed() {
+  const oldest = Object.keys(data.days).sort()[0];
+  if (!oldest) return;
+  for (const k of Object.keys(localStorage)) {
+    const date = (/^prayed:(\d{4}-\d{2}-\d{2}):/.exec(k) || [])[1];
+    if (date && date < oldest) localStorage.removeItem(k);
+  }
+}
+
+// Forget saved positions after 60 days (Rosary and antiphon recordings recur).
 const forgetBefore = addDays(bostonNow().iso, -60);
 for (const k of Object.keys(localStorage)) {
-  let date = (/^prayed:(\d{4}-\d{2}-\d{2}):/.exec(k) || [])[1];
-  if (k.startsWith("pos:")) { try { date = JSON.parse(localStorage.getItem(k))[1] || ""; } catch { date = ""; } }
-  if (date != null && date < forgetBefore) localStorage.removeItem(k);
+  if (!k.startsWith("pos:")) continue;
+  let date; try { date = JSON.parse(localStorage.getItem(k))[1] || ""; } catch { date = ""; }
+  if (date < forgetBefore) localStorage.removeItem(k);
 }
 const q = new URLSearchParams(location.search).get("date");
 if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { viewDate = q; explicitDate = true; }

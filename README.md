@@ -70,9 +70,9 @@ python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory sit
 
 Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a large **Compline (sung)** button at the top opens tonight’s Sing the Hours video in one tap; it is hidden during the day and when browsing other dates.
 
-**Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. In Rosary and Compline that first choice is the one filled in red and the others are outlined, so each prayer has one red button. The evening Compline button follows your Compline choice when that recording exists for tonight. Stored only on the phone.
+**Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. In Rosary and Compline that first choice is the one filled in red and the others are outlined, so each prayer has one red button. The evening Compline button follows your Compline choice when that recording exists for tonight. Stored only on the phone (see *Privacy*).
 
-**Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone, with no counts or streaks, and marks are forgotten after 60 days.
+**Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
 
 **Earlier today:** once an Hour's customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines and the row says *Earlier today*. It still plays: praying late is better than not at all. The Invitatory, the day's first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/logic.js` and listed in SOURCES.md.
 
@@ -108,7 +108,13 @@ Text is set in **Iowan Old Style**, the book serif built into every iPhone and M
 
 ## Privacy
 
-The page has no accounts, analytics or cookies. What it remembers (your choices, *Prayed* marks, where you left off in a recording) stays in the phone's storage, and old entries are cleared after 60 days. A content security policy in `web/index.html` makes the browser refuse anything but the page's own files and the publishers' audio, so nothing can be sent elsewhere.
+The page has no accounts, analytics or cookies. What it remembers is kept in the browser's **local storage** (`localStorage`) for this site's address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. It holds:
+
+- `pref:<group>`: your remembered choice for each group of recordings (Rosary, Compline, each Marian antiphon). Kept until replaced.
+- `prayed:<date>:<hour>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
+- `pos:<recording URL>`: where you left off in a recording, and the date. Forgotten after 60 days, since the Rosary and antiphon recordings recur.
+
+On the iPhone, the Home Screen app has its own storage, separate from the same address opened in a Safari tab. Opened in a tab, Safari may clear the site's storage after 7 days without a visit; the Home Screen app is exempt. Clearing Safari's website data, or removing the app, erases it all. A content security policy in `web/index.html` makes the browser refuse anything but the page's own files and the publishers' audio, so nothing can be sent elsewhere.
 
 ## License
 
