@@ -34,10 +34,11 @@ export function chooseRecording(recs, saved) {
   if (recs.length > 1 && saved != null && recs[+saved]) chosen = recs[+saved];
   return chosen;
 }
-// The line under the title: the source when there's no recording (the button names it
-// otherwise), and the variant ("Vespers I") unless the menu already names it.
+// The line under the title: the source while a menu waits for a choice (the button, or the
+// placeholder when there is no recording, names it otherwise), and the variant ("Vespers I")
+// unless the menu already names it.
 export const recordingMeta = (slot, recs, chosen) =>
-  !chosen ? [slot.source] : recs.length > 1 ? [] : [chosen.variant];
+  !recs.length ? [] : !chosen ? [slot.source] : recs.length > 1 ? [] : [chosen.variant];
 
 // Night `cd`'s Compline recordings that play in the page. `barroux` is where Le Barroux
 // stands for that night (barrouxState in state.js). Le Barroux's most recent night stands in only once `cd`'s is overdue.

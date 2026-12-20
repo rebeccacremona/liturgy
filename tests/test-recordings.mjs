@@ -43,9 +43,9 @@ test("choosing among a day's recordings: the default, the only one, or the menu'
   assert.equal(R.chooseRecording([a, b, c], "9"), b, "a pick from another day's list is ignored");
 });
 
-test("the line under the title names the source, the variant, or nothing when the menu does", () => {
+test("the line under the title names the source, the variant, or nothing when the menu or placeholder does", () => {
   const mass = slot("mass"), one = { variant: "Vigil" };
-  assert.deepEqual(R.recordingMeta(mass, [], null), ["USCCB"]);
+  assert.deepEqual(R.recordingMeta(mass, [], null), []);
   assert.deepEqual(R.recordingMeta(mass, [one], one), ["Vigil"]);
   assert.deepEqual(R.recordingMeta(mass, [one, {}], one), []);
   assert.deepEqual(R.recordingMeta(mass, [one, {}], null), ["USCCB"]);

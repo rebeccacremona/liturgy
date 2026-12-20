@@ -167,6 +167,9 @@
   .opt .what { font-family: var(--serif);
                font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; text-transform: none; }
   .compline-cta.opt { align-items: center; text-align: center; }
+  /* Where a recording should be and is not yet: a dashed gray outline, nothing to play. */
+  .placeholder { border-style: dashed; color: var(--muted); }
+  .placeholder .status { font-size: inherit; font-weight: inherit; }
   /* A recording with its text beside it: each Daytime Hour, and the rows with one recording.
      The text is a small square outline with a drawn book, in gray, so the recording keeps the
      row's width and the eye. */
@@ -258,7 +261,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
   .latin + .actions { margin-top: 1rem; }   /* the meta line's gap, when a row has none */
   .status { font-size: var(--fs-sm); font-weight: 600; }
-  .status.pending { color: var(--warn); }
+  .status.pending { color: var(--muted); font-weight: 400; }   /* expected, not a warning */
   .status.missing, .status.error { color: var(--bad); }
   .note { font-size: var(--fs-sm); color: var(--muted); margin: .75rem 0 0; }
   .note + .note { margin-top: .4rem; }

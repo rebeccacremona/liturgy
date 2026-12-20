@@ -1,6 +1,6 @@
 // The rows: one per prayer, each built from the same parts (see renderRow), with
 // the choices you made last time listed first and the Prayed box that folds a row.
-import { el, optLink, textButton, providerLink } from "./dom.js";
+import { el, optLink, textButton, placeholder } from "./dom.js";
 import { LATIN, KIND, HOURS, ANTIPHONS } from "./prayers.js";
 import { page, bostonNow, complineDate, barrouxState } from "./state.js";
 import { playButton } from "./player.js";
@@ -13,10 +13,12 @@ import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTr
 // Prayed Hours opened again by hand, this visit only: "<date>:<prayer>".
 const unfolded = new Set();
 
-// The status where a recording should be (the rule is missingStatus in recordings.js).
-function noRecording(slot, iso) {
-  const s = missingStatus(slot, iso, page.data.sources, bostonNow().iso);
-  return el("span", { class: "status " + s.kind }, s.text);
+// A placeholder where a recording should be (the rule is missingStatus in recordings.js),
+// with the text beside it, as a recording would have.
+function noRecording(slot, iso, text) {
+  return el("div", { class: "hour" },
+    placeholder(slot, missingStatus(slot, iso, page.data.sources, bostonNow().iso)),
+    text && textButton(text, slot.name, slot.textAt));
 }
 
 // Remembered choices: the option last used in a group is listed first next
@@ -111,9 +113,9 @@ function daytimeParts(slot, day, iso) {
         optLink(text, `${name} · ${latin}`, `Text only · opens ${slot.textAt} ↗`, `Text of ${name} Prayer at ${slot.textAt}`)));
     }
   }
-  if (!actions.length) actions.push(noRecording(slot, iso), providerLink(slot));
+  if (!actions.length) actions.push(noRecording(slot, iso));
   else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
-  return { meta: [slot.source], actions, notes };
+  return { meta: actions[0].querySelector(".placeholder") ? [] : [slot.source], actions, notes };
 }
 
 // Tonight's Compline (last night's, before 3 a.m.), then the Marian antiphon.
@@ -158,7 +160,7 @@ function simpleParts(slot, day, iso) {
   const actions = [], notes = [];
   const chosen = chooseRecording(recs, menuPick(iso, slot.id));   // the menu's pick, this visit only
   if (!recs.length) {
-    actions.push(noRecording(slot, iso), providerLink(slot));
+    actions.push(noRecording(slot, iso, text));
   } else {
     if (recs.length > 1) {
       actions.push(el("select", { "aria-label": `${slot.name} recording`,
@@ -175,8 +177,8 @@ function simpleParts(slot, day, iso) {
     else notes.push("Several recordings are listed for this date. Choose one.");
   }
   if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
-  // With a recording, its text is the button beside it; without, the usual link under the title.
-  return { meta: recordingMeta(slot, recs, chosen), actions, notes, text: chosen ? null : text };
+  // The text is the book beside the recording or its placeholder; while a menu waits, a link under the title.
+  return { meta: recordingMeta(slot, recs, chosen), actions, notes, text: recs.length && !chosen ? text : null };
 }
 
 const PARTS = { rosary: rosaryParts, daytime: daytimeParts, compline: complineParts };

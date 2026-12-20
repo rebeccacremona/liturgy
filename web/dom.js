@@ -49,6 +49,12 @@ export function optLink(href, source, what, aria, primary = false) {
 export const textButton = (href, what, where) => el("a", { class: "btn textbtn", href, target: "_blank", rel: "noopener",
   title: "Text", "aria-label": `Text of ${what} at ${where} (leaves this app)` }, bookIcon());
 
-export function providerLink(slot, text = "Open publisher page") {
-  return el("a", { class: "btn", href: slot.page, target: "_blank", rel: "noopener" }, text + " ↗");
+// Where a recording should be and is not yet (or not at all): a dashed gray outline the size
+// of a recording's button, naming the source and why, that opens the publisher's page.
+// status: { kind, text } from missingStatus; a problem (not just "not yet") is in red.
+export function placeholder(slot, status) {
+  return el("a", { class: "btn opt placeholder", href: slot.page, target: "_blank", rel: "noopener",
+    "aria-label": `${slot.source}: ${status.text}. Publisher page (leaves this app)` },
+    el("span", { class: "src" }, slot.source),
+    el("span", { class: "what" }, el("span", { class: "status " + status.kind }, status.text), " · publisher page ↗"));
 }
