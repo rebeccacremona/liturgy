@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Test the build
         run: python -m unittest discover tests
-      - name: Test the page's rules (Node's built-in test runner, already on the runner)
+      - name: Test the page's rules (Node's built-in test runner; Node comes with the runner)
         run: node --test tests/test-*.mjs
       # The last good copy of each feed, kept between builds: when a publisher sends
       # a broken page, the build publishes from it instead of failing.

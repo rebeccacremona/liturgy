@@ -1,9 +1,8 @@
-// The season, as the heading under the date shows it: each season's versicle and
-// response, the Office's opening versicle for Ordinary Time, and the liturgical colors.
+// The season, as the page's header shows it: each season's versicle and response, the
+// Office's opening versicle for Ordinary Time, and the liturgical colors.
 
-// Under the date, each season's versicle and response:
+// Under the day's celebration, each season's versicle and response:
 // [Latin ℣, Latin ℟, English ℣, English ℟, reference].
-// Ordinary Time (and an unknown season) takes the versicle that opens every Hour.
 export const SEASON_VERSE = {
   "Advent": ["Rorate, caeli, desuper, et nubes pluant iustum.", "Aperiatur terra, et germinet Salvatorem.",
     "Drop down dew, ye heavens, from above, and let the clouds rain the Just One.",
@@ -17,7 +16,7 @@ export const SEASON_VERSE = {
   "Easter": ["Surrexit Dominus vere, alleluia.", "Et apparuit Simoni, alleluia.",
     "The Lord is risen indeed, alleluia.", "And hath appeared to Simon, alleluia.", "Luke 24:34"],
 };
-// The Office's opening versicle, for Ordinary Time.
+// The versicle that opens every Hour, for Ordinary Time (and when the season is unknown).
 export const OPENING_VERSICLE = ["Deus, in adiutorium meum intende.", "Domine, ad adiuvandum me festina.",
   "O God, come to my assistance.", "O Lord, make haste to help me.", "Psalm 70:2"];
 

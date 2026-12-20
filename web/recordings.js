@@ -26,7 +26,7 @@ export function commuterNote(iso, hasEpisode, { sourceOk, today }) {
   return "No Daily Commuter Rosary was found for this date.";
 }
 
-// Among a day’s recordings of one prayer (none: null): the one marked default, else the only one;
+// Among a day's recordings of one prayer (none: null): the one marked default, else the only one;
 // with several, the one chosen from the menu this visit (`saved`, its index) wins.
 // Null when there are several and none is picked yet.
 export function chooseRecording(recs, saved) {
@@ -41,7 +41,8 @@ export const recordingMeta = (slot, recs, chosen) =>
   !recs.length ? [] : !chosen ? [slot.source] : recs.length > 1 ? [] : [chosen.variant];
 
 // Night `cd`'s Compline recordings that play in the page. `barroux` is where Le Barroux
-// stands for that night (barrouxState in state.js). Le Barroux's most recent night stands in only once `cd`'s is overdue.
+// stands for that night (barrouxState in state.js): its most recent night stands in only
+// once `cd`'s is overdue.
 export function complineTracksFor(cd, compline, barroux) {
   const { latin, latin_recent: recent, spoken } = compline;
   const barrouxArtist = "Abbaye Sainte-Madeleine du Barroux";
@@ -56,9 +57,10 @@ export function complineTracksFor(cd, compline, barroux) {
   };
 }
 
-
-// What the evening shortcut opens: the remembered Compline choice (`pref`) when
-// tonight has it ("latin", or Le Barroux's stand-in "recent"; "spoken"), else "sung".
+// What the evening shortcut opens: the remembered Compline choice (`pref`) when tonight
+// has it, else "sung". "latin" opens Le Barroux, or its stand-in ("recent") once overdue.
+// "spoken" is Divine Office: the page no longer calls it that, but the key stays so
+// choices already saved on the phone still match.
 export function shortcutChoice(pref, tracks) {
   if (pref === "latin" && tracks.latin) return "latin";
   if (pref === "latin" && tracks.recent) return "recent";
@@ -92,10 +94,11 @@ export function barrouxNotes(cd, compline, { sourceOk, barroux, today, recentDat
   return [recentDate ? `${gone} The ${monthDay(recentDate)} recording is offered instead: monastic Compline is nearly the same every night.` : gone];
 }
 
-// The Marian antiphons after Compline, in order: { key, heading }, where heading is a
-// quiet line above the antiphon's name, or null for its own (After Compline · season). The season's antiphon first; Dominicans sing
-// the Salve every night, so it is always offered. Where the Salve is the season's,
-// the older custom's antiphon (the Alma until February 2) may follow it.
+// The Marian antiphons after Compline, in order, as { key, heading }: heading is a quiet
+// line above the antiphon's name, or null for the night's own (After Compline · season).
+// The season's antiphon comes first. Dominicans sing the Salve every night, so it is always
+// offered. Where the Salve is the season's, the older custom's antiphon (the Alma until
+// February 2) may follow it.
 export function antiphonBlocks(compline) {
   const seasonal = compline && compline.antiphon;
   if (ANTIPHONS[seasonal] && seasonal !== "salve") return [{ key: seasonal, heading: null },

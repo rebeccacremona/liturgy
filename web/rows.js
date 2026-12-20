@@ -38,8 +38,8 @@ const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", 
 // Night `cd`'s Compline recordings, as things stand now (Le Barroux's stand-in once overdue).
 export const complineTracks = (cd, compline) => complineTracksFor(cd, compline, barrouxState(cd));
 
-// An antiphon's heading: a line above, then its name in the serif. The season's antiphon
-// has a small label (After Compline · season); another, a quiet gray line (heading).
+// An antiphon's heading: a line above, then its name in the serif. The line above is a small
+// label (After Compline · season) for the night's own antiphon, or `heading` in quiet gray.
 function antiphonHead(key, heading) {
   const a = ANTIPHONS[key];
   return el("div", { class: "antiphon-head" },

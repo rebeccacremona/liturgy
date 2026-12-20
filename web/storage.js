@@ -46,6 +46,6 @@ export function forgetPlacesBefore(date) {
 }
 
 // ---------- a menu's pick, this visit only ----------
-const variantKey = (date, prayer) => `variant:${prayer}:${date}`;   // stored prayer first, as before
+const variantKey = (date, prayer) => `variant:${prayer}:${date}`;
 export const menuPick = (date, prayer) => sessionStorage.getItem(variantKey(date, prayer));
 export const pickFromMenu = (date, prayer, value) => sessionStorage.setItem(variantKey(date, prayer), value);

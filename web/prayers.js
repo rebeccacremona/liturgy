@@ -21,7 +21,8 @@ export const SLOTS = [
   { id: "compline", name: "Compline", source: "Sing the Hours", textAt: "Divine Office" },
 ];
 
-// Latin titles, as in the Liturgia Horarum.
+// Latin titles: the Hours' as in the Liturgia Horarum. Mass, the Rosary and "Matins" are the
+// page's own labels, in the same style (see SOURCES.md).
 export const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas", readings: "Ad Officium lectionis · Matins",
   mass: "Lectiones Missae", rosary: "Rosarium", daytime: "Ad Horam mediam", vespers: "Ad Vesperas",
   compline: "Ad Completorium" };

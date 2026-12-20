@@ -101,8 +101,8 @@ function renderHeader(now, lit) {
   $("litday").replaceChildren(...(lit ? litDayLines(lit, colorWord) : []));
 }
 
-// The celebration, then the season and its color, a dot of the color before its name, then
-// any optional memorials and the day's note. The season is left out when it is the day's
+// The celebration; then the season and its color, with a dot of the color before its name;
+// then any optional memorials and the day's note. The season is left out when it is the day's
 // own name (Christmas), so the line doesn't say it twice.
 function litDayLines(lit, colorWord) {
   const season = lit.season === lit.name ? null : lit.season;

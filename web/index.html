@@ -26,7 +26,7 @@
   :root {
     /* One red by day (buttons, rubrics, initials), one gold by night.
        Contrast (WCAG): white on red 11.6:1, red on paper 10.7:1;
-       By night: gold on black 7.7:1, text 12.3:1, muted text 6.5:1. */
+       by night: gold on black 7.7:1, text 12.3:1, muted text 6.5:1. */
     --red: #6e1823; --gold: #ae812b;
     /* Warm paper by day, warm black by night. --rubric: red as in liturgical books. */
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
@@ -79,7 +79,8 @@
     margin: 0; background: var(--bg); color: var(--fg); font-weight: 400; line-height: 1.6;
     padding: env(safe-area-inset-top) 0 0; font-variant-numeric: lining-nums;
   }
-  /* The heading's size (the medal's too): about 9.5 times its font size wide, it keeps a margin on any phone. */
+  /* The heading's size, which the medal follows. The heading is about 9.5 times its font size wide,
+     so this leaves a margin on any phone. */
   body { --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.8rem); }
   main { max-width: 34rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
   /* Room for the player bar, only while it shows. */
@@ -176,7 +177,7 @@
   /* Where a recording should be and is not yet: a dashed gray outline, nothing to play. */
   .placeholder { border-style: dashed; color: var(--muted); }
   .placeholder .status { font-size: inherit; font-weight: inherit; }
-  /* A recording with its text beside it: each Daytime Hour, and the rows with one recording.
+  /* A recording (or its placeholder) with its text beside it: each Daytime Hour, and the rows with one recording.
      The text is a small square outline with a drawn book, in gray, so the recording keeps the
      row's width and the eye. */
   .hour { display: flex; gap: .6rem; flex: 1 1 100%; }
@@ -256,7 +257,7 @@
   .meta a::after { content: ""; position: absolute; inset: -.85rem -.3rem; }
   /* A quiet, private "prayed" mark. No counts, no streaks. "Prayed" shares the middle of the
      title's lowercase letters, as do the folded title's chevron and the tick, so a folded row reads
-     as one level line (on the shared baseline, the smaller word sagged by 2 px). The row lines up
+     as one level line (on a shared baseline, the smaller word would sit 2 px low). The row lines up
      the label's baseline, which comes from its box's bottom edge, with the title's first line;
      .05em down from there centers the word. */
   .rowhead { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }

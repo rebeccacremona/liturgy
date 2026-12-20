@@ -3,7 +3,8 @@
 
 Reads the publishers' public podcast feeds, matches each recording to the
 *prayer date* it is for (never the upload date), and writes site/data.json
-next to a copy of web/ (the page, its scripts, fonts and icons). The page picks today's date in the browser.
+next to a copy of web/ (the page, its scripts, fonts and icons). The page
+picks today's date in the browser.
 
 Standard library only. Run:  python3 build.py
 """
@@ -104,7 +105,8 @@ def norm_duration(d):
 # ---------------------------------------------------------------- Divine Office
 # Recordings used, by the id they are filed under for the day. Night Prayer is
 # "nightprayer", not "compline": it is not a row of its own but one of Compline's
-# recordings (compline_for() offers it as "spoken"), beside Sing the Hours' videos.
+# recordings, beside Sing the Hours' videos. compline_for() files it under "spoken",
+# a name the page no longer shows (Divine Office's Hours are sometimes sung).
 DO_PRAYERS = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
               "MidmorningPrayer": "midmorning", "MiddayPrayer": "midday",
               "MidafternoonPrayer": "midafternoon", "NightPrayer": "nightprayer"}
@@ -429,8 +431,8 @@ def antiphon_for(date, litcal):
     (current Liturgy of the Hours). Saturday night is Night Prayer I of
     Sunday, so it takes Sunday's season: the eve of Advent gets the Alma,
     Holy Saturday night the Regina caeli. Returns (antiphon, older_custom):
-    older_custom is "alma" in Ordinary Time up to Feb 2, when the Alma was
-    traditionally kept until Candlemas. (None, None) if the season is unknown."""
+    older_custom is "alma" in Ordinary Time up to Feb 2: by older custom, the
+    Alma was kept until Candlemas. (None, None) if the season is unknown."""
     key = ANTIPHON_BY_SEASON.get(night_season(date, litcal))
     older = "alma" if key == "salve" and (date.month, date.day) <= (2, 2) else None
     return key, older
@@ -498,7 +500,7 @@ OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
 # The day's celebration and color, US calendar (Epiphany and Corpus Christi
 # on Sunday). One file per *liturgical* year: 2027 runs from Advent 2026 to
 # the Saturday before Advent 2027. The Boston province keeps the Ascension on
-# Thursday; boston_ascension() moves it back.
+# Thursday; boston_ascension() moves it there.
 LITCAL = "https://litcal.johnromanodorazio.com/api/dev/calendar/nation/US/{year}"
 
 
