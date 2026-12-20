@@ -103,9 +103,10 @@
   /* ‹ fills the space up to the date, its chevron centered under the Chi-Rho (1.24 of the heading size). */
   .dayline #prev { width: calc(var(--h1) * 1.44 + .6rem); min-width: 44px; justify-content: flex-start;
                    padding-left: calc(var(--h1) * .62 - .5rem); }
-  /* Today: its own line, under the date (a phone has no room beside it). */
+  /* Today: its own line, under the date (a phone has no room beside it), in the date's gray like
+     the arrows: a way back, quieter than the date it returns to. */
   .dayline .today { flex: 0 0 calc(100% - var(--h1) * 1.44 - .6rem); margin-left: calc(var(--h1) * 1.44 + .6rem);
-                    justify-content: flex-start; padding: 0; color: var(--rubric); }
+                    justify-content: flex-start; padding: 0; }
   /* The date in the book's serif, lined up by eye with the T (‹'s width takes it there): past the
      Chi-Rho and its gap, then partway in under the T's arm (about .2 of the heading size). */
   .date { font-style: italic; font-size: var(--fs-sm); color: var(--muted); margin: 0; }
