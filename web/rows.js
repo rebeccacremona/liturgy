@@ -98,7 +98,7 @@ function daytimeParts(slot, day, iso) {
     const textBtn = text && textButton(text, `${name} Prayer`, slot.textAt);
     if (rec) actions.push(el("div", { class: "hour" },
       playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" },
-        { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots("Spoken", mins(rec.duration), "plays here") }),
+        { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots(slot.source, "Spoken", mins(rec.duration), "plays here") }),
       textBtn));
     else {
       missing.push(name);
@@ -108,7 +108,7 @@ function daytimeParts(slot, day, iso) {
   }
   if (!actions.length) actions.push(noRecording(slot, iso));
   else if (missing.length) notes.push(`Not in the feed yet: ${missing.join(", ")}.`);
-  return { meta: actions[0].querySelector(".placeholder") ? [] : [slot.source], actions, notes };
+  return { actions, notes };   // the publisher is named in each button, as in the other rows
 }
 
 // Tonight's Compline (last night's, before 3 a.m.), then the Marian antiphon.
