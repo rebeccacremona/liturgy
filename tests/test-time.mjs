@@ -32,9 +32,9 @@ test("weekends: Saturday and Sunday only", () => {
 
 test("before 3 a.m., Compline is last night's, unless a date was chosen", () => {
   const twoThirty = { iso: "2026-12-20", hour: 2 }, three = { iso: "2026-12-20", hour: 3 };
-  assert.equal(T.complineDate(twoThirty, "2026-12-20", false), "2026-12-19");
-  assert.equal(T.complineDate(twoThirty, "2026-12-25", true), "2026-12-25");
-  assert.equal(T.complineDate(three, "2026-12-20", false), "2026-12-20");
+  assert.equal(T.complineDateAt(twoThirty, "2026-12-20", false), "2026-12-19");
+  assert.equal(T.complineDateAt(twoThirty, "2026-12-25", true), "2026-12-25");
+  assert.equal(T.complineDateAt(three, "2026-12-20", false), "2026-12-20");
 });
 
 test("night colors from 8 p.m. to 5 a.m.; the Compline shortcut from 7 p.m. to 3 a.m.", () => {
@@ -53,10 +53,10 @@ test("the Little Hour for the time of day, only for today", () => {
 
 test("Le Barroux: waiting before 2 p.m., then stale or missing by when the list was built", () => {
   const p = (iso, hour) => ({ iso, hour });
-  assert.equal(T.barrouxState("2026-12-19", p("2026-12-19", 13), p("2026-12-19", 13)), "waiting");
-  assert.equal(T.barrouxState("2026-12-19", p("2026-12-19", 14), p("2026-12-19", 13)), "stale");
-  assert.equal(T.barrouxState("2026-12-19", p("2026-12-19", 16), p("2026-12-19", 14)), "missing");
-  assert.equal(T.barrouxState("2026-12-19", p("2026-12-20", 1), p("2026-12-19", 22)), "missing");
+  assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 13), p("2026-12-19", 13)), "waiting");
+  assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 14), p("2026-12-19", 13)), "stale");
+  assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 16), p("2026-12-19", 14)), "missing");
+  assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-20", 1), p("2026-12-19", 22)), "missing");
 });
 
 test("hourPassed: only today, only Hours with a set time", () => {

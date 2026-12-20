@@ -26,7 +26,7 @@ export function addDays(iso, n) {
 export const isWeekend = (iso) => new Date(iso + "T12:00:00Z").getUTCDay() % 6 === 0;
 
 // The night whose Compline to show. Before 3 a.m. it is last night's, unless a date was chosen.
-export function complineDate(now, viewDate, chosen) {
+export function complineDateAt(now, viewDate, chosen) {
   return !chosen && now.hour < BEDTIME_CUTOFF_HOUR ? addDays(now.iso, -1) : viewDate;
 }
 export const isNight = (hour) => hour >= NIGHT_HOURS[0] || hour < NIGHT_HOURS[1];
@@ -50,7 +50,7 @@ export const hourPassed = (id, iso, now) =>
 
 // Where night `cd`'s Le Barroux recording stands, when it isn't in the list:
 // "waiting" (not due yet), "stale" (due, but the list was built before it), "missing".
-export function barrouxState(cd, now, built) {
+export function barrouxStateAt(cd, now, built) {
   const after = (p) => p.iso > cd || (p.iso === cd && p.hour >= BARROUX_POSTED_HOUR);
   if (!after(now)) return "waiting";
   return after(built) ? "missing" : "stale";

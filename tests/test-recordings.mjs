@@ -52,11 +52,11 @@ test("the line under the title names the source, the variant, or nothing when th
 test("Le Barroux's stand-in is offered only once the night's recording is overdue", () => {
   const recent = { audio: "r.mp3", date: "2026-12-19" };
   for (const [state, offered] of [["waiting", false], ["stale", false], ["missing", true]])
-    assert.equal(!!R.complineTracks(TODAY, { latin_recent: recent }, state).recent, offered, state);
-  const t = R.complineTracks(TODAY, { latin: { audio: "l.mp3" }, latin_recent: recent }, "missing");
+    assert.equal(!!R.complineTracksFor(TODAY, { latin_recent: recent }, state).recent, offered, state);
+  const t = R.complineTracksFor(TODAY, { latin: { audio: "l.mp3" }, latin_recent: recent }, "missing");
   assert.equal(t.recent, false, "never when that night's recording is there");
   assert.equal(t.latin.title, "Le Barroux · Compline in Latin · Monday, Dec 21");
-  assert.equal(R.complineTracks(TODAY, { latin_recent: recent }, "missing").recent.date, "2026-12-19");
+  assert.equal(R.complineTracksFor(TODAY, { latin_recent: recent }, "missing").recent.date, "2026-12-19");
 });
 
 test("the evening shortcut follows the remembered Compline choice when tonight has it", () => {

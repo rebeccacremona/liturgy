@@ -40,7 +40,7 @@ export const recordingMeta = (slot, recs, chosen) =>
 
 // Night `cd`'s Compline recordings that play in the page. `barroux` is barrouxState(cd)
 // from time.js. Le Barroux's most recent night stands in only once `cd`'s is overdue.
-export function complineTracks(cd, c, barroux) {
+export function complineTracksFor(cd, c, barroux) {
   return {
     latin: c.latin && { src: c.latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
       artist: "Abbaye Sainte-Madeleine du Barroux" },

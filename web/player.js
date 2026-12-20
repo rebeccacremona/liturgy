@@ -27,13 +27,13 @@ export function playButton(track, label = "Play", opt = null) {
 }
 
 // Where you left off in each recording (kept by storage.js).
-function remember() { if (current && restored) savePlace(current.src, audio.currentTime, bostonNow().iso); }
+function savePosition() { if (current && restored) savePlace(current.src, audio.currentTime, bostonNow().iso); }
 function fmt(t) { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); }
 
 function playTrack(track) {
   if (current && current.src === track.src) { toggle(); return; }
-  remember();                // the one being left: up to 5 s since the last save
+  savePosition();                // the one being left: up to 5 s since the last save
   current = track; restored = false;
   const saved = savedPlace(track.src);
   audio.src = track.src;
@@ -83,7 +83,7 @@ $("seek").oninput = (e) => { audio.currentTime = +e.target.value; };
 // Close: stop, keep the place, hide the bar. Play on any row brings it back.
 function closePlayer() {
   const was = current;
-  remember();
+  savePosition();
   current = null;            // before pausing, so the pause handler saves nothing more
   audio.pause();
   audio.removeAttribute("src"); audio.load();   // let go of the stream
@@ -103,10 +103,10 @@ let lastSave = 0;
 audio.addEventListener("timeupdate", () => {
   $("seek").max = Math.floor(audio.duration || 0); $("seek").value = Math.floor(audio.currentTime);
   $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
-  if (Date.now() - lastSave > 5000) { remember(); lastSave = Date.now(); }
+  if (Date.now() - lastSave > 5000) { savePosition(); lastSave = Date.now(); }
 });
 audio.addEventListener("play", syncButtons);
-audio.addEventListener("pause", () => { syncButtons(); remember(); });
+audio.addEventListener("pause", () => { syncButtons(); savePosition(); });
 audio.addEventListener("ended", () => { if (current) forgetPlace(current.src); syncButtons(); });
 audio.addEventListener("error", () => current && showError(current));
 

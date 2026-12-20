@@ -7,7 +7,7 @@ import { playButton } from "./player.js";
 import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from "./storage.js";
 import { currentLittleHour, hourPassed } from "./time.js";
 import { monthDay, shortDate, mins, dots } from "./words.js";
-import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracks as tracksFor,
+import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
   complineNotes, barrouxNotes, antiphonBlocks, offersAppleMusic } from "./recordings.js";
 
 // The status where a recording should be (the rule is missingStatus in recordings.js).
@@ -31,7 +31,7 @@ function preferredFirst(group, nodes) {
 const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", i === 0), n));
 
 // Night `cd`'s Compline recordings, as things stand now (Le Barroux's stand-in once overdue).
-export const complineTracks = (cd, c) => tracksFor(cd, c, barrouxState(cd));
+export const complineTracks = (cd, c) => complineTracksFor(cd, c, barrouxState(cd));
 
 // Facts that hold every night, kept out of the way until wanted.
 function aboutCompline(apple) {
