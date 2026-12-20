@@ -80,22 +80,23 @@ function renderHeader(now, lit) {
   const dateText = longDate(page.viewDate, now.iso);
   if ($("date").textContent !== dateText) $("date").textContent = dateText;
 
-  const [hex, colorWord] = (lit && LIT_COLORS[lit.color]) || [null, null];
-  document.documentElement.style.setProperty("--season", hex || "transparent");
-  $("band").classList.toggle("white", !!lit && lit.color === "white");
+  // The color as data-lit on <html>: the stylesheet gives the band and the dot their shade.
+  const colorWord = (lit && LIT_COLORS[lit.color]) || null;
+  if (colorWord) document.documentElement.dataset.lit = lit.color;
+  else delete document.documentElement.dataset.lit;
 
   const [vLatin, rLatin, english, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
   $("verse").replaceChildren(el("span", { class: "vline" }, vr("V", "Versicle"), " ", vLatin),
                              el("span", { class: "vline" }, vr("R", "Response"), " ", rLatin));
   $("verseEn").replaceChildren(english + " ", el("span", { class: "ref" }, "· " + ref));
 
-  $("litday").replaceChildren(...(lit ? litDayLines(lit, hex, colorWord) : []));
+  $("litday").replaceChildren(...(lit ? litDayLines(lit, colorWord) : []));
 }
 
 // The celebration with its color, then the season and color in words, then any
 // optional memorials and the day's note.
-function litDayLines(lit, hex, colorWord) {
-  const swatch = hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null;
+function litDayLines(lit, colorWord) {
+  const swatch = colorWord ? el("span", { class: "swatch", "aria-hidden": "true" }) : null;
   const lines = [
     el("p", { class: "name" }, swatch, spellOrdinals(lit.name)),
     el("p", { class: "sub" }, [lit.season, colorWord].filter(Boolean).join(" · ")),

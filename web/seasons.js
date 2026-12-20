@@ -19,6 +19,7 @@ export const SEASON_VERSE = {
 export const OPENING_VERSICLE = ["Deus, in adiutorium meum intende.", "Domine, ad adiuvandum me festina.",
   "O God, come to my assistance. O Lord, make haste to help me.", "Psalm 70:2"];
 
-// Liturgical colors, readable as dots on both backgrounds.
-export const LIT_COLORS = { purple: ["#5b3a8c", "Violet"], rose: ["#d48aa0", "Rose"], white: ["#fbfaf5", "White"],
-  red: ["#b3202e", "Red"], green: ["#2e6b3a", "Green"], black: ["#000", "Black"], gold: ["#ae812b", "Gold"] };
+// Liturgical colors, as the calendar names them, and the word the page shows. The shades
+// themselves are in index.html (--lit-*), one set by day and one by night.
+export const LIT_COLORS = { purple: "Violet", rose: "Rose", white: "White",
+  red: "Red", green: "Green", black: "Black", gold: "Gold" };

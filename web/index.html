@@ -32,6 +32,10 @@
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
     --accent: var(--red); --accent-fg: #fff; --warn: #8a4b00; --bad: #9b1c1c; --focus: #1a5fb4;
     --rubric: var(--red); --season: transparent;
+    /* Liturgical colors, for the band and the dot. By day, deep enough to read on paper (5:1 or
+       more, apart from rose and white, which get an edge). White is pure white, edged in gold. */
+    --lit-purple: #5b3a8c; --lit-rose: #d48aa0; --lit-white: #fff; --lit-red: #b3202e;
+    --lit-green: #2e6b3a; --lit-black: #000; --lit-gold: var(--gold);
     --tray: #f1e9dc; --tray-shadow: rgb(36 31 26 / .12);   /* the player's paper, a shade darker */
     color-scheme: light;   /* checkboxes, the slider and menus follow the page's colors */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -50,8 +54,20 @@
     --accent: var(--gold); --accent-fg: #111; --warn: #f0b35a; --bad: #ff9a9a; --focus: #9cc4ff;
     --rubric: var(--gold);
     --tray: #1c1816; --tray-shadow: rgb(0 0 0 / .55);
+    /* By night, lighter shades at an even 5:1 or so on the black, none brighter than the text:
+       white is the text's own color, so Christmas and Easter don't glare at bedtime. */
+    --lit-purple: #8f74c4; --lit-rose: #b87d8f; --lit-white: var(--fg); --lit-red: #cf5a63;
+    --lit-green: #5b9868;
     color-scheme: dark;
   }
+  /* The day's color (data-lit, set by app.js), for the band and the dot. */
+  [data-lit="purple"] { --season: var(--lit-purple); }
+  [data-lit="rose"]   { --season: var(--lit-rose); }
+  [data-lit="white"]  { --season: var(--lit-white); }
+  [data-lit="red"]    { --season: var(--lit-red); }
+  [data-lit="green"]  { --season: var(--lit-green); }
+  [data-lit="black"]  { --season: var(--lit-black); }
+  [data-lit="gold"]   { --season: var(--lit-gold); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html {
@@ -116,9 +132,13 @@
   .litday .name { display: flex; align-items: baseline; gap: .5rem; font-size: var(--fs-lg); line-height: 1.3; }
   .litday .name .swatch { width: .7em; height: .7em; }
   .litday .sub { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
-  /* Vestment color: a dot with a hairline ring, so white shows on white. */
+  /* Vestment color: a dot with a hairline ring, so rose shows on paper. White is edged in gold
+     rather than gray, so it reads as a color and not an empty checkbox; black by night, in the
+     muted gray, so it shows on the black. */
   .swatch { width: .8em; height: .8em; border-radius: 50%; flex: none; align-self: center;
-            border: 1px solid var(--field); }
+            background: var(--season); border: 1px solid var(--field); }
+  [data-lit="white"] .swatch { border: 2px solid var(--gold); }
+  .night[data-lit="black"] .swatch { border-color: var(--muted); }
   button, .btn {
     font: inherit; font-family: var(--caps);
     font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--track); text-transform: uppercase;
@@ -162,9 +182,11 @@
     font-size: var(--fs-xs); letter-spacing: var(--track); text-transform: uppercase; color: var(--rubric); }
   .antiphon-head .aname {
     font-size: var(--fs-lg); line-height: 1.3; font-style: italic; }
-  /* The season's color, as a band across the top (white gets a hairline). */
+  /* The season's color, as a band across the top. White gets a gold edge below it (a ribbon,
+     not a hairline); black by night, a gray one. */
   #band { height: 5px; background: var(--season); }
-  #band.white { box-shadow: inset 0 -1px 0 var(--field); }
+  [data-lit="white"] #band { box-shadow: inset 0 -1px 0 var(--gold); }
+  .night[data-lit="black"] #band { box-shadow: inset 0 -1px 0 var(--muted); }
   ol.rows { list-style: none; padding: 0; margin: 0; border-top: 3px double var(--gold); }
   .row:last-child { padding-bottom: 1rem; }
   .row { padding: 1.5rem 0 1.6rem; }
