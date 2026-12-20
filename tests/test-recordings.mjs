@@ -26,6 +26,8 @@ test("Daily Commuter Rosary: weekends, an unavailable feed, not yet, or never po
   assert.equal(R.commuterNote("2026-12-20", false, { ...ok, sourceOk: false }), "Daily Commuter Rosary posts on weekdays only.");
   assert.equal(R.commuterNote(TODAY, false, { ...ok, sourceOk: false }), "Daily Commuter Rosary is unavailable right now.");
   assert.equal(R.commuterNote(TODAY, false, ok), "Today’s Daily Commuter Rosary is not posted yet.");
+  assert.equal(R.commuterNote("2026-12-22", false, ok), "This day’s Daily Commuter Rosary is not posted yet.",
+    "a later day is not called today's");
   assert.equal(R.commuterNote("2026-12-18", false, ok), "No Daily Commuter Rosary was found for this date.");
 });
 

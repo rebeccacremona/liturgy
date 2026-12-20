@@ -21,8 +21,9 @@ export function commuterNote(iso, hasEpisode, { sourceOk, today }) {
   if (hasEpisode) return null;
   if (isWeekend(iso)) return "Daily Commuter Rosary posts on weekdays only.";
   if (!sourceOk) return "Daily Commuter Rosary is unavailable right now.";
-  return iso >= today ? "Today’s Daily Commuter Rosary is not posted yet."
-                      : "No Daily Commuter Rosary was found for this date.";
+  if (iso === today) return "Today’s Daily Commuter Rosary is not posted yet.";
+  if (iso > today) return "This day’s Daily Commuter Rosary is not posted yet.";
+  return "No Daily Commuter Rosary was found for this date.";
 }
 
 // Among a day’s recordings of one prayer (none: null): the one marked default, else the only one;
