@@ -5,7 +5,7 @@
 export const TZ = "America/New_York";
 export const BEDTIME_CUTOFF_HOUR = 3;     // before 3 a.m., Compline means last night's
 export const EVENING_START_HOUR = 19;     // the sung-Compline shortcut shows from 7 p.m.
-export const NIGHT_HOURS = [20, 5];       // night colors from 8 p.m. to 5 a.m.
+export const NIGHT_HOURS = [20, 5];       // night colors from 8 p.m. to 5 a.m. (night.js repeats it)
 // Le Barroux's Compline is posted right after the monks sing it, about 1:40 p.m.
 // Boston time (checked over two weeks in December 2026). Past 2 p.m. it is late.
 export const BARROUX_POSTED_HOUR = 14;
