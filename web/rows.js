@@ -10,6 +10,9 @@ import { monthDay, shortDate, mins, dots } from "./words.js";
 import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
   complineNotes, barrouxNotes, antiphonBlocks, offersAppleMusic } from "./recordings.js";
 
+// Prayed Hours opened again by hand, this visit only: "<date>:<hour>".
+const unfolded = new Set();
+
 // The status where a recording should be (the rule is missingStatus in recordings.js).
 function noRecording(slot, iso) {
   const s = missingStatus(slot, iso, page.data.sources, bostonNow().iso);
@@ -180,7 +183,10 @@ export function renderRow(slot, day, iso) {
   const li = el("li", { class: "row " + slot.id + (passed ? " passed" : ""), id: slot.id });
   // A prayed Hour folds to its title; the title opens it again (until the next redraw of the day).
   const toggle = el("button", { type: "button", class: "fold", "aria-controls": body.id, onclick: () => {
-    unfolded.has(pkey) ? unfolded.delete(pkey) : unfolded.add(pkey); fold(true); } }, p.title);
+    if (unfolded.has(pkey)) unfolded.delete(pkey);
+    else unfolded.add(pkey);
+    fold(true);
+  } }, p.title);
   const fold = (prayed) => {
     const open = !prayed || unfolded.has(pkey);
     li.classList.toggle("folded", !open);
@@ -198,4 +204,3 @@ export function renderRow(slot, day, iso) {
       el("label", { class: "prayed", "aria-label": `Prayed: ${p.title}` }, box, "Prayed")), body);
   return li;
 }
-const unfolded = new Set();   // prayed Hours opened again by hand, this visit only

@@ -447,6 +447,7 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
         iso = date.isoformat()
         d_do, d_sth, d_us = do.get(iso, {}), sth.get(iso, {}), usccb.get(iso, {})
         mysteries = ROSARY_BY_WEEKDAY[date.weekday()]
+        antiphon, antiphon_older = antiphon_for(date, litcal)
         days[iso] = {
             "liturgical": litcal.get(iso),
             "text": {**d_do.get("text", {}),
@@ -462,9 +463,11 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
                        "commuter": commuter.get(iso)},
             "daytime": {h: d_do.get(h, []) for h in DAYTIME},
             "vespers": d_sth.get("vespers", []),
-            "compline": {**compline_for(date, d_do, litcal), "latin": barroux.get(iso),
+            "compline": {**compline_for(date, d_do, litcal),
+                         "latin": barroux.get(iso),
                          "latin_recent": None if iso in barroux else latin_recent(iso, barroux),
-                         **dict(zip(("antiphon", "antiphon_older"), antiphon_for(date, litcal)))},
+                         "antiphon": antiphon,
+                         "antiphon_older": antiphon_older},
         }
     return days
 

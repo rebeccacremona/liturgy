@@ -27,9 +27,16 @@ export function playButton(track, label = "Play", opt = null) {
 }
 
 // Where you left off in each recording (kept by storage.js).
-function savePosition() { if (current && restored) savePlace(current.src, audio.currentTime, bostonNow().iso); }
-function fmt(t) { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
-  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); }
+function savePosition() {
+  if (current && restored) savePlace(current.src, audio.currentTime, bostonNow().iso);
+}
+// Seconds as "4:05" or "1:02:05".
+function fmt(seconds) {
+  const t = Math.max(0, Math.floor(seconds || 0));
+  const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
 
 function playTrack(track) {
   if (current && current.src === track.src) { toggle(); return; }
