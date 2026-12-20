@@ -40,17 +40,20 @@ export const recordingMeta = (slot, recs, chosen) =>
 
 // Night `cd`'s Compline recordings that play in the page. `barroux` is barrouxState(cd)
 // from time.js. Le Barroux's most recent night stands in only once `cd`'s is overdue.
-export function complineTracksFor(cd, c, barroux) {
+export function complineTracksFor(cd, compline, barroux) {
+  const { latin, latin_recent: recent, spoken } = compline;
+  const barrouxArtist = "Abbaye Sainte-Madeleine du Barroux";
   return {
-    latin: c.latin && { src: c.latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
-      artist: "Abbaye Sainte-Madeleine du Barroux" },
-    recent: !c.latin && c.latin_recent && barroux === "missing" && { src: c.latin_recent.audio,
-      title: `Le Barroux · Compline in Latin · ${shortDate(c.latin_recent.date)} recording`,
-      artist: "Abbaye Sainte-Madeleine du Barroux", date: c.latin_recent.date },
-    spoken: c.spoken && { src: c.spoken.audio, title: `Divine Office · Night Prayer · ${shortDate(cd)}`,
+    latin: latin && { src: latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
+      artist: barrouxArtist },
+    recent: !latin && recent && barroux === "missing" && { src: recent.audio,
+      title: `Le Barroux · Compline in Latin · ${shortDate(recent.date)} recording`,
+      artist: barrouxArtist, date: recent.date },
+    spoken: spoken && { src: spoken.audio, title: `Divine Office · Night Prayer · ${shortDate(cd)}`,
       artist: "Divine Office" },
   };
 }
+
 
 // What the evening shortcut opens: the remembered Compline choice (`pref`) when
 // tonight has it ("latin", or Le Barroux's stand-in "recent"; "spoken"), else "sung".
@@ -62,22 +65,22 @@ export function shortcutChoice(pref, tracks) {
 }
 
 // Small print under Compline about the Sing the Hours video and Divine Office.
-export function complineNotes(c) {
+export function complineNotes(compline) {
   const notes = [];
-  if (!c.season_known)
+  if (!compline.season_known)
     notes.push("The season isn’t known right now, so this is Sing the Hours’ year-round Compline.");
-  else if (c.season === "Christmas")
+  else if (compline.season === "Christmas")
     notes.push("Sing the Hours has no Christmas set of Compline videos, so this is the year-round one.");
-  if (c.matched_by === "weekday")
+  if (compline.matched_by === "weekday")
     notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
-  if (!c.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
+  if (!compline.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
   return notes;
 }
 
 // What to say about Le Barroux for night `cd` (none when its recording is there).
 // `barroux` is barrouxState(cd); `recentDate` is the stand-in's date, if one is offered.
-export function barrouxNotes(cd, c, { sourceOk, barroux, today, recentDate }) {
-  if (c.latin) return [];
+export function barrouxNotes(cd, compline, { sourceOk, barroux, today, recentDate }) {
+  if (compline.latin) return [];
   if (!sourceOk) return ["Le Barroux’s Latin Compline is unavailable right now."];
   const usual = "Le Barroux’s Latin Compline usually posts around 1:40 p.m. Boston time.";
   if (barroux === "waiting") return [usual];
@@ -91,13 +94,14 @@ export function barrouxNotes(cd, c, { sourceOk, barroux, today, recentDate }) {
 // null means the antiphon's own heading. The season's antiphon first; Dominicans sing
 // the Salve every night, so it is always offered. Where the Salve is the season's,
 // the older custom's antiphon (the Alma until February 2) may follow it.
-export function antiphonBlocks(c) {
-  const ant = c && ANTIPHONS[c.antiphon] && c.antiphon !== "salve" ? c.antiphon : null;
-  if (ant) return [{ key: ant, heading: null },
+export function antiphonBlocks(compline) {
+  const seasonal = compline && compline.antiphon;
+  if (ANTIPHONS[seasonal] && seasonal !== "salve") return [{ key: seasonal, heading: null },
     { key: "salve", heading: "Or the Salve Regina, as Dominicans sing it every night" }];
   const blocks = [{ key: "salve", heading: null }];
-  if (c && c.antiphon_older)
-    blocks.push({ key: c.antiphon_older, heading: `Or, by older custom until February 2: ${ANTIPHONS[c.antiphon_older].name}` });
+  const older = compline && compline.antiphon_older;
+  if (older)
+    blocks.push({ key: older, heading: `Or, by older custom until February 2: ${ANTIPHONS[older].name}` });
   return blocks;
 }
 

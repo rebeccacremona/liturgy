@@ -34,7 +34,7 @@ function preferredFirst(group, nodes) {
 const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", i === 0), n));
 
 // Night `cd`'s Compline recordings, as things stand now (Le Barroux's stand-in once overdue).
-export const complineTracks = (cd, c) => complineTracksFor(cd, c, barrouxState(cd));
+export const complineTracks = (cd, compline) => complineTracksFor(cd, compline, barrouxState(cd));
 
 // Facts that hold every night, kept out of the way until wanted.
 function aboutCompline(apple) {
@@ -64,36 +64,43 @@ function antiphonBlock(key, heading) {
 // notes: small print; after: anything further down (Compline's antiphons); text: read-along link.
 
 function rosaryParts(slot, day, iso) {
-  const r = day.rosary, m = `${r.mysteries} Mysteries`;
+  const rosary = day.rosary;
+  const mysteries = `${rosary.mysteries} Mysteries`;
   const actions = [
-    remember("rosary", "standard", playButton({ src: r.standard, title: `Rosary Army · ${m}`, artist: "Rosary Army" },
+    remember("rosary", "standard", playButton(
+      { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army" },
       { src: "Rosary Army", what: "Standard · plays here" })),
-    remember("rosary", "scriptural", playButton({ src: r.scriptural, title: `Rosary Army · Scriptural · ${m}`, artist: "Rosary Army" },
+    remember("rosary", "scriptural", playButton(
+      { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army" },
       { src: "Rosary Army", what: "Scriptural · plays here" }))];
-  if (r.commuter)
-    actions.push(remember("rosary", "commuter", playButton({ src: r.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`,
-      artist: "Daily Commuter Rosary" }, { src: "Daily Commuter Rosary",
-      what: dots("Today’s episode", mins(r.commuter.duration), "plays here") })));
-  const note = commuterNote(iso, !!r.commuter, { sourceOk: page.data.sources.commuter === "ok", today: bostonNow().iso });
-  return { meta: [m], actions: fillFirst(preferredFirst("rosary", actions)), notes: note ? [note] : [] };
+  if (rosary.commuter)
+    actions.push(remember("rosary", "commuter", playButton(
+      { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary" },
+      { src: "Daily Commuter Rosary", what: dots("Today’s episode", mins(rosary.commuter.duration), "plays here") })));
+  const note = commuterNote(iso, !!rosary.commuter,
+    { sourceOk: page.data.sources.commuter === "ok", today: bostonNow().iso });
+  return { meta: [mysteries], actions: fillFirst(preferredFirst("rosary", actions)), notes: note ? [note] : [] };
 }
 
 // Three Hours, each its own recording, with its text beside it.
 // Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
 function daytimeParts(slot, day, iso) {
   const nowHour = currentLittleHour(iso, bostonNow());
-  const recs = day.daytime || {}, texts = day.text || {}, actions = [], notes = [], missing = [];
+  const recs = day.daytime || {};
+  const texts = day.text || {};
+  const actions = [], notes = [], missing = [];
   for (const [id, name, latin] of HOURS) {
-    const rec = (recs[id] || [])[0], t = texts[id];
-    const textBtn = t && textButton(t, `${name} Prayer`, slot.textAt);
+    const rec = (recs[id] || [])[0];
+    const text = texts[id];
+    const textBtn = text && textButton(text, `${name} Prayer`, slot.textAt);
     if (rec) actions.push(el("div", { class: "hour" },
       playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" },
         { src: `${name} · ${latin}`, quiet: id !== nowHour, what: dots("Spoken", mins(rec.duration), "plays here") }),
       textBtn));
     else {
       missing.push(name);
-      if (t) actions.push(el("div", { class: "hour" },
-        optLink(t, `${name} · ${latin}`, `Text only · opens ${slot.textAt} ↗`, `Text of ${name} Prayer at ${slot.textAt}`)));
+      if (text) actions.push(el("div", { class: "hour" },
+        optLink(text, `${name} · ${latin}`, `Text only · opens ${slot.textAt} ↗`, `Text of ${name} Prayer at ${slot.textAt}`)));
     }
   }
   if (!actions.length) actions.push(noRecording(slot, iso), providerLink(slot));
@@ -103,38 +110,43 @@ function daytimeParts(slot, day, iso) {
 
 // Tonight's Compline (last night's, before 3 a.m.), then the Marian antiphon.
 function complineParts(slot) {
-  const cd = complineDate(), cday = page.data.days[cd] || {}, c = cday.compline, notes = [], after = [];
+  const cd = complineDate();
+  const night = page.data.days[cd] || {};   // the day whose evening this Compline closes
+  const compline = night.compline;
+  const notes = [], after = [];
   let meta = [slot.source], actions = [];
-  if (!c) {
+  if (!compline) {
     actions.push(el("span", { class: "status missing" }, "Not in this build"),
       optLink(page.data.compline_playlist, "Sing the Hours", "Choose a recording · opens YouTube ↗",
         "Choose Compline on Sing the Hours’ YouTube playlist"));
   } else {
-    meta = [c.form_label];
-    const t = complineTracks(cd, c);
-    actions.push(remember("compline", "sung", optLink(c.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
-      `Sing the Hours: sung ${c.form_label} on YouTube`)));
-    if (t.latin) actions.push(remember("compline", "latin", playButton(t.latin,
+    meta = [compline.form_label];
+    const tracks = complineTracks(cd, compline);
+    actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
+      `Sing the Hours: sung ${compline.form_label} on YouTube`)));
+    if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
       { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
-    else if (t.recent) actions.push(remember("compline", "latin", playButton(t.recent,
-      { src: "Le Barroux", what: `Latin · ${monthDay(t.recent.date)} recording · plays here` })));
-    if (t.spoken) actions.push(remember("compline", "spoken", playButton(t.spoken,
-      { src: "Divine Office", what: dots("Spoken, English", mins(c.spoken.duration), "plays here") })));
+    else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
+      { src: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
+    if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
+      { src: "Divine Office", what: dots("Spoken, English", mins(compline.spoken.duration), "plays here") })));
     actions = fillFirst(preferredFirst("compline", actions));
-    notes.push(...complineNotes(c), ...barrouxNotes(cd, c, { sourceOk: page.data.sources.barroux === "ok",
-      barroux: barrouxState(cd), today: bostonNow().iso, recentDate: t.recent && t.recent.date }));
+    notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
+      sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,
+      recentDate: tracks.recent && tracks.recent.date }));
   }
   // The Marian antiphons (which ones, and in what order: antiphonBlocks in recordings.js).
-  const blocks = antiphonBlocks(c);
+  const blocks = antiphonBlocks(compline);
   for (const b of blocks) after.push(...antiphonBlock(b.key, b.heading ?? antiphonHead(b.key)));
   after.push(aboutCompline(offersAppleMusic(blocks)));
   return { title: cd === page.viewDate ? slot.name : `${slot.name} · ${shortDate(cd)} night`,
-           meta, actions, notes, after, text: (cday.text || {}).compline };
+           meta, actions, notes, after, text: (night.text || {}).compline };
 }
 
 // One recording a day, with a menu when there are several (Mass: Vigil, Night, Dawn, Day…).
 function simpleParts(slot, day, iso) {
-  const recs = day[slot.id] || [], actions = [], notes = [];
+  const recs = day[slot.id] || [];
+  const actions = [], notes = [];
   const chosen = chooseRecording(recs, menuPick(slot.id, iso));   // the menu's pick, this visit only
   if (!recs.length) {
     actions.push(noRecording(slot, iso), providerLink(slot));
@@ -162,13 +174,14 @@ function simpleParts(slot, day, iso) {
 
 const PARTS = { rosary: rosaryParts, daytime: daytimeParts, compline: complineParts };
 export function renderRow(slot, day, iso) {
-  const p = { title: slot.name, meta: [], actions: [], notes: [], after: [], text: (day.text || {})[slot.id],
-              ...(PARTS[slot.id] || simpleParts)(slot, day, iso) };
+  const parts = { title: slot.name, meta: [], actions: [], notes: [], after: [], text: (day.text || {})[slot.id],
+                  ...(PARTS[slot.id] || simpleParts)(slot, day, iso) };
   // Read-along text, on the publisher's site.
-  const textLink = p.text && el("a", { href: p.text, target: "_blank", rel: "noopener",
+  const textLink = parts.text && el("a", { href: parts.text, target: "_blank", rel: "noopener",
     "aria-label": `Text of ${slot.name} at ${slot.textAt} (leaves this app)` }, "Text ↗");
-  const meta = dots(...p.meta);
-  const prayedOn = slot.id === "compline" ? complineDate() : iso, pkey = `${prayedOn}:${slot.id}`;
+  const meta = dots(...parts.meta);
+  const prayedOn = slot.id === "compline" ? complineDate() : iso;
+  const foldKey = `${prayedOn}:${slot.id}`;   // its entry in `unfolded`
   // Today, an Hour whose time has gone by stays playable but steps back.
   const passed = hourPassed(slot.id, iso, bostonNow());
   const earlier = passed ? el("em", {}, "Earlier today") : null;
@@ -177,30 +190,31 @@ export function renderRow(slot, day, iso) {
   const body = el("div", { class: "rowbody", id: `body-${slot.id}` },
     LATIN[slot.id] ? el("p", { class: "latin", lang: "la" }, LATIN[slot.id]) : null,
     metaParts.length ? el("p", { class: "meta" }, ...metaParts) : null,
-    el("div", { class: "actions" }, p.actions),
-    p.notes.map(n => el("p", { class: "note" }, n)), p.after);
+    el("div", { class: "actions" }, parts.actions),
+    parts.notes.map(n => el("p", { class: "note" }, n)), parts.after);
   const h2 = el("h2", {});
   const li = el("li", { class: "row " + slot.id + (passed ? " passed" : ""), id: slot.id });
   // A prayed Hour folds to its title; the title opens it again (until the next redraw of the day).
   const toggle = el("button", { type: "button", class: "fold", "aria-controls": body.id, onclick: () => {
-    if (unfolded.has(pkey)) unfolded.delete(pkey);
-    else unfolded.add(pkey);
+    if (unfolded.has(foldKey)) unfolded.delete(foldKey);
+    else unfolded.add(foldKey);
     fold(true);
-  } }, p.title);
+  } }, parts.title);
   const fold = (prayed) => {
-    const open = !prayed || unfolded.has(pkey);
+    const open = !prayed || unfolded.has(foldKey);
     li.classList.toggle("folded", !open);
     body.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
-    if (!h2.firstChild || prayed !== h2.contains(toggle)) h2.replaceChildren(prayed ? toggle : p.title);
+    if (!h2.firstChild || prayed !== h2.contains(toggle)) h2.replaceChildren(prayed ? toggle : parts.title);
   };
   const box = el("input", { type: "checkbox", onchange: (e) => {
     markPrayed(prayedOn, slot.id, e.target.checked);
-    unfolded.delete(pkey); fold(e.target.checked);
+    unfolded.delete(foldKey);
+    fold(e.target.checked);
   } });
   box.checked = isPrayed(prayedOn, slot.id);
   fold(box.checked);
   li.append(el("div", { class: "rowhead" }, h2,
-      el("label", { class: "prayed", "aria-label": `Prayed: ${p.title}` }, box, "Prayed")), body);
+      el("label", { class: "prayed", "aria-label": `Prayed: ${parts.title}` }, box, "Prayed")), body);
   return li;
 }

@@ -36,12 +36,12 @@ MONTHS = {m: i for i, m in enumerate(
      "august", "september", "october", "november", "december"], 1)}
 
 # Rosary Army, https://rosaryarmy.com/pray/ (verified 2026-12-19).
-RA = "https://rosaryarmy.com/wp-content/uploads/2025/02/"
+ROSARY_ARMY = "https://rosaryarmy.com/wp-content/uploads/2025/02/"
 ROSARY = {
-    "Joyful": (RA + "RosaryJoyful-1.mp3", RA + "ScripturalRosaryJoyful.mp3"),
-    "Sorrowful": (RA + "RosarySorrowful.mp3", RA + "ScripturalRosarySorrowful.mp3"),
-    "Glorious": (RA + "RosaryGlorious.mp3", RA + "ScripturalRosaryGlorious.mp3"),
-    "Luminous": (RA + "RosaryLuminous.mp3", RA + "ScripturalRosaryLuminous.mp3"),
+    "Joyful": (ROSARY_ARMY + "RosaryJoyful-1.mp3", ROSARY_ARMY + "ScripturalRosaryJoyful.mp3"),
+    "Sorrowful": (ROSARY_ARMY + "RosarySorrowful.mp3", ROSARY_ARMY + "ScripturalRosarySorrowful.mp3"),
+    "Glorious": (ROSARY_ARMY + "RosaryGlorious.mp3", ROSARY_ARMY + "ScripturalRosaryGlorious.mp3"),
+    "Luminous": (ROSARY_ARMY + "RosaryLuminous.mp3", ROSARY_ARMY + "ScripturalRosaryLuminous.mp3"),
 }
 # Monday=0 ... Sunday=6
 ROSARY_BY_WEEKDAY = ["Joyful", "Sorrowful", "Glorious", "Luminous",
@@ -389,8 +389,8 @@ def night_season(date, litcal, eve=False):
 def compline_for(date, do_day, litcal=None):
     """Which Sing the Hours video: the night's form (from Divine Office's
     Night Prayer, else the weekday) in the set for the night's season."""
-    nps = (do_day or {}).get("nightprayer") or []
-    form = nps[0].get("form") if nps else None
+    night_prayers = (do_day or {}).get("nightprayer") or []
+    form = night_prayers[0].get("form") if night_prayers else None
     confirmed = form is not None
     if not form:
         form = WEEKDAY_KEYS[date.weekday()]
@@ -414,7 +414,7 @@ def compline_for(date, do_day, litcal=None):
         "season": season,
         "season_known": season is not None,
         "matched_by": "divineoffice" if confirmed else "weekday",
-        "spoken": nps[0] if nps else None,
+        "spoken": night_prayers[0] if night_prayers else None,
     }
 
 
@@ -443,31 +443,33 @@ def latin_recent(iso, barroux, days=7):
     return {**barroux[max(prior)], "date": max(prior)} if prior else None
 
 
-def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
+def assemble(today, divineoffice, singthehours, usccb, barroux=None, commuter=None, litcal=None):
     barroux, commuter, litcal = barroux or {}, commuter or {}, litcal or {}
     days = {}
     for offset in range(-DAYS_BACK, DAYS_AHEAD + 1):
         date = today + dt.timedelta(days=offset)
         iso = date.isoformat()
-        d_do, d_sth, d_us = do.get(iso, {}), sth.get(iso, {}), usccb.get(iso, {})
+        do_day = divineoffice.get(iso, {})
+        sth_day = singthehours.get(iso, {})
+        usccb_day = usccb.get(iso, {})
         mysteries = ROSARY_BY_WEEKDAY[date.weekday()]
         antiphon, antiphon_older = antiphon_for(date, litcal)
         days[iso] = {
             "liturgical": litcal.get(iso),
-            "text": {**d_do.get("text", {}),
+            "text": {**do_day.get("text", {}),
                      "mass": f"https://bible.usccb.org/bible/readings/{date:%m%d%y}.cfm"},
-            "invitatory": d_do.get("invitatory", []),
-            "lauds": d_sth.get("lauds", []),
-            "readings": d_do.get("readings", []),
-            "mass": d_us.get("mass", []),
-            "mass_note": d_us.get("mass_note"),
+            "invitatory": do_day.get("invitatory", []),
+            "lauds": sth_day.get("lauds", []),
+            "readings": do_day.get("readings", []),
+            "mass": usccb_day.get("mass", []),
+            "mass_note": usccb_day.get("mass_note"),
             "rosary": {"mysteries": mysteries,
                        "standard": ROSARY[mysteries][0],
                        "scriptural": ROSARY[mysteries][1],
                        "commuter": commuter.get(iso)},
-            "daytime": {h: d_do.get(h, []) for h in DAYTIME},
-            "vespers": d_sth.get("vespers", []),
-            "compline": {**compline_for(date, d_do, litcal),
+            "daytime": {h: do_day.get(h, []) for h in DAYTIME},
+            "vespers": sth_day.get("vespers", []),
+            "compline": {**compline_for(date, do_day, litcal),
                          "latin": barroux.get(iso),
                          "latin_recent": None if iso in barroux else latin_recent(iso, barroux),
                          "antiphon": antiphon,
