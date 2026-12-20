@@ -33,10 +33,10 @@ export function extArrow() {
 export const vr = (letter, name) => el("span", { class: "vr " + letter.toLowerCase(), role: "img", "aria-label": name }, letter);
 
 // A two-line link that leaves the app.
-export function optLink(href, src, what, aria, primary = false) {
+export function optLink(href, source, what, aria, primary = false) {
   return el("a", { class: "btn opt" + (primary ? " primary" : ""), href, target: "_blank",
     rel: "noopener", "aria-label": aria + " (leaves this app)" },
-    el("span", { class: "src" }, src), el("span", { class: "what" }, what));
+    el("span", { class: "src" }, source), el("span", { class: "what" }, what));
 }
 
 // The outlined "Text ↗" beside a recording: its words, on the publisher's site.

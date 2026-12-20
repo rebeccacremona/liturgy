@@ -55,8 +55,8 @@ function antiphonHead(key) {
 function antiphonBlock(key, heading) {
   const a = ANTIPHONS[key];
   return [typeof heading === "string" ? el("p", { class: "subhead" }, heading) : heading,
-    el("div", { class: "actions" }, preferredFirst("antiphon:" + key, a.options.map(({ src, what, url }) =>
-      remember("antiphon:" + key, url, optLink(url, src, what, `${src}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))))];
+    el("div", { class: "actions" }, preferredFirst("antiphon:" + key, a.options.map(({ source, what, url }) =>
+      remember("antiphon:" + key, url, optLink(url, source, what, `${source}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))))];
 }
 
 // ---------- rows: each kind of prayer fills in the same parts ----------
@@ -69,15 +69,15 @@ function rosaryParts(slot, day, iso) {
   const actions = [
     remember("rosary", "standard", playButton(
       { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army" },
-      { src: "Rosary Army", what: "Standard · plays here" })),
+      { source: "Rosary Army", what: "Standard · plays here" })),
     remember("rosary", "scriptural", playButton(
       { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army" },
-      { src: "Rosary Army", what: "Scriptural · plays here" }))];
+      { source: "Rosary Army", what: "Scriptural · plays here" }))];
   if (rosary.commuter) {
     const episode = iso === bostonNow().iso ? "Today’s episode" : "This day’s episode";
     actions.push(remember("rosary", "commuter", playButton(
       { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary" },
-      { src: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") })));
+      { source: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") })));
   }
   const note = commuterNote(iso, !!rosary.commuter,
     { sourceOk: page.data.sources.commuter === "ok", today: bostonNow().iso });
@@ -97,7 +97,7 @@ function daytimeParts(slot, day, iso) {
     const textBtn = text && textButton(text, `${name} Prayer`, slot.textAt);
     if (rec) actions.push(el("div", { class: "hour" },
       playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" },
-        { src: `${name} · ${latin}`, quiet: id !== nowHour, what: dots("Spoken", mins(rec.duration), "plays here") }),
+        { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots("Spoken", mins(rec.duration), "plays here") }),
       textBtn));
     else {
       missing.push(name);
@@ -127,11 +127,11 @@ function complineParts(slot) {
     actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
       `Sing the Hours: sung ${compline.form_label} on YouTube`)));
     if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
-      { src: "Le Barroux", what: "Chanted, Latin · plays here" })));
+      { source: "Le Barroux", what: "Chanted, Latin · plays here" })));
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
-      { src: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
+      { source: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
-      { src: "Divine Office", what: dots("Spoken, English", mins(compline.spoken.duration), "plays here") })));
+      { source: "Divine Office", what: dots("Spoken, English", mins(compline.spoken.duration), "plays here") })));
     actions = fillFirst(preferredFirst("compline", actions));
     notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
       sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,
@@ -164,7 +164,7 @@ function simpleParts(slot, day, iso) {
     if (chosen)   // the recording, with its text beside it, as in Daytime Prayer
       actions.push(el("div", { class: "hour" },
         playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source },
-          { src: slot.source, what: dots(KIND[slot.feed], mins(chosen.duration), "plays here") }),
+          { source: slot.source, what: dots(KIND[slot.feed], mins(chosen.duration), "plays here") }),
         text && textButton(text, slot.name, slot.textAt)));
     else notes.push("Several recordings are listed for this date. Choose one.");
   }

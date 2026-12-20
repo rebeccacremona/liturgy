@@ -11,7 +11,7 @@ let current = null;
 // audio.currentTime is the 0 of a fresh load, and saving it would wipe that place.
 let restored = false;
 
-// A two-line Play button: `opt.src` (the source, in small capitals) over `opt.what`
+// A two-line Play button: `opt.source` (who publishes or sings it, in small capitals) over `opt.what`
 // (what it is and where it plays), which reads "Pause" while this track plays.
 // `opt.quiet`: outlined rather than filled.
 export function playButton(track, opt) {
@@ -21,7 +21,7 @@ export function playButton(track, opt) {
     "data-src": track.src, "data-label": opt.what, "data-title": track.title,
     "aria-label": `${playing ? "Pause" : "Play"}: ${track.title}`,
     onclick: () => playTrack(track),
-  }, el("span", { class: "src" }, opt.src), el("span", { class: "what" }, playing ? "Pause" : opt.what));
+  }, el("span", { class: "src" }, opt.source), el("span", { class: "what" }, playing ? "Pause" : opt.what));
 }
 
 // Where you left off in each recording (kept by storage.js).
