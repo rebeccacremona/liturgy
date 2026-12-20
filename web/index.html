@@ -32,6 +32,7 @@
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
     --accent: var(--red); --accent-fg: #fff; --warn: #8a4b00; --bad: #9b1c1c; --focus: #1a5fb4;
     --rubric: var(--red); --season: transparent;
+    --tray: #f1e9dc; --tray-shadow: rgb(36 31 26 / .12);   /* the player's paper, a shade darker */
     color-scheme: light;   /* checkboxes, the slider and menus follow the page's colors */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --caps: "Cinzel", var(--serif);
@@ -46,6 +47,7 @@
     --bg: #100e0d; --fg: #ebe6df; --muted: #aaa298; --line: #2f2a26; --field: #4f4842;
     --accent: var(--gold); --accent-fg: #111; --warn: #f0b35a; --bad: #ff9a9a; --focus: #9cc4ff;
     --rubric: var(--gold);
+    --tray: #1c1917; --tray-shadow: rgb(0 0 0 / .55);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -220,19 +222,36 @@
   .banner { border-left: 3px solid var(--warn); padding: .2rem 0 .2rem .8rem; margin: 0 0 1.25rem; font-size: var(--fs-sm); }
   footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 2rem; }
   footer a { color: inherit; }
+  /* The player: a tray above the page, in its own shade of paper (or black), with a gold rule
+     and a shadow, so it never reads as more of the page scrolling under it. */
   #player {
-    position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line);
-    padding: .7rem 1.25rem calc(.7rem + env(safe-area-inset-bottom));
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--tray); border-top: 2px solid var(--gold);
+    box-shadow: 0 -.5rem 1.5rem var(--tray-shadow);
+    padding: .85rem 1.25rem calc(.85rem + env(safe-area-inset-bottom));
   }
   #player .inner { max-width: 31.5rem; margin: 0 auto; }
-  #player .head { display: flex; align-items: center; gap: .75rem; margin: 0 0 .35rem; }
-  #now { flex: 1; min-width: 0; font-weight: 600; font-size: var(--fs-sm); margin: 0; }
-  /* A plain X, no box: it reads as "dismiss", apart from the bordered action buttons. */
-  #player #close { flex: none; width: 44px; padding: 0; margin-right: -.6rem; border-color: transparent; }
+  #player .head { display: flex; align-items: center; gap: .75rem; }
+  #now { flex: 1; min-width: 0; font-weight: 600; font-size: var(--fs-sm); line-height: 1.35; margin: 0; }
+  /* A plain X, no box: it reads as "dismiss", apart from the bordered action buttons. Its tap area
+     overhangs the title line, and the X itself lines up with the right edge of the time. */
+  #player #close { flex: none; width: 44px; padding: 0; border-color: transparent;
+                   margin: -.7rem calc((1.15rem - 44px) / 2) -.7rem 0; }
   #close svg { width: 1.15rem; height: 1.15rem; }
   #player .controls { display: flex; flex-wrap: wrap; gap: 0 .5rem; align-items: center; }
   #player button { padding: 0 .9rem; }
-  #seek { order: -1; flex: 1 0 100%; min-width: 0; min-height: 36px; margin: 0; accent-color: var(--accent); }
+  /* Pause is the wider word: the same width for both, so −15 and +30 stay put. */
+  #player #toggle { min-width: 6.5em; }
+  /* The slider: a thin track, filled in the accent up to the place (--pct, set by player.js). */
+  #seek { order: -1; flex: 1 0 100%; min-width: 0; height: 36px; margin: .1rem 0 .2rem; background: transparent;
+          -webkit-appearance: none; appearance: none; cursor: pointer; --pct: 0%; }
+  #seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, var(--accent) var(--pct), var(--field) var(--pct)); }
+  #seek::-moz-range-track { height: 4px; border-radius: 2px; background: var(--field); }
+  #seek::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+  #seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px;
+    border-radius: 50%; background: var(--accent); border: 2px solid var(--tray); box-sizing: content-box; }
+  #seek::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
+    border: 2px solid var(--tray); }
   #time { margin-left: auto; font-variant-numeric: lining-nums tabular-nums; color: var(--muted); font-size: var(--fs-sm); }
   /* Line breaks: headings balanced, paragraphs without a lone last word. */
   h1, h2, .litday .name, .antiphon-head p, .dismissal p { text-wrap: balance; }

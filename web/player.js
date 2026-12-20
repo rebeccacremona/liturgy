@@ -83,7 +83,12 @@ function syncButtons() {
 $("toggle").onclick = toggle;
 $("back").onclick = () => skip(-15);
 $("fwd").onclick = () => skip(30);
-$("seek").oninput = (e) => { audio.currentTime = +e.target.value; };
+$("seek").oninput = (e) => { audio.currentTime = +e.target.value; fillSeek(); };
+// The slider's track is filled up to the place: index.html draws it from --pct.
+function fillSeek() {
+  const s = $("seek");
+  s.style.setProperty("--pct", (+s.max ? (100 * s.value / s.max) : 0) + "%");
+}
 // Close: stop, keep the place, hide the bar. Play on any row brings it back.
 function closePlayer() {
   const was = current;
@@ -106,6 +111,7 @@ document.addEventListener("keydown", (e) => {
 let lastSave = 0;
 audio.addEventListener("timeupdate", () => {
   $("seek").max = Math.floor(audio.duration || 0); $("seek").value = Math.floor(audio.currentTime);
+  fillSeek();
   $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
   if (Date.now() - lastSave > 5000) { savePosition(); lastSave = Date.now(); }
 });
