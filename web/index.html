@@ -109,9 +109,9 @@
   /* The date in the book's serif, lined up by eye with the T (‹'s width takes it there): past the
      Chi-Rho and its gap, then partway in under the T's arm (about .2 of the heading size). */
   .date { font-style: italic; font-size: var(--fs-sm); color: var(--muted); margin: 0; }
-  /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
-  .ornament { margin: 1.6rem 0 1.4rem; }
-  .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
+  /* Under the celebration: a short gold rule broken by a cross, then the season's versicle,
+     as an epigraph to the Hours. */
+  .ornament { margin: 1.5rem 0 2rem; }
   .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
   .ornament .rule span { font-family: var(--ornament); font-size: 1.1rem; line-height: 1; }
@@ -125,10 +125,10 @@
   .vr.v::after { left: .38em; width: .5em; top: 42%; transform: rotate(-18deg); }
   .ornament .verse-en { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
   .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
-  .litday { margin: 0 0 2rem; }
+  /* The day's feast or weekday, in the book's serif, straight under the date. */
+  .litday { margin: 1.4rem 0 0; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
-  /* The day's feast or weekday, in the book's serif. */
   .litday .name { display: flex; align-items: baseline; gap: .5rem; font-size: var(--fs-lg); line-height: 1.3; }
   .litday .name .swatch { width: .7em; height: .7em; }
   .litday .sub { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
@@ -314,12 +314,12 @@
     <button id="next" class="arrow" type="button" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
     <button id="today" class="today" type="button" hidden>Today</button>
   </nav>
+  <div class="litday" id="litday"></div>
   <div class="ornament">
     <div class="rule" aria-hidden="true"><span>&#x2720;&#xFE0E;</span></div>
     <p class="verse" id="verse" lang="la"></p>
     <p class="verse-en" id="verseEn"></p>
   </div>
-  <div class="litday" id="litday"></div>
   <div id="banner"></div>
   <div id="complineCta" hidden></div>
   <ol class="rows" id="rows"></ol>
