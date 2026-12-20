@@ -96,10 +96,10 @@ test("Le Barroux's notes: unavailable, when to expect it, or missed (with any st
 test("antiphons after Compline: the season's then the Salve, or the Salve then the older custom", () => {
   assert.deepEqual(R.antiphonBlocks({ antiphon: "alma" }).map(b => b.key), ["alma", "salve"]);
   assert.equal(R.antiphonBlocks({ antiphon: "alma" })[0].heading, null);
-  assert.match(R.antiphonBlocks({ antiphon: "alma" })[1].heading, /^Or the Salve Regina/);
+  assert.equal(R.antiphonBlocks({ antiphon: "alma" })[1].heading, "Or, as Dominicans sing it every night");
   assert.deepEqual(R.antiphonBlocks({ antiphon: "salve" }), [{ key: "salve", heading: null }]);
   assert.deepEqual(R.antiphonBlocks({ antiphon: "salve", antiphon_older: "alma" }), [{ key: "salve", heading: null },
-    { key: "alma", heading: "Or, by older custom until February 2: Alma Redemptoris Mater" }]);
+    { key: "alma", heading: "Or, by older custom until February 2" }]);
   assert.deepEqual(R.antiphonBlocks({ antiphon: "unknown" }).map(b => b.key), ["salve"]);
   assert.deepEqual(R.antiphonBlocks(undefined).map(b => b.key), ["salve"], "no Compline: the Salve alone");
 });

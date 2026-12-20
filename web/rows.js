@@ -43,19 +43,26 @@ function aboutCompline() {
     el("p", {}, "“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium."));
 }
 
-// The antiphon's own heading: a small label, then its name (and season) in the serif.
-function antiphonHead(key) {
+// An antiphon's heading: a line above, then its name in the serif. The season's antiphon
+// has a small label (After Compline · season); another, a quiet gray line (heading).
+function antiphonHead(key, heading) {
   const a = ANTIPHONS[key];
   return el("div", { class: "antiphon-head" },
-    el("p", { class: "kicker" }, "After Compline",
-      a.when ? ["\u00a0· ", el("span", { class: "nowrap" }, a.when)] : null),
+    heading ? el("p", { class: "note" }, heading)
+      : el("p", { class: "kicker" }, "After Compline",
+          a.when ? ["\u00a0· ", el("span", { class: "nowrap" }, a.when)] : null),
     el("p", { class: "aname", lang: "la" }, a.name));
 }
+// Its recordings, as a plain list: they come after Compline's own, so they are quieter than buttons.
+// Each row: who sings it over the style, and the site it opens at the right.
 function antiphonBlock(key, heading) {
   const a = ANTIPHONS[key];
-  return [typeof heading === "string" ? el("p", { class: "subhead" }, heading) : heading,
-    el("div", { class: "actions" }, preferredFirst("antiphon:" + key, a.options.map(({ source, what, url }) =>
-      remember("antiphon:" + key, url, optLink(url, source, what, `${source}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))))];
+  return [antiphonHead(key, heading),
+    el("div", { class: "alist" }, preferredFirst("antiphon:" + key, a.options.map(({ source, style, at, url }) =>
+      remember("antiphon:" + key, url, el("a", { href: url, target: "_blank", rel: "noopener",
+        "aria-label": `${source}: ${a.name}, ${style} · opens ${at} (leaves this app)` },
+        el("span", { class: "src" }, source), el("span", { class: "what" }, style),
+        el("span", { class: "at" }, at + " ↗"))))))];
 }
 
 // ---------- rows: each kind of prayer fills in the same parts ----------
@@ -138,7 +145,7 @@ function complineParts(slot) {
   }
   // The Marian antiphons (which ones, and in what order: antiphonBlocks in recordings.js).
   const blocks = antiphonBlocks(compline);
-  for (const b of blocks) after.push(...antiphonBlock(b.key, b.heading ?? antiphonHead(b.key)));
+  for (const b of blocks) after.push(...antiphonBlock(b.key, b.heading));
   after.push(aboutCompline());
   return { title: cd === page.viewDate ? slot.name : `${slot.name} · ${shortDate(cd)} night`,
            meta, actions, notes, after, text: (night.text || {}).compline };

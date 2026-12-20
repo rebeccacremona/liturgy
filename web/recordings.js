@@ -91,18 +91,18 @@ export function barrouxNotes(cd, compline, { sourceOk, barroux, today, recentDat
   return [recentDate ? `${gone} The ${monthDay(recentDate)} recording is offered instead: monastic Compline is nearly the same every night.` : gone];
 }
 
-// The Marian antiphons after Compline, in order: { key, heading }, where heading
-// null means the antiphon's own heading. The season's antiphon first; Dominicans sing
+// The Marian antiphons after Compline, in order: { key, heading }, where heading is a
+// quiet line above the antiphon's name, or null for its own (After Compline · season). The season's antiphon first; Dominicans sing
 // the Salve every night, so it is always offered. Where the Salve is the season's,
 // the older custom's antiphon (the Alma until February 2) may follow it.
 export function antiphonBlocks(compline) {
   const seasonal = compline && compline.antiphon;
   if (ANTIPHONS[seasonal] && seasonal !== "salve") return [{ key: seasonal, heading: null },
-    { key: "salve", heading: "Or the Salve Regina, as Dominicans sing it every night" }];
+    { key: "salve", heading: "Or, as Dominicans sing it every night" }];
   const blocks = [{ key: "salve", heading: null }];
   const older = compline && compline.antiphon_older;
   if (older)
-    blocks.push({ key: older, heading: `Or, by older custom until February 2: ${ANTIPHONS[older].name}` });
+    blocks.push({ key: older, heading: "Or, by older custom until February 2" });
   return blocks;
 }
 
