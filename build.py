@@ -26,24 +26,6 @@ OUT = ROOT / "site"
 CACHE = ROOT / "feed-cache"
 CACHE_MAX_DAYS = 3   # older than this, a saved copy is too thin to publish from
 
-FEEDS = {
-    "divineoffice": "https://divineoffice.org/feed/podcast/",
-    "singthehours": "https://feeds.castos.com/x8g54",
-    "usccb": "https://feeds.soundcloud.com/users/soundcloud:users:838970026/sounds.rss",
-    # Optional extras: if one fails, only its button is affected and the build
-    # still publishes.
-    # Unofficial: an independent project's recordings of the Abbaye
-    # Sainte-Madeleine du Barroux's public livestream (https://barrouxchant.com/).
-    "barroux": "https://barrouxchant.com/podcast.rss",
-    "commuter": "https://media.rss.com/dailycommuterrosary/feed.xml",
-}
-OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
-# The day's celebration and color, US calendar (Epiphany and Corpus Christi
-# on Sunday). One file per *liturgical* year: 2027 runs from Advent 2026 to
-# the Saturday before Advent 2027. The Boston province keeps the Ascension on
-# Thursday; boston_ascension() moves it back.
-LITCAL = "https://litcal.johnromanodorazio.com/api/dev/calendar/nation/US/{year}"
-
 # How many days around today to publish. USCCB posts ~6 weeks ahead,
 # Divine Office ~10 days, Sing the Hours ~1 day.
 DAYS_BACK, DAYS_AHEAD = 3, 21
@@ -120,6 +102,9 @@ def norm_duration(d):
 
 
 # ---------------------------------------------------------------- Divine Office
+# Recordings used, by the id they are filed under for the day. Night Prayer is
+# "nightprayer", not "compline": it is not a row of its own but one of Compline's
+# recordings (compline_for() offers it as "spoken"), beside Sing the Hours' videos.
 DO_PRAYERS = {"Invitatory": "invitatory", "OfficeOfReadings": "readings",
               "MidmorningPrayer": "midmorning", "MiddayPrayer": "midday",
               "MidafternoonPrayer": "midafternoon", "NightPrayer": "nightprayer"}
@@ -491,6 +476,28 @@ def assemble(today, do, sth, usccb, barroux=None, commuter=None, litcal=None):
     return days
 
 
+# ------------------------------------------------------------------------ feeds
+# Each feed's address and the parser for it.
+FEEDS = {
+    "divineoffice": ("https://divineoffice.org/feed/podcast/", parse_divineoffice),
+    "singthehours": ("https://feeds.castos.com/x8g54", parse_singthehours),
+    "usccb": ("https://feeds.soundcloud.com/users/soundcloud:users:838970026/sounds.rss",
+              parse_usccb),
+    # Optional extras: if one fails, only its button is affected and the build
+    # still publishes.
+    # Unofficial: an independent project's recordings of the Abbaye
+    # Sainte-Madeleine du Barroux's public livestream (https://barrouxchant.com/).
+    "barroux": ("https://barrouxchant.com/podcast.rss", parse_barroux),
+    "commuter": ("https://media.rss.com/dailycommuterrosary/feed.xml", parse_commuter),
+}
+OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
+# The day's celebration and color, US calendar (Epiphany and Corpus Christi
+# on Sunday). One file per *liturgical* year: 2027 runs from Advent 2026 to
+# the Saturday before Advent 2027. The Boston province keeps the Ascension on
+# Thursday; boston_ascension() moves it back.
+LITCAL = "https://litcal.johnromanodorazio.com/api/dev/calendar/nation/US/{year}"
+
+
 def fetch(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": "todays-prayers-builder/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -540,11 +547,9 @@ def get_feed(name, url, parse, timeout=30, cache=CACHE, fetch=fetch, sleep=time.
 def main():
     now = dt.datetime.now(TZ)
     parsed, status, saved = {}, {}, {}
-    parsers = {"divineoffice": parse_divineoffice, "singthehours": parse_singthehours,
-               "usccb": parse_usccb, "barroux": parse_barroux, "commuter": parse_commuter}
-    for name, url in FEEDS.items():
+    for name, (url, parse) in FEEDS.items():
         try:
-            parsed[name], saved[name] = get_feed(name, url, parsers[name])
+            parsed[name], saved[name] = get_feed(name, url, parse)
             status[name] = "ok"
         except Exception as e:  # one bad feed only affects its own rows
             print(f"warning: {name}: {e}", file=sys.stderr)
