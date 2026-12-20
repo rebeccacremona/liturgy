@@ -72,13 +72,13 @@ test("the evening shortcut follows the remembered Compline choice when tonight h
   assert.equal(R.shortcutChoice(null, all), "sung");
 });
 
-test("Compline's notes: season unknown or Christmas, matched by weekday, no spoken", () => {
+test("Compline's notes: season unknown or Christmas, matched by weekday, no Divine Office", () => {
   const c = { season_known: true, season: "Advent", matched_by: "divineoffice", spoken: {} };
   assert.deepEqual(R.complineNotes(c), []);
   assert.match(R.complineNotes({ ...c, season_known: false, season: "Christmas" })[0], /^The season isn’t known/);
   assert.match(R.complineNotes({ ...c, season: "Christmas" })[0], /no Christmas set/);
   assert.match(R.complineNotes({ ...c, matched_by: "weekday" })[0], /picked by weekday only/);
-  assert.deepEqual(R.complineNotes({ ...c, spoken: null }), ["Divine Office has not posted spoken Night Prayer for this date."]);
+  assert.deepEqual(R.complineNotes({ ...c, spoken: null }), ["Divine Office has not posted Night Prayer for this date."]);
   assert.equal(R.complineNotes({ season_known: false, matched_by: "weekday" }).length, 3);
 });
 

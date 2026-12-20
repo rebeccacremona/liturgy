@@ -154,7 +154,7 @@ function shortcutButton(cd, tonight) {
       return playButton(tracks.recent,
         { source: "Compline", what: `Le Barroux, ${monthDay(tracks.recent.date)} recording · plays here` });
     case "spoken":
-      return playButton(tracks.spoken, { source: "Compline", what: "Divine Office, spoken · plays here" });
+      return playButton(tracks.spoken, { source: "Compline", what: "Divine Office, English · plays here" });
     default:
       return optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
         `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`, true);

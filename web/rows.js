@@ -98,7 +98,7 @@ function daytimeParts(slot, day, iso) {
     const textBtn = text && textButton(text, `${name} Prayer`, slot.textAt);
     if (rec) actions.push(el("div", { class: "hour" },
       playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" },
-        { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots(slot.source, "Spoken", mins(rec.duration), "plays here") }),
+        { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots(slot.source, mins(rec.duration), "plays here") }),
       textBtn));
     else {
       missing.push(name);
@@ -132,7 +132,7 @@ function complineParts(slot) {
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
       { source: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
-      { source: "Divine Office", what: dots("Spoken, English", mins(compline.spoken.duration), "plays here") })));
+      { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
     actions = fillFirst(preferredFirst("compline", actions));
     notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
       sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,

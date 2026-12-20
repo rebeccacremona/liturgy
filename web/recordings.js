@@ -75,7 +75,7 @@ export function complineNotes(compline) {
     notes.push("Sing the Hours has no Christmas set of Compline videos, so this is the year-round one.");
   if (compline.matched_by === "weekday")
     notes.push("Sing the Hours video picked by weekday only. On a feast or solemnity, check that this is the right night.");
-  if (!compline.spoken) notes.push("Divine Office has not posted spoken Night Prayer for this date.");
+  if (!compline.spoken) notes.push("Divine Office has not posted Night Prayer for this date.");
   return notes;
 }
 
