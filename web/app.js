@@ -22,78 +22,156 @@ import { shortcutChoice } from "./recordings.js";
 import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, isEvening, currentLittleHour, hourPassed } from "./time.js";
 import { longDate, monthDay, spellOrdinals } from "./words.js";
 
+// Past this age, in hours, the page warns that recent recordings may be missing.
+const STALE_HOURS = 12;
+// A page left open fetches data.json again this often while it's visible.
+const REFETCH_MS = 30 * 60000;
+
+let lastText = null;   // data.json as last fetched, to tell whether a refetch changed it
+let lastLoad = 0;      // when data.json was last fetched
+let lastKey = null;    // viewKey() when the page was last drawn
+
+// How old data.json is, in hours.
+const dataAgeHours = () => (Date.now() - new Date(page.data.built).getTime()) / 36e5;
+
+// Everything time-dependent the page shows, as one string: when it changes, the page
+// needs drawing again. The minute timer compares it with lastKey.
+function viewKey() {
+  const n = bostonNow(), ageH = dataAgeHours();
+  return [
+    n.iso,
+    complineDate(),
+    isNight(n.hour),
+    isEvening(n.hour),
+    n.hour >= BARROUX_POSTED_HOUR,
+    currentLittleHour(n.iso, n),
+    SLOTS.filter(s => hourPassed(s.id, page.viewDate, n)).length,
+    ageH > STALE_HOURS ? Math.round(ageH) : 0,
+  ].join("|");
+}
+
 // ---------- rendering ----------
 function render() {
   const now = bostonNow();
-  document.documentElement.classList.toggle("night",
-    matchMedia("(prefers-color-scheme: dark)").matches || isNight(now.hour));
-  // Safari's own bars take the page's paper (or night) color.
-  $("themeColor").content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  const day = page.data.days[page.viewDate];
+  renderTheme(now);
+  renderHeader(now, day && day.liturgical);
+  renderNav(now);
+  renderBanner();
+  renderComplineShortcut(now);
+  renderRows(day);
+  renderFooter();
+  lastKey = viewKey();   // drawn for this moment: the minute timer needn't draw it again
+}
+page.render = render;   // so a row's recording menu can redraw
+
+// Night colors (dark mode, or the night hours), and Safari's own bars in the page's
+// paper (or night) color.
+function renderTheme(now) {
+  const root = document.documentElement;
+  root.classList.toggle("night", matchMedia("(prefers-color-scheme: dark)").matches || isNight(now.hour));
+  $("themeColor").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+}
+
+// The date, the season's color band and versicle, and the day's celebration.
+// `lit` is the day's liturgical entry, if the calendar had one.
+function renderHeader(now, lit) {
   const dateText = longDate(page.viewDate, now.iso);
   if ($("date").textContent !== dateText) $("date").textContent = dateText;
-  const lit = (page.data.days[page.viewDate] || {}).liturgical, litEl = $("litday");
-  const band = $("band"), bandHex = lit && (LIT_COLORS[lit.color] || [])[0];
-  document.documentElement.style.setProperty("--season", bandHex || "transparent");
-  band.classList.toggle("white", !!lit && lit.color === "white");
-  litEl.replaceChildren();
+
+  const [hex, colorWord] = (lit && LIT_COLORS[lit.color]) || [null, null];
+  document.documentElement.style.setProperty("--season", hex || "transparent");
+  $("band").classList.toggle("white", !!lit && lit.color === "white");
+
   const [vLatin, rLatin, english, ref] = (lit && SEASON_VERSE[lit.season]) || OPENING_VERSICLE;
   $("verse").replaceChildren(el("span", { class: "vline" }, vr("V", "Versicle"), " ", vLatin),
                              el("span", { class: "vline" }, vr("R", "Response"), " ", rLatin));
   $("verseEn").replaceChildren(english + " ", el("span", { class: "ref" }, "· " + ref));
-  if (lit) {
-    const [hex, word] = LIT_COLORS[lit.color] || [null, null];
-    litEl.append(el("p", { class: "name" },
-        hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null, spellOrdinals(lit.name)),
-      el("p", { class: "sub" }, [lit.season, word].filter(Boolean).join(" · ")),
-      ...(lit.also.length ? [el("p", { class: "sub" }, "Also: " + lit.also.join("; "))] : []),
-      ...(lit.note ? [el("p", { class: "sub" }, lit.note)] : []));
-  }
+
+  $("litday").replaceChildren(...(lit ? litDayLines(lit, hex, colorWord) : []));
+}
+
+// The celebration with its color, then the season and color in words, then any
+// optional memorials and the day's note.
+function litDayLines(lit, hex, colorWord) {
+  const swatch = hex ? el("span", { class: "swatch", style: `background:${hex}`, "aria-hidden": "true" }) : null;
+  const lines = [
+    el("p", { class: "name" }, swatch, spellOrdinals(lit.name)),
+    el("p", { class: "sub" }, [lit.season, colorWord].filter(Boolean).join(" · ")),
+  ];
+  if (lit.also.length) lines.push(el("p", { class: "sub" }, "Also: " + lit.also.join("; ")));
+  if (lit.note) lines.push(el("p", { class: "sub" }, lit.note));
+  return lines;
+}
+
+function renderNav(now) {
   $("today").hidden = page.viewDate === now.iso;
-  const day = page.data.days[page.viewDate];
-  const banner = $("banner"); banner.replaceChildren();
-  const ageH = dataAgeHours();
-  if (ageH > 12) banner.append(el("p", { class: "banner", role: "status" },
+  $("prev").disabled = !page.data.days[addDays(page.viewDate, -1)];
+  $("next").disabled = !page.data.days[addDays(page.viewDate, 1)];
+}
+
+function renderBanner() {
+  const banner = $("banner"), ageH = dataAgeHours();
+  banner.replaceChildren();
+  if (ageH > STALE_HOURS) banner.append(el("p", { class: "banner", role: "status" },
     `This list was last updated ${Math.round(ageH)} hours ago. Recent recordings may be missing.`));
-  const rows = $("rows"), aboutOpen = !!rows.querySelector(".about[open]");
+}
+
+// Evening shortcut: one tap opens tonight's Compline. Hidden by day and when browsing
+// other dates.
+function renderComplineShortcut(now) {
+  const cd = complineDate();
+  const tonight = (page.data.days[cd] || {}).compline;
+  const cta = $("complineCta");
+  cta.hidden = !(isEvening(now.hour) && !page.explicitDate && tonight);
+  cta.replaceChildren();
+  if (!tonight) return;
+  const node = shortcutButton(cd, tonight);
+  node.classList.add("compline-cta");
+  cta.append(node);
+}
+
+// The remembered Compline choice when tonight has that recording, else sung Compline
+// (the rule is shortcutChoice in recordings.js).
+function shortcutButton(cd, tonight) {
+  const t = complineTracks(cd, tonight);
+  switch (shortcutChoice(preferred("compline"), t)) {
+    case "latin":
+      return playButton(t.latin, null, { src: "Compline", what: "Le Barroux, Latin · plays here" });
+    case "recent":
+      return playButton(t.recent, null,
+        { src: "Compline", what: `Le Barroux, ${monthDay(t.recent.date)} recording · plays here` });
+    case "spoken":
+      return playButton(t.spoken, null, { src: "Compline", what: "Divine Office, spoken · plays here" });
+    default:
+      return optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
+        `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`, true);
+  }
+}
+
+function renderRows(day) {
+  const rows = $("rows");
+  // "About these recordings" stays open across redraws if it was open.
+  const aboutOpen = !!rows.querySelector(".about[open]");
   rows.replaceChildren();
   if (!day) {
     rows.append(el("li", { class: "row" }, el("p", {},
       "This date is outside what the app has loaded. Use Today, or check the publishers directly.")));
-  } else {
-    for (const s of SLOTS) rows.append(renderRow(s, day, page.viewDate));
-    if (aboutOpen) rows.querySelector(".about")?.setAttribute("open", "");
+    return;
   }
-  // Evening shortcut: one tap opens tonight's sung Compline. Hidden by day
-  // and when browsing other dates.
-  const cd = complineDate(), tonight = (page.data.days[cd] || {}).compline;
-  // It follows the remembered Compline choice when tonight has that recording.
-  const cta = $("complineCta");
-  cta.hidden = !(isEvening(now.hour) && !page.explicitDate && tonight);
-  cta.replaceChildren();
-  if (tonight) {
-    const t = complineTracks(cd, tonight);
-    const pick = shortcutChoice(preferred("compline"), t);   // rule in recordings.js
-    const node = pick === "latin"
-        ? playButton(t.latin, null, { src: "Compline", what: "Le Barroux, Latin · plays here" })
-      : pick === "recent"
-        ? playButton(t.recent, null, { src: "Compline", what: `Le Barroux, ${monthDay(t.recent.date)} recording · plays here` })
-      : pick === "spoken"
-        ? playButton(t.spoken, null, { src: "Compline", what: "Divine Office, spoken · plays here" })
-      : optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
-          `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`, true);
-    node.classList.add("compline-cta");
-    cta.append(node);
-  }
-  $("prev").disabled = !page.data.days[addDays(page.viewDate, -1)];
-  $("next").disabled = !page.data.days[addDays(page.viewDate, 1)];
-  // The footer's credits are fixed, in index.html; only the update time changes.
-  $("updated").textContent = `Updated ${new Date(page.data.built).toLocaleString("en-US",
-      { timeZone: TZ, dateStyle: "long", timeStyle: "short" })
-    .replace(/\s([AP])M\b/, (m, x) => `\u00a0${x.toLowerCase()}.m.`)} (Boston time).`;
-  $("footer").hidden = false;
-  lastKey = viewKey();   // drawn for this moment: the minute timer needn't draw it again
+  for (const s of SLOTS) rows.append(renderRow(s, day, page.viewDate));
+  if (aboutOpen) rows.querySelector(".about")?.setAttribute("open", "");
 }
-page.render = render;   // so a row's recording menu can redraw
+
+// The footer's credits are fixed, in index.html; only the update time changes.
+function renderFooter() {
+  const built = new Date(page.data.built).toLocaleString("en-US",
+    { timeZone: TZ, dateStyle: "long", timeStyle: "short" });
+  // "9:00 PM" -> "9:00 p.m.", with the time kept on one line.
+  const time = built.replace(/\s([AP])M\b/, (m, x) => `\u00a0${x.toLowerCase()}.m.`);
+  $("updated").textContent = `Updated ${time} (Boston time).`;
+  $("footer").hidden = false;
+}
 
 // ---------- navigation and refresh ----------
 function go(iso, explicit) {
@@ -109,7 +187,6 @@ $("today").onclick = () => go(bostonNow().iso, false);
 
 // quiet: a routine refetch (the page left open), which redraws only if data.json or
 // the view changed. Otherwise (opening the page, coming back to it) it always redraws.
-let lastText = null, lastLoad = 0;
 async function load(quiet) {
   lastLoad = Date.now();
   let fresh = false;
@@ -117,17 +194,20 @@ async function load(quiet) {
     const r = await fetch("data.json", { cache: "no-cache" });
     const text = await r.text();
     page.data = JSON.parse(text);
-    fresh = text !== lastText; lastText = text;
+    fresh = text !== lastText;
+    lastText = text;
   } catch (e) {
-    if (!page.data) { $("rows").replaceChildren(el("li", { class: "row" }, "Couldn’t load the prayer list. Check your connection and reopen.")); return; }
+    // Keep showing what was loaded before; with nothing loaded yet, say so.
+    if (!page.data) {
+      $("rows").replaceChildren(el("li", { class: "row" },
+        "Couldn’t load the prayer list. Check your connection and reopen."));
+      return;
+    }
   }
   if (!page.explicitDate) page.viewDate = bostonNow().iso;   // never keep showing yesterday
   forgetPrayed();
   if (!quiet || fresh || viewKey() !== lastKey) render();
 }
-
-// How old data.json is, in hours (the page warns past 12).
-const dataAgeHours = () => (Date.now() - new Date(page.data.built).getTime()) / 36e5;
 
 // Forget prayed marks for days the page no longer has (it keeps only a few days back).
 function forgetPrayed() {
@@ -135,6 +215,7 @@ function forgetPrayed() {
   if (oldest) forgetPrayedBefore(oldest);
 }
 
+// ---------- start-up ----------
 const q = new URLSearchParams(location.search).get("date");
 if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) { page.viewDate = q; page.explicitDate = true; }
 load();
@@ -144,13 +225,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 // something changed. A page left open also fetches data.json again every half hour
 // while it's visible: the site is rebuilt every three hours, and a late recording
 // (Le Barroux posts in the afternoon) shouldn't wait for the page to be reopened.
-const REFETCH_MS = 30 * 60000;
-const viewKey = () => { const n = bostonNow(), ageH = dataAgeHours();
-  return [n.iso, complineDate(), isNight(n.hour),
-  isEvening(n.hour), n.hour >= BARROUX_POSTED_HOUR, currentLittleHour(n.iso, n),
-  SLOTS.filter(s => hourPassed(s.id, page.viewDate, n)).length,
-  ageH > 12 ? Math.round(ageH) : 0].join("|"); };
-let lastKey = null;
 setInterval(() => {
   if (!page.data) return;
   if (!page.explicitDate && bostonNow().iso !== page.viewDate) { load(); return; }
