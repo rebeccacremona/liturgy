@@ -229,32 +229,44 @@ def parse_usccb(xml_bytes):
         out.setdefault(date.isoformat(), {}).setdefault("mass", []).append({
             "audio": it["audio"], "duration": norm_duration(it["duration"]),
             "source_title": it["title"], "variant": label})
-    # Order variants and mark the default.
-    order = ["Vigil", "Extended Vigil", "Night", "Dawn", "Morning", "Day"]
     for iso, slots in out.items():
-        recs = slots["mass"]
-        recs.sort(key=lambda r: order.index(r["variant"]) if r["variant"] in order else 99)
-        default = next((r for r in recs if r["variant"] == "Day"), None)
-        unlabeled = [r for r in recs if r["variant"] is None]
-        if default is None and len(recs) == 1:
-            default = recs[0]
-        elif default is None and len(unlabeled) == 1:
-            # e.g. Thanksgiving: the day's ordinary readings plus an optional
-            # "Thanksgiving" Mass. Default to the ordinary readings, offer both.
-            default = unlabeled[0]
-            default["variant"] = "Weekday"
-        # Otherwise no default: the page asks the user to choose.
-        sunday = dt.date.fromisoformat(iso).weekday() == 6
-        ascension = any((r["variant"] or "").startswith("Ascension") for r in recs)
-        if sunday and ascension and default is not None and not default["variant"].startswith("Ascension"):
-            # Boston kept the Ascension on Thursday (Thursday's "Ascension"
-            # recording is the right one there). Today is the Seventh Sunday.
-            default["variant"] = "Seventh Sunday of Easter"
-            slots["mass_note"] = ("USCCB also lists the Ascension today, for dioceses that "
-                                  "moved it to Sunday. Boston kept it on Thursday.")
-        for r in recs:
-            r["default"] = r is default
+        note = mark_mass_default(dt.date.fromisoformat(iso), slots["mass"])
+        if note:
+            slots["mass_note"] = note
     return out
+
+
+# Mass variants in the order the menu lists them; any other label comes after.
+MASS_ORDER = ["Vigil", "Extended Vigil", "Night", "Dawn", "Morning", "Day"]
+
+
+def mark_mass_default(date, recs):
+    """Sort one day's Mass recordings and mark the default: "Day", else the only
+    recording, else the only unlabeled one. Otherwise none, and the page asks the
+    user to choose. Returns a note for the day, or None."""
+    recs.sort(key=lambda r: MASS_ORDER.index(r["variant"]) if r["variant"] in MASS_ORDER
+              else len(MASS_ORDER))
+    default = next((r for r in recs if r["variant"] == "Day"), None)
+    unlabeled = [r for r in recs if r["variant"] is None]
+    if default is None and len(recs) == 1:
+        default = recs[0]
+    elif default is None and len(unlabeled) == 1:
+        # e.g. Thanksgiving: the day's ordinary readings plus an optional
+        # "Thanksgiving" Mass. Default to the ordinary readings, offer both.
+        default = unlabeled[0]
+        default["variant"] = "Weekday"
+    note = None
+    ascension = any((r["variant"] or "").startswith("Ascension") for r in recs)
+    if (date.weekday() == 6 and ascension and default is not None
+            and not default["variant"].startswith("Ascension")):
+        # Boston kept the Ascension on Thursday (Thursday's "Ascension"
+        # recording is the right one there). Today is the Seventh Sunday.
+        default["variant"] = "Seventh Sunday of Easter"
+        note = ("USCCB also lists the Ascension today, for dioceses that "
+                "moved it to Sunday. Boston kept it on Thursday.")
+    for r in recs:
+        r["default"] = r is default
+    return note
 
 
 # ------------------------------------------------------------------- Le Barroux
