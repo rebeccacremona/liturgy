@@ -4,6 +4,8 @@ Run:  python3 -m unittest discover tests
 """
 import datetime as dt
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -286,10 +288,6 @@ class Assemble(unittest.TestCase):
         self.assertEqual(dict(enumerate(build.ROSARY_BY_WEEKDAY)), want)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Retries(unittest.TestCase):
     def test_a_passing_second_try_is_used(self):
         tries, waits = [], []
@@ -312,7 +310,6 @@ class Retries(unittest.TestCase):
 
 class SavedCopies(unittest.TestCase):
     def setUp(self):
-        import tempfile
         self.tmp = tempfile.TemporaryDirectory()
         self.cache = Path(self.tmp.name)
         self.parse = lambda raw: raw.decode().upper()
@@ -321,7 +318,6 @@ class SavedCopies(unittest.TestCase):
         self.tmp.cleanup()
 
     def get(self, fetch, now=None):
-        import time
         return build.get_feed("feed", "https://example.invalid/", self.parse, cache=self.cache,
                               fetch=fetch, sleep=lambda s: None, now=now or time.time)
 
@@ -344,7 +340,6 @@ class SavedCopies(unittest.TestCase):
             self.get(broken)
 
     def test_a_copy_older_than_the_limit_is_not_used(self):
-        import time
         self.get(lambda url, timeout: b"old")
         def broken(url, timeout):
             raise ValueError("mismatched tag")
@@ -359,3 +354,7 @@ class SavedCopies(unittest.TestCase):
             build.get_feed("feed", "https://example.invalid/", parse, cache=self.cache,
                            fetch=lambda url, timeout: b"<html>Just a moment...</html>", sleep=lambda s: None)
         self.assertIn("Just a moment", str(cm.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()
