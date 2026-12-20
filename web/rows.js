@@ -8,7 +8,7 @@ import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from 
 import { currentLittleHour, hourPassed } from "./time.js";
 import { monthDay, shortDate, mins, dots } from "./words.js";
 import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
-  complineNotes, barrouxNotes, antiphonBlocks, offersAppleMusic } from "./recordings.js";
+  complineNotes, barrouxNotes, antiphonBlocks } from "./recordings.js";
 
 // Prayed Hours opened again by hand, this visit only: "<date>:<prayer>".
 const unfolded = new Set();
@@ -37,11 +37,10 @@ const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", 
 export const complineTracks = (cd, compline) => complineTracksFor(cd, compline, barrouxState(cd));
 
 // Facts that hold every night, kept out of the way until wanted.
-function aboutCompline(apple) {
+function aboutCompline() {
   return el("details", { class: "about" }, el("summary", {}, "About these recordings"),
     el("p", {}, "Le Barroux: the monks’ traditional Compline in Latin (Psalms 4, 91 and 134 nearly every night), recorded from the abbey’s livestream by an independent project, not by the abbey."),
-    el("p", {}, "“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium."),
-    apple ? el("p", {}, "Apple Music plays the whole track only with a subscription.") : null);
+    el("p", {}, "“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium."));
 }
 
 // The antiphon's own heading: a small label, then its name (and season) in the serif.
@@ -140,7 +139,7 @@ function complineParts(slot) {
   // The Marian antiphons (which ones, and in what order: antiphonBlocks in recordings.js).
   const blocks = antiphonBlocks(compline);
   for (const b of blocks) after.push(...antiphonBlock(b.key, b.heading ?? antiphonHead(b.key)));
-  after.push(aboutCompline(offersAppleMusic(blocks)));
+  after.push(aboutCompline());
   return { title: cd === page.viewDate ? slot.name : `${slot.name} · ${shortDate(cd)} night`,
            meta, actions, notes, after, text: (night.text || {}).compline };
 }

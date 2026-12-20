@@ -104,12 +104,6 @@ test("antiphons after Compline: the season's then the Salve, or the Salve then t
   assert.deepEqual(R.antiphonBlocks(undefined).map(b => b.key), ["salve"], "no Compline: the Salve alone");
 });
 
-test("the Apple Music note shows only when an offered antiphon opens Apple Music", () => {
-  assert.equal(R.offersAppleMusic(R.antiphonBlocks({ antiphon: "alma" })), true);
-  assert.equal(R.offersAppleMusic(R.antiphonBlocks({ antiphon: "salve" })), false);
-  assert.equal(R.offersAppleMusic(R.antiphonBlocks({ antiphon: "salve", antiphon_older: "alma" })), true);
-});
-
 test("the read-along text's publisher: USCCB for Mass, Divine Office for the Hours", () => {
   assert.equal(slot("mass").textAt, "USCCB");
   for (const id of ["invitatory", "readings", "lauds", "daytime", "vespers", "compline"])
