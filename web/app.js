@@ -174,8 +174,12 @@ function renderFooter() {
 }
 
 // ---------- navigation and refresh ----------
+// `explicit`: a date picked with the arrows, kept in the address (?date=). Arriving
+// back on today by the arrows returns to the usual view, which follows the clock.
 function go(iso, explicit) {
-  page.viewDate = iso; page.explicitDate = explicit;
+  explicit = explicit && iso !== bostonNow().iso;
+  page.viewDate = iso;
+  page.explicitDate = explicit;
   const url = new URL(location.href);
   if (explicit) url.searchParams.set("date", iso); else url.searchParams.delete("date");
   history.replaceState(null, "", url);
