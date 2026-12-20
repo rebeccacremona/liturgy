@@ -114,6 +114,8 @@ The page has no accounts, analytics or cookies. What it remembers is kept in the
 - `prayed:<date>:<hour>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
 - `pos:<recording URL>`: where you left off in a recording, and the date. Forgotten after 60 days, since the Rosary and antiphon recordings recur.
 
+One more thing is kept for the current visit only, in the browser's **session storage**, which is cleared when the tab or app closes: `variant:<prayer>:<date>`, the recording you picked from a menu where a day has several (Mass: Vigil, Night, Dawn, Day…).
+
 On the iPhone, the Home Screen app has its own storage, separate from the same address opened in a Safari tab. Opened in a tab, Safari may clear the site's storage after 7 days without a visit; the Home Screen app is exempt. Clearing Safari's website data, or removing the app, erases it all. A content security policy in `web/index.html` makes the browser refuse anything but the page's own files and the publishers' audio, so nothing can be sent elsewhere.
 
 ## License

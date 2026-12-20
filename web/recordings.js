@@ -39,8 +39,8 @@ export function chooseRecording(recs, saved) {
 export const recordingMeta = (slot, recs, chosen) =>
   !chosen ? [slot.source] : recs.length > 1 ? [] : [chosen.variant];
 
-// Night `cd`'s Compline recordings that play in the page. `barroux` is barrouxState(cd)
-// from time.js. Le Barroux's most recent night stands in only once `cd`'s is overdue.
+// Night `cd`'s Compline recordings that play in the page. `barroux` is where Le Barroux
+// stands for that night (barrouxState in state.js). Le Barroux's most recent night stands in only once `cd`'s is overdue.
 export function complineTracksFor(cd, compline, barroux) {
   const { latin, latin_recent: recent, spoken } = compline;
   const barrouxArtist = "Abbaye Sainte-Madeleine du Barroux";

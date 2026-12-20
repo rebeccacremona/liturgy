@@ -3,7 +3,7 @@
 
 Reads the publishers' public podcast feeds, matches each recording to the
 *prayer date* it is for (never the upload date), and writes site/data.json
-next to a copy of web/index.html. The page picks today's date in the browser.
+next to a copy of web/ (the page, its scripts, fonts and icons). The page picks today's date in the browser.
 
 Standard library only. Run:  python3 build.py
 """
@@ -228,7 +228,9 @@ MASS_ORDER = ["Vigil", "Extended Vigil", "Night", "Dawn", "Morning", "Day"]
 def mark_mass_default(date, recs):
     """Sort one day's Mass recordings and mark the default: "Day", else the only
     recording, else the only unlabeled one. Otherwise none, and the page asks the
-    user to choose. Returns a note for the day, or None."""
+    user to choose. May relabel the default: an unlabeled one becomes "Weekday",
+    and on the Sunday after Boston's Thursday Ascension, "Seventh Sunday of Easter".
+    Returns a note for the day, or None."""
     recs.sort(key=lambda r: MASS_ORDER.index(r["variant"]) if r["variant"] in MASS_ORDER
               else len(MASS_ORDER))
     default = next((r for r in recs if r["variant"] == "Day"), None)
@@ -485,13 +487,13 @@ FEEDS = {
     "singthehours": ("https://feeds.castos.com/x8g54", parse_singthehours),
     "usccb": ("https://feeds.soundcloud.com/users/soundcloud:users:838970026/sounds.rss",
               parse_usccb),
-    # Optional extras: if one fails, only its button is affected and the build
-    # still publishes.
     # Unofficial: an independent project's recordings of the Abbaye
     # Sainte-Madeleine du Barroux's public livestream (https://barrouxchant.com/).
     "barroux": ("https://barrouxchant.com/podcast.rss", parse_barroux),
     "commuter": ("https://media.rss.com/dailycommuterrosary/feed.xml", parse_commuter),
 }
+# Optional sources: if one fails, only its buttons (or the day's celebration) are
+# affected and the build still publishes. A failed core feed fails the build.
 OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
 # The day's celebration and color, US calendar (Epiphany and Corpus Christi
 # on Sunday). One file per *liturgical* year: 2027 runs from Advent 2026 to

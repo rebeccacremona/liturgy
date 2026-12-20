@@ -196,7 +196,7 @@ export function renderRow(slot, day, iso) {
     parts.notes.map(n => el("p", { class: "note" }, n)), parts.after);
   const h2 = el("h2", {});
   const li = el("li", { class: "row " + slot.id + (passed ? " passed" : ""), id: slot.id });
-  // A prayed Hour folds to its title; the title opens it again (until the next redraw of the day).
+  // A prayed Hour folds to its title; the title opens it again, for the rest of this visit.
   const toggle = el("button", { type: "button", class: "fold", "aria-controls": body.id, onclick: () => {
     if (unfolded.has(foldKey)) unfolded.delete(foldKey);
     else unfolded.add(foldKey);

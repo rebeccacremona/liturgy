@@ -11,6 +11,7 @@
 //   state.js       what the page is showing, shared with the row builders
 //   storage.js     everything kept on the phone (see README, Privacy)
 //   dom.js         small helpers for building the page's elements
+//   night.js       night colors before the first paint (a plain script, run from <head>)
 import { $, el, vr, optLink } from "./dom.js";
 import { SLOTS } from "./prayers.js";
 import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
