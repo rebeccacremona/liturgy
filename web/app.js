@@ -532,6 +532,25 @@ $("toggle").onclick = () => audio.paused ? audio.play() : audio.pause();
 $("back").onclick = () => skip(-15);
 $("fwd").onclick = () => skip(30);
 $("seek").oninput = (e) => { audio.currentTime = +e.target.value; };
+// Close: stop, keep the place, hide the bar. Play on any row brings it back.
+function closePlayer() {
+  const was = current;
+  if (was) savePos(was.src, audio.currentTime);
+  current = null;            // before pausing, so the pause handler saves nothing more
+  audio.pause();
+  audio.removeAttribute("src"); audio.load();   // let go of the stream
+  $("player").hidden = true;
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
+  syncButtons();
+  // Keep keyboard focus on the page: back to that recording's Play button, if it is showing.
+  const b = was && [...document.querySelectorAll("button.play")].find(b => b.dataset.src === was.src);
+  if (b) b.focus();
+}
+$("close").onclick = closePlayer;
+// Escape closes it too, on a computer; a menu that is open takes the Escape first.
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !e.defaultPrevented && !$("player").hidden) closePlayer();
+});
 let lastSave = 0;
 audio.addEventListener("timeupdate", () => {
   $("seek").max = Math.floor(audio.duration || 0); $("seek").value = Math.floor(audio.currentTime);
