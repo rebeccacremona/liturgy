@@ -299,6 +299,8 @@ def parse_commuter(xml_bytes):
 SEASONS = {"ADVENT": "Advent", "CHRISTMAS": "Christmas", "LENT": "Lent",
            "EASTER_TRIDUUM": "Easter Triduum", "EASTER": "Easter",
            "ORDINARY_TIME": "Ordinary Time"}
+# The API's lowest grades. Anything higher (memorial, feast, solemnity...) outranks them.
+WEEKDAY, COMMEMORATION, OPTIONAL_MEMORIAL = 0, 1, 2
 
 
 def litcal_years(start, end):
@@ -318,21 +320,23 @@ def parse_litcal(json_bytes):
     nothing outranks an optional memorial, the weekday is the day and the
     optional memorials and commemorations are listed under "also"."""
     by_date = {}
-    for i, e in enumerate(json.loads(json_bytes)["litcal"]):
-        if e.get("is_vigil_mass"):
+    for position, event in enumerate(json.loads(json_bytes)["litcal"]):
+        if event.get("is_vigil_mass"):
             continue
-        by_date.setdefault(e["date"][:10], []).append((e["grade"], i, e))
+        by_date.setdefault(event["date"][:10], []).append((event["grade"], position, event))
     out = {}
-    for iso, evs in by_date.items():
-        top = max(evs, key=lambda t: t[:2])  # ties: the later entry (Holy Thursday, not the Chrism Mass)
-        if top[0] <= 2:
-            weekdays = [t for t in evs if t[0] == 0]
-            top = weekdays[0] if weekdays else top
-        also = [] if top[0] > 0 else [clean_name(t[2]["name"]) for t in evs
-                                      if t is not top and t[0] in (1, 2)]
-        e = top[2]
-        out[iso] = {"name": clean_name(e["name"]), "color": (e.get("color") or [None])[0],
-                    "season": SEASONS.get(e.get("liturgical_season")), "also": also}
+    for iso, events in by_date.items():
+        # The highest grade wins; on a tie, the later entry (Holy Thursday, not the Chrism Mass).
+        grade, _, day = max(events, key=lambda ev: ev[:2])
+        also = []
+        if grade <= OPTIONAL_MEMORIAL:
+            weekday = next((event for g, _, event in events if g == WEEKDAY), None)
+            if weekday:
+                day = weekday
+                also = [clean_name(event["name"]) for g, _, event in events
+                        if g in (COMMEMORATION, OPTIONAL_MEMORIAL)]
+        out[iso] = {"name": clean_name(day["name"]), "color": (day.get("color") or [None])[0],
+                    "season": SEASONS.get(day.get("liturgical_season")), "also": also}
     return boston_ascension(out)
 
 
