@@ -163,17 +163,13 @@
   .opt .what { font-family: var(--serif);
                font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; text-transform: none; }
   .compline-cta.opt { align-items: center; text-align: center; }
-  /* A recording with its Text button beside it: each Daytime Hour, and the rows with one recording. */
+  /* A recording with its text beside it: each Daytime Hour, and the rows with one recording.
+     The text is a small square outline with a drawn book, in gray, so the recording keeps the
+     row's width and the eye. */
   .hour { display: flex; gap: .6rem; flex: 1 1 100%; }
   .hour .opt { flex: 1 1 auto; }
-  .hour .textbtn { flex: none; align-self: stretch; padding: 0 .85rem; }
-  @media (max-width: 360px) {
-    .hour { gap: .45rem; }
-    .hour .opt { padding: .5rem .7rem; }
-    .hour .textbtn { padding: 0 .5rem; letter-spacing: .04em; }
-    .hour .opt .src { letter-spacing: .04em; }
-    .hour .opt .what { font-size: var(--fs-xs); }
-  }
+  .hour .textbtn { flex: none; align-self: stretch; width: 3rem; padding: 0; color: var(--muted); }
+  .textbtn .book { width: 1.4rem; height: 1.4rem; }
   .subhead { font-size: var(--fs-sm); color: var(--muted); margin: 1.75rem 0 .6rem; }
   /* The Marian antiphon after Compline: its own small heading. */
   .antiphon-head { margin: 2.25rem 0 .7rem; }
