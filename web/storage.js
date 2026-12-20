@@ -1,0 +1,50 @@
+// Everything the page keeps on the phone, in one place, so the README's Privacy section
+// can be checked against it. The browser's local storage for this site holds only:
+//   pref:<group>          the recording last used in a group (Rosary, Compline, each antiphon)
+//   prayed:<date>:<hour>  a Prayed mark, forgotten once its date drops off the page
+//   pos:<recording URL>   where you left off, and the date, forgotten after 60 days
+// and, for this visit only (session storage), variant:<hour>:<date>, the recording
+// picked from a menu (Mass: Vigil, Night, Dawn, Day…). Nothing here is ever sent anywhere.
+// Nothing here reads the page or the clock, so tests/test-storage.mjs can check it in Node.
+
+// ---------- remembered choices ----------
+export const preferred = (group) => localStorage.getItem("pref:" + group);
+export const prefer = (group, key) => localStorage.setItem("pref:" + group, key);
+
+// ---------- Prayed marks ----------
+const prayedKey = (date, hour) => `prayed:${date}:${hour}`;
+export const isPrayed = (date, hour) => localStorage.getItem(prayedKey(date, hour)) === "1";
+export function markPrayed(date, hour, prayed) {
+  if (prayed) localStorage.setItem(prayedKey(date, hour), "1");
+  else localStorage.removeItem(prayedKey(date, hour));
+}
+// Forget marks for days before `oldest`, the first day the page still has.
+export function forgetPrayedBefore(oldest) {
+  for (const k of Object.keys(localStorage)) {
+    const date = (/^prayed:(\d{4}-\d{2}-\d{2}):/.exec(k) || [])[1];
+    if (date && date < oldest) localStorage.removeItem(k);
+  }
+}
+
+// ---------- where you left off: "pos:<url>" -> [seconds, date saved] ----------
+const posKey = (src) => "pos:" + src;
+export function savedPlace(src) {
+  try { const v = JSON.parse(localStorage.getItem(posKey(src))); return Array.isArray(v) ? v[0] : 0; }
+  catch { return 0; }
+}
+export const savePlace = (src, seconds, today) =>
+  localStorage.setItem(posKey(src), JSON.stringify([Math.floor(seconds), today]));
+export const forgetPlace = (src) => localStorage.removeItem(posKey(src));
+// Forget places saved before `date` (the Rosary and antiphon recordings recur).
+export function forgetPlacesBefore(date) {
+  for (const k of Object.keys(localStorage)) {
+    if (!k.startsWith("pos:")) continue;
+    let saved; try { saved = JSON.parse(localStorage.getItem(k))[1] || ""; } catch { saved = ""; }
+    if (saved < date) localStorage.removeItem(k);
+  }
+}
+
+// ---------- a menu's pick, this visit only ----------
+const variantKey = (hour, date) => `variant:${hour}:${date}`;
+export const menuPick = (hour, date) => sessionStorage.getItem(variantKey(hour, date));
+export const pickFromMenu = (hour, date, value) => sessionStorage.setItem(variantKey(hour, date), value);

@@ -13,7 +13,7 @@ Rebecca Lynn Cremona directed this project. Most of the code and text were writt
 What has been checked, and how:
 
 - **The build** (`build.py`): Python tests built from real feed captures of 19 December 2026 (`tests/test_build.py`).
-- **The page's rules** (`web/logic.js`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day and when each Hour's time has passed, Le Barroux's timing, and the date in words, tested with Node's built-in runner (`tests/test-logic.mjs`).
+- **The page's rules**, tested with Node's built-in runner (`tests/test-*.mjs`): Boston time across daylight saving, the 3 a.m. Compline cutoff, the times of day and when each Hour's time has passed, and Le Barroux's timing (`web/time.js`); the date in words (`web/words.js`); which recordings each prayer offers and what the page says when one is missing or late (`web/recordings.js`); and that the night colors set before the first paint (`web/night.js`) keep to the same hours.
 - Both test suites run on GitHub before every publish; if either fails, nothing is published.
 - **The layout**: checked by Claude in a desktop browser at iPhone widths (320–430 px) and at tablet and desktop widths, by day and by night, with screenshots shown to Rebecca. Not yet on a real iPhone or in Safari: see *Still to test on the iPhone*.
 - **The liturgical texts and customs**: see [SOURCES.md](SOURCES.md). Much of it comes from Claude's knowledge and has **not yet been checked by a person who knows the liturgy**.
@@ -26,7 +26,7 @@ What has been checked, and how:
 4. **Actions** tab → “Build and publish” → **Run workflow**. After about a minute your page is at `https://<your-username>.github.io/liturgy/` (this one: `https://rebeccacremona.github.io/liturgy/`).
 5. On the iPhone, open that address in **Safari** → Share → **Add to Home Screen**.
 
-After that it rebuilds itself every 3 hours. If a feed returns an error, the build tries it twice more (after 20 seconds, then a minute). If it is still down, the build uses that feed's last good copy, saved by an earlier build (up to 3 days old), and the log says so. With no usable copy, that build fails and the last good page stays up. The page warns you when its list is more than 12 hours old.
+After that it rebuilds itself every 3 hours. If a feed returns an error, the build tries it twice more (after 20 seconds, then a minute). If it is still down, the build uses that feed's last good copy, saved by an earlier build (up to 3 days old), and the log says so. With no usable copy, that build fails and the last good page stays up. A page left open checks for a new list every half hour. The page warns you when its list is more than 12 hours old.
 
 ## Upkeep
 
@@ -43,7 +43,7 @@ python3 -m unittest discover tests
 ```
 
 ```bash
-node --test tests/test-logic.mjs
+node --test tests/test-*.mjs
 ```
 
 ```bash
@@ -74,7 +74,7 @@ Compline before 3 a.m. means last night’s Compline. From 7 p.m. to 3 a.m., a l
 
 **Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
 
-**Earlier today:** once an Hour's customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines and the row says *Earlier today*. It still plays: praying late is better than not at all. The Invitatory, the day's first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/logic.js` and listed in SOURCES.md.
+**Earlier today:** once an Hour's customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines and the row says *Earlier today*. It still plays: praying late is better than not at all. The Invitatory, the day's first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/time.js` and listed in SOURCES.md.
 
 ## Known gaps
 
@@ -108,7 +108,7 @@ Text is set in **Iowan Old Style**, the book serif built into every iPhone and M
 
 ## Privacy
 
-The page has no accounts, analytics or cookies. What it remembers is kept in the browser's **local storage** (`localStorage`) for this site's address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. It holds:
+The page has no accounts, analytics or cookies. What it remembers is kept in the browser's **local storage** (`localStorage`) for this site's address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. All the code that reads or writes it is in `web/storage.js`, and `tests/test-storage.mjs` checks that nothing else is kept. It holds:
 
 - `pref:<group>`: your remembered choice for each group of recordings (Rosary, Compline, each Marian antiphon). Kept until replaced.
 - `prayed:<date>:<hour>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).

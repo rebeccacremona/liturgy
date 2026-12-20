@@ -1,6 +1,7 @@
 // Night colors before the first paint, so a dark page never flashes paper-white while
 // data.json loads. A plain script, run from <head>: app.js re-checks on every render.
-// The rule repeats logic.js (NIGHT_HOURS, TZ): dark mode, or 8 p.m.–5 a.m. in Boston.
+// The rule repeats time.js (NIGHT_HOURS, TZ): dark mode, or 8 p.m.–5 a.m. in Boston.
+// tests/test-night.mjs checks the two agree.
 (function () {
   var hour = +new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", hour: "2-digit", hourCycle: "h23"

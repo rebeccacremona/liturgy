@@ -1,0 +1,12 @@
+// What the page is showing, shared by app.js (which changes it) and the row builders
+// (which read it), plus the time rules from time.js applied to it.
+import { bostonAt, complineDate as complineNight, barrouxState as barrouxStateAt } from "./time.js";
+
+// data: the loaded data.json. viewDate: the day shown. explicitDate: a date was chosen
+// (?date=, or the arrows). render: app.js sets it, so a row's menu can redraw the page.
+export const page = { data: null, viewDate: null, explicitDate: false, render: null };
+
+// ---------- dates (always Boston time; the rules are in time.js) ----------
+export const bostonNow = () => bostonAt(new Date());
+export const complineDate = () => complineNight(bostonNow(), page.viewDate, page.explicitDate);
+export const barrouxState = (cd) => barrouxStateAt(cd, bostonNow(), bostonAt(new Date(page.data.built)));
