@@ -73,10 +73,12 @@ function rosaryParts(slot, day, iso) {
     remember("rosary", "scriptural", playButton(
       { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army" },
       { src: "Rosary Army", what: "Scriptural · plays here" }))];
-  if (rosary.commuter)
+  if (rosary.commuter) {
+    const episode = iso === bostonNow().iso ? "Today’s episode" : "This day’s episode";
     actions.push(remember("rosary", "commuter", playButton(
       { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary" },
-      { src: "Daily Commuter Rosary", what: dots("Today’s episode", mins(rosary.commuter.duration), "plays here") })));
+      { src: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") })));
+  }
   const note = commuterNote(iso, !!rosary.commuter,
     { sourceOk: page.data.sources.commuter === "ok", today: bostonNow().iso });
   return { meta: [mysteries], actions: fillFirst(preferredFirst("rosary", actions)), notes: note ? [note] : [] };
