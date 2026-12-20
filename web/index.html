@@ -204,11 +204,13 @@
   .row.folded h2, .row.folded .prayed { color: var(--muted); }
   .fold { display: inline-block; font: inherit; letter-spacing: 0; text-transform: none; color: inherit;
           text-align: left; border: 0; padding: .45rem 0; margin: -.45rem 0; white-space: normal; }
-  /* A small chevron that follows the last word: › when folded, ⌄ when open. */
+  /* A small chevron that follows the last word: › when folded, ⌄ when open. Its middle is the
+     middle of the lowercase letters (.24em up), where "Prayed" and its tick sit too. › is centered
+     on its box; ⌄ is drawn in the box's lower half, so its box sits higher. */
   .fold::after { content: ""; display: inline-block; width: .38em; height: .38em; margin-left: .45em;
-                 vertical-align: .18em; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+                 vertical-align: .05em; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
                  transform: rotate(-45deg); }
-  .fold[aria-expanded="true"]::after { vertical-align: .3em; transform: rotate(45deg); }
+  .fold[aria-expanded="true"]::after { vertical-align: .18em; transform: rotate(45deg); }
   /* Today, an Hour whose time has passed: its buttons step back to outlines. */
   .row.passed .primary { background: transparent; color: var(--fg); border-color: var(--field); }
   .row h2 { font-size: var(--fs-xl); font-weight: 400; line-height: 1.25; margin: 0; }
