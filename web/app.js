@@ -74,19 +74,19 @@ function renderTheme(now) {
   $("themeColor").content = getComputedStyle(root).getPropertyValue("--bg").trim();
 }
 
-// The date, the season's color band and versicle, and the day's celebration.
+// The date, the versicle, and the day's celebration.
 // `lit` is the day's liturgical entry, if the calendar had one.
 function renderHeader(now, lit) {
-  // The date in two unbreakable halves, so on a small phone it wraps only before "of"
-  // ("Friday, the twenty-fifth / of December"), never inside "twenty-fifth".
+  // The date as one run of text that may wrap only before "of" on a small phone ("Friday, the
+  // twenty-fifth / of December"): no-break spaces elsewhere, and a word joiner after each hyphen,
+  // so never inside "twenty-fifth". One text node, so a screen reader reads it as one phrase.
   const dateText = longDate(page.viewDate, now.iso);
-  if ($("date").textContent !== dateText) {
-    const i = dateText.indexOf(" of ");
-    $("date").replaceChildren(el("span", { class: "nowrap" }, dateText.slice(0, i)), " ",
-                              el("span", { class: "nowrap" }, dateText.slice(i + 1)));
-  }
+  const i = dateText.indexOf(" of ");
+  const unbroken = (s) => s.replaceAll(" ", "\u00a0").replaceAll("-", "-\u2060");
+  const shown = unbroken(dateText.slice(0, i)) + " " + unbroken(dateText.slice(i + 1));
+  if ($("date").textContent !== shown) $("date").textContent = shown;
 
-  // The color as data-lit on <html>: the stylesheet gives the band and the dot their shade.
+  // The color as data-lit on <html>: the stylesheet gives the ribbon and the dot their shade.
   const colorWord = (lit && LIT_COLORS[lit.color]) || null;
   if (colorWord) document.documentElement.dataset.lit = lit.color;
   else delete document.documentElement.dataset.lit;
