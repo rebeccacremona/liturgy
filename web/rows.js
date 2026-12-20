@@ -148,6 +148,7 @@ function complineParts(slot) {
 // One recording a day, with a menu when there are several (Mass: Vigil, Night, Dawn, Day…).
 function simpleParts(slot, day, iso) {
   const recs = day[slot.id] || [];
+  const text = (day.text || {})[slot.id];
   const actions = [], notes = [];
   const chosen = chooseRecording(recs, menuPick(iso, slot.id));   // the menu's pick, this visit only
   if (!recs.length) {
@@ -160,7 +161,6 @@ function simpleParts(slot, day, iso) {
         recs.map((r, i) => el("option", { value: i, selected: r === chosen ? "" : null },
           dots(r.variant || "Main", mins(r.duration))))));
     }
-    const text = (day.text || {})[slot.id];
     if (chosen)   // the recording, with its text beside it, as in Daytime Prayer
       actions.push(el("div", { class: "hour" },
         playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source },
@@ -170,8 +170,7 @@ function simpleParts(slot, day, iso) {
   }
   if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
   // With a recording, its text is the button beside it; without, the usual link under the title.
-  return { meta: recordingMeta(slot, recs, chosen), actions, notes,
-           ...(chosen && { text: null }) };
+  return { meta: recordingMeta(slot, recs, chosen), actions, notes, text: chosen ? null : text };
 }
 
 const PARTS = { rosary: rosaryParts, daytime: daytimeParts, compline: complineParts };
