@@ -73,10 +73,22 @@
   .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
-  /* The date in the book's serif, lined up by eye with the T: past the Chi-Rho and its gap, then
-     partway in under the T's arm (about .2 of the heading size), between its tip and its stem. */
-  .date { font-style: italic;
-          font-size: var(--fs-sm); color: var(--muted); margin: .15rem 0 0 calc(var(--h1) * 1.44 + .6rem); }
+  /* The date line: ‹ under the Chi-Rho, the date, ›, and Today when another day is showing.
+     The arrows' 44-point tap areas overhang the line rather than heighten it. */
+  .dayline { display: flex; align-items: center; flex-wrap: wrap; margin: .15rem 0 0; }
+  .dayline button { min-height: 44px; margin: -.65rem 0; border: 0; color: var(--muted); }
+  .dayline .arrow { padding: 0; width: 44px; }
+  .dayline .arrow svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6;
+                        stroke-linecap: round; stroke-linejoin: round; }
+  /* ‹ fills the space up to the date, its chevron centered under the Chi-Rho (1.24 of the heading size). */
+  .dayline #prev { width: calc(var(--h1) * 1.44 + .6rem); min-width: 44px; justify-content: flex-start;
+                   padding-left: calc(var(--h1) * .62 - .5rem); }
+  /* Today: its own line, under the date (a phone has no room beside it). */
+  .dayline .today { flex: 0 0 calc(100% - var(--h1) * 1.44 - .6rem); margin-left: calc(var(--h1) * 1.44 + .6rem);
+                    justify-content: flex-start; padding: 0; color: var(--rubric); }
+  /* The date in the book's serif, lined up by eye with the T (‹'s width takes it there): past the
+     Chi-Rho and its gap, then partway in under the T's arm (about .2 of the heading size). */
+  .date { font-style: italic; font-size: var(--fs-sm); color: var(--muted); margin: 0; }
   /* Under the date: a short gold rule broken by a cross, then a Latin line for the season. */
   .ornament { margin: 1.6rem 0 1.4rem; }
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
@@ -93,7 +105,7 @@
   .vr.v::after { left: .38em; width: .5em; top: 42%; transform: rotate(-18deg); }
   .ornament .verse-en { color: var(--muted); font-size: var(--fs-sm); margin: 0; }
   .ornament .verse-en .ref { font-variant: small-caps; letter-spacing: .04em; white-space: nowrap; }
-  .litday { margin: 0 0 1.75rem; }
+  .litday { margin: 0 0 2rem; }
   .litday:empty { display: none; }
   .litday p { margin: 0; }
   /* The day's feast or weekday, in the book's serif. */
@@ -103,8 +115,6 @@
   /* Vestment color: a dot with a hairline ring, so white shows on white. */
   .swatch { width: .8em; height: .8em; border-radius: 50%; flex: none; align-self: center;
             border: 1px solid var(--field); }
-  nav.days { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 2rem; }
-  nav.days button { padding: 0 .7rem; }
   button, .btn {
     font: inherit; font-family: var(--caps);
     font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--track); text-transform: uppercase;
@@ -246,18 +256,19 @@
         <path d="M20 32V8h3a4 4 0 0 1 0 8h-3"/><path d="M14 18.5l12 12M26 18.5l-12 12"/>
       </g>
     </svg><span><span class="cap">T</span>oday’s <span class="cap">P</span>rayers</span></h1>
-  <p class="date" id="date" aria-live="polite"></p>
+  <!-- The date between the day arrows: ‹ under the Chi-Rho, › after the date. -->
+  <nav class="dayline" aria-label="Change day">
+    <button id="prev" class="arrow" type="button" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+    <p class="date" id="date" aria-live="polite"></p>
+    <button id="next" class="arrow" type="button" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+    <button id="today" class="today" type="button" hidden>Today</button>
+  </nav>
   <div class="ornament">
     <div class="rule" aria-hidden="true"><span>&#x2720;&#xFE0E;</span></div>
     <p class="verse" id="verse" lang="la"></p>
     <p class="verse-en" id="verseEn"></p>
   </div>
   <div class="litday" id="litday"></div>
-  <nav class="days" aria-label="Change day">
-    <button id="prev" type="button" aria-label="Previous day">‹ Previous</button>
-    <button id="today" type="button" hidden>Today</button>
-    <button id="next" type="button" aria-label="Next day">Next ›</button>
-  </nav>
   <div id="banner"></div>
   <div id="complineCta" hidden></div>
   <ol class="rows" id="rows"></ol>
