@@ -111,7 +111,7 @@ Text is set in **Iowan Old Style**, the book serif built into every iPhone and M
 The page has no accounts, analytics or cookies. What it remembers is kept in the browser's **local storage** (`localStorage`) for this site's address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. All the code that reads or writes it is in `web/storage.js`, and `tests/test-storage.mjs` checks that nothing else is kept. It holds:
 
 - `pref:<group>`: your remembered choice for each group of recordings (Rosary, Compline, each Marian antiphon). Kept until replaced.
-- `prayed:<date>:<hour>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
+- `prayed:<date>:<prayer>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
 - `pos:<recording URL>`: where you left off in a recording, and the date. Forgotten after 60 days, since the Rosary and antiphon recordings recur.
 
 One more thing is kept for the current visit only, in the browser's **session storage**, which is cleared when the tab or app closes: `variant:<prayer>:<date>`, the recording you picked from a menu where a day has several (Mass: Vigil, Night, Dawn, Day…).

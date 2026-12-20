@@ -68,8 +68,8 @@ test("a damaged saved place reads as the start, and is forgotten", () => {
 });
 
 test("a menu's pick lasts this visit only (session storage)", () => {
-  S.pickFromMenu("mass", "2026-12-25", "2");
-  assert.equal(S.menuPick("mass", "2026-12-25"), "2");
-  assert.equal(S.menuPick("mass", "2026-12-24"), null);
+  S.pickFromMenu("2026-12-25", "mass", "2");
+  assert.equal(S.menuPick("2026-12-25", "mass"), "2");
+  assert.equal(S.menuPick("2026-12-24", "mass"), null);
   assert.deepEqual(Object.keys(localStorage), []);
 });

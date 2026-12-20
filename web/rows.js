@@ -10,7 +10,7 @@ import { monthDay, shortDate, mins, dots } from "./words.js";
 import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
   complineNotes, barrouxNotes, antiphonBlocks, offersAppleMusic } from "./recordings.js";
 
-// Prayed Hours opened again by hand, this visit only: "<date>:<hour>".
+// Prayed Hours opened again by hand, this visit only: "<date>:<prayer>".
 const unfolded = new Set();
 
 // The status where a recording should be (the rule is missingStatus in recordings.js).
@@ -149,13 +149,13 @@ function complineParts(slot) {
 function simpleParts(slot, day, iso) {
   const recs = day[slot.id] || [];
   const actions = [], notes = [];
-  const chosen = chooseRecording(recs, menuPick(slot.id, iso));   // the menu's pick, this visit only
+  const chosen = chooseRecording(recs, menuPick(iso, slot.id));   // the menu's pick, this visit only
   if (!recs.length) {
     actions.push(noRecording(slot, iso), providerLink(slot));
   } else {
     if (recs.length > 1) {
       actions.push(el("select", { "aria-label": `${slot.name} recording`,
-        onchange: (e) => { pickFromMenu(slot.id, iso, e.target.value); page.render(); } },
+        onchange: (e) => { pickFromMenu(iso, slot.id, e.target.value); page.render(); } },
         !chosen ? el("option", { value: "" }, "Choose a recording…") : null,
         recs.map((r, i) => el("option", { value: i, selected: r === chosen ? "" : null },
           dots(r.variant || "Main", mins(r.duration))))));

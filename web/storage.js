@@ -1,9 +1,9 @@
 // Everything the page keeps on the phone, in one place, so the README's Privacy section
 // can be checked against it. The browser's local storage for this site holds only:
 //   pref:<group>          the recording last used in a group (Rosary, Compline, each antiphon)
-//   prayed:<date>:<hour>  a Prayed mark, forgotten once its date drops off the page
+//   prayed:<date>:<prayer>  a Prayed mark, forgotten once its date drops off the page
 //   pos:<recording URL>   where you left off, and the date, forgotten after 60 days
-// and, for this visit only (session storage), variant:<hour>:<date>, the recording
+// and, for this visit only (session storage), variant:<prayer>:<date>, the recording
 // picked from a menu (Mass: Vigil, Night, Dawn, Day…). Nothing here is ever sent anywhere.
 // Nothing here reads the page or the clock, so tests/test-storage.mjs can check it in Node.
 
@@ -12,11 +12,12 @@ export const preferred = (group) => localStorage.getItem("pref:" + group);
 export const prefer = (group, key) => localStorage.setItem("pref:" + group, key);
 
 // ---------- Prayed marks ----------
-const prayedKey = (date, hour) => `prayed:${date}:${hour}`;
-export const isPrayed = (date, hour) => localStorage.getItem(prayedKey(date, hour)) === "1";
-export function markPrayed(date, hour, prayed) {
-  if (prayed) localStorage.setItem(prayedKey(date, hour), "1");
-  else localStorage.removeItem(prayedKey(date, hour));
+// `prayer` is a row's id ("lauds", "mass", "rosary"…), here and below.
+const prayedKey = (date, prayer) => `prayed:${date}:${prayer}`;
+export const isPrayed = (date, prayer) => localStorage.getItem(prayedKey(date, prayer)) === "1";
+export function markPrayed(date, prayer, prayed) {
+  if (prayed) localStorage.setItem(prayedKey(date, prayer), "1");
+  else localStorage.removeItem(prayedKey(date, prayer));
 }
 // Forget marks for days before `oldest`, the first day the page still has.
 export function forgetPrayedBefore(oldest) {
@@ -45,6 +46,6 @@ export function forgetPlacesBefore(date) {
 }
 
 // ---------- a menu's pick, this visit only ----------
-const variantKey = (hour, date) => `variant:${hour}:${date}`;
-export const menuPick = (hour, date) => sessionStorage.getItem(variantKey(hour, date));
-export const pickFromMenu = (hour, date, value) => sessionStorage.setItem(variantKey(hour, date), value);
+const variantKey = (date, prayer) => `variant:${prayer}:${date}`;   // stored prayer first, as before
+export const menuPick = (date, prayer) => sessionStorage.getItem(variantKey(date, prayer));
+export const pickFromMenu = (date, prayer, value) => sessionStorage.setItem(variantKey(date, prayer), value);
