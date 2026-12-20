@@ -38,13 +38,6 @@ const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", 
 // Night `cd`'s Compline recordings, as things stand now (Le Barroux's stand-in once overdue).
 export const complineTracks = (cd, compline) => complineTracksFor(cd, compline, barrouxState(cd));
 
-// Facts that hold every night, kept out of the way until wanted.
-function aboutCompline() {
-  return el("details", { class: "about" }, el("summary", {}, "About these recordings"),
-    el("p", {}, "Le Barroux: the monks’ traditional Compline in Latin (Psalms 4, 91 and 134 nearly every night), recorded from the abbey’s livestream by an independent project, not by the abbey."),
-    el("p", {}, "“Plays here” keeps going when the screen locks. YouTube stops unless you have YouTube Premium."));
-}
-
 // An antiphon's heading: a line above, then its name in the serif. The season's antiphon
 // has a small label (After Compline · season); another, a quiet gray line (heading).
 function antiphonHead(key, heading) {
@@ -148,7 +141,6 @@ function complineParts(slot) {
   // The Marian antiphons (which ones, and in what order: antiphonBlocks in recordings.js).
   const blocks = antiphonBlocks(compline);
   for (const b of blocks) after.push(...antiphonBlock(b.key, b.heading));
-  after.push(aboutCompline());
   return { title: cd === page.viewDate ? slot.name : `${slot.name} · ${shortDate(cd)} night`,
            meta, actions, notes, after, text: (night.text || {}).compline };
 }

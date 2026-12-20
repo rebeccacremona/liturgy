@@ -163,8 +163,6 @@ function shortcutButton(cd, tonight) {
 
 function renderRows(day) {
   const rows = $("rows");
-  // "About these recordings" stays open across redraws if it was open.
-  const aboutOpen = !!rows.querySelector(".about[open]");
   rows.replaceChildren();
   if (!day) {
     rows.append(el("li", { class: "row" }, el("p", {},
@@ -172,7 +170,6 @@ function renderRows(day) {
     return;
   }
   for (const s of SLOTS) rows.append(renderRow(s, day, page.viewDate));
-  if (aboutOpen) rows.querySelector(".about")?.setAttribute("open", "");
 }
 
 // The footer's credits are fixed, in index.html; only the update time changes.
