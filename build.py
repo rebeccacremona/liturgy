@@ -179,7 +179,7 @@ def night_prayer_form(url):
 
 # --------------------------------------------------------------- Sing the Hours
 STH_RE = re.compile(
-    r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*\|[^|]*\|\s*(Lauds|Vespers(?:\s+I{1,2})?)\s*$", re.I)
+    r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*\|[^|]*\|\s*(Lauds|Vespers(?:\s+(I{1,2}))?)\s*$", re.I)
 
 
 def parse_singthehours(xml_bytes):
@@ -189,17 +189,17 @@ def parse_singthehours(xml_bytes):
         m = STH_RE.search(it["title"])
         if not m or not it["audio"]:
             continue
-        mo, d, y, hour = m.groups()
-        y = int(y) + (2000 if len(y) == 2 else 0)
+        month, day, year, hour, vespers_number = m.groups()   # vespers_number: "I", "II" or None
+        year = int(year) + (2000 if len(year) == 2 else 0)
         try:
-            iso = dt.date(y, int(mo), int(d)).isoformat()
+            iso = dt.date(year, int(month), int(day)).isoformat()
         except ValueError:
             continue
         slot = "lauds" if hour.lower() == "lauds" else "vespers"
-        variant = None if slot == "lauds" else (hour.split()[1] if " " in hour else None)
         out.setdefault(iso, {}).setdefault(slot, []).append({
             "audio": it["audio"], "duration": norm_duration(it["duration"]),
-            "source_title": it["title"], "variant": variant and f"Vespers {variant}"})
+            "source_title": it["title"],
+            "variant": f"Vespers {vespers_number}" if vespers_number else None})
     return out
 
 
@@ -294,13 +294,16 @@ def parse_commuter(xml_bytes):
     out = {}
     for it in items(xml_bytes):
         m = COMMUTER_RE.match(it["title"])
-        if not m or not it["audio"] or m.group(2).lower() not in MONTHS:
+        if not m or not it["audio"]:
+            continue
+        weekday, month, day, year = m.groups()
+        if month.lower() not in MONTHS:
             continue
         try:
-            date = dt.date(int(m.group(4)), MONTHS[m.group(2).lower()], int(m.group(3)))
+            date = dt.date(int(year), MONTHS[month.lower()], int(day))
         except ValueError:
             continue
-        if date.strftime("%A").lower() != m.group(1).lower():
+        if date.strftime("%A").lower() != weekday.lower():
             continue
         out[date.isoformat()] = {"audio": it["audio"], "source_title": it["title"],
                                  "duration": norm_duration(it["duration"])}
