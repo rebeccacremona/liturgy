@@ -55,7 +55,7 @@ function antiphonHead(key) {
 function antiphonBlock(key, heading) {
   const a = ANTIPHONS[key];
   return [typeof heading === "string" ? el("p", { class: "subhead" }, heading) : heading,
-    el("div", { class: "actions" }, preferredFirst("antiphon:" + key, a.options.map(([src, what, url]) =>
+    el("div", { class: "actions" }, preferredFirst("antiphon:" + key, a.options.map(({ src, what, url }) =>
       remember("antiphon:" + key, url, optLink(url, src, what, `${src}: ${a.name}, ${what.replace(/ ↗$/, "")}`)))))];
 }
 

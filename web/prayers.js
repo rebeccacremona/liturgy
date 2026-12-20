@@ -33,7 +33,8 @@ export const KIND = { divineoffice: "Spoken", singthehours: "Sung", usccb: "Spok
 export const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
                       ["midafternoon", "Midafternoon", "None"]];
 
-// Marian antiphons after Compline. Each option is [source, what, url].
+// Marian antiphons after Compline. Each option: src (who sings it), what (the style,
+// and where it opens) and url.
 // "Dominican chant" and "Chant": plain chant. "Chant, arranged": the album
 // credits an arranger for the traditional melody. "Harmony": a composed setting.
 // Sources (checked 2026-12-19):
@@ -52,24 +53,24 @@ const FRIARS = "Dominican friars, Washington", OPCHANT = "OPChant, Dominican fri
 const AM = "https://music.apple.com/us/album/940836485?i=", YT = "https://www.youtube.com/watch?v=";
 export const ANTIPHONS = {
   salve: { name: "Salve Regina", options: [
-    ["Nashville Dominicans", "Audio · opens SoundCloud ↗", "https://soundcloud.com/nashville-dominicans/5-salve-regina"],
-    ["Nashville Dominicans", "Video · opens Vimeo ↗", "https://vimeo.com/78790623"],
-    [FRIARS, "Dominican chant · opens YouTube ↗", YT + "PwM3C0_WpTw"]] },
+    { src: "Nashville Dominicans", what: "Audio · opens SoundCloud ↗", url: "https://soundcloud.com/nashville-dominicans/5-salve-regina" },
+    { src: "Nashville Dominicans", what: "Video · opens Vimeo ↗", url: "https://vimeo.com/78790623" },
+    { src: FRIARS, what: "Dominican chant · opens YouTube ↗", url: YT + "PwM3C0_WpTw" }] },
   alma: { name: "Alma Redemptoris Mater", when: "Advent and Christmas", options: [
-    [OPCHANT, "Dominican chant · opens YouTube ↗", YT + "0B6JbrKJeLw"],
-    ["Sing the Hours", "Chant, simple tone · opens YouTube ↗", YT + "77gGArY13WU"],
-    [FRIARS, "Chant · opens Apple Music ↗", AM + "940836529"],
-    [BENEDICTINES, "Chant, arranged · opens YouTube ↗", YT + "O2f_TGTDfAg"]] },
+    { src: OPCHANT, what: "Dominican chant · opens YouTube ↗", url: YT + "0B6JbrKJeLw" },
+    { src: "Sing the Hours", what: "Chant, simple tone · opens YouTube ↗", url: YT + "77gGArY13WU" },
+    { src: FRIARS, what: "Chant · opens Apple Music ↗", url: AM + "940836529" },
+    { src: BENEDICTINES, what: "Chant, arranged · opens YouTube ↗", url: YT + "O2f_TGTDfAg" }] },
   ave: { name: "Ave Regina caelorum", when: "Lent", options: [
-    [OPCHANT, "Dominican chant · opens YouTube ↗", YT + "DO4eMvt9CkE"],
-    [ICK, "Chant, simple tone · opens YouTube ↗", YT + "-vu3IN1nf_o"],
-    [FRIARS, "Chant · opens Apple Music ↗", AM + "940836530"],
-    [BENEDICTINES, "Chant · opens YouTube ↗", YT + "5dzGVtG-h0A"],
-    [BENEDICTINES, "Harmony, Aichinger · opens YouTube ↗", YT + "x6nl6_f7tFg"]] },
+    { src: OPCHANT, what: "Dominican chant · opens YouTube ↗", url: YT + "DO4eMvt9CkE" },
+    { src: ICK, what: "Chant, simple tone · opens YouTube ↗", url: YT + "-vu3IN1nf_o" },
+    { src: FRIARS, what: "Chant · opens Apple Music ↗", url: AM + "940836530" },
+    { src: BENEDICTINES, what: "Chant · opens YouTube ↗", url: YT + "5dzGVtG-h0A" },
+    { src: BENEDICTINES, what: "Harmony, Aichinger · opens YouTube ↗", url: YT + "x6nl6_f7tFg" }] },
   regina: { name: "Regina caeli", when: "Easter", options: [
-    [OPCHANT, "Dominican chant · opens YouTube ↗", YT + "ifXI026h50Q"],
-    [ICK, "Chant, simple tone · opens YouTube ↗", YT + "2QJPT2kp4PM"],
-    [FRIARS, "Chant · opens Apple Music ↗", AM + "940836531"],
-    [BENEDICTINES, "Harmony, Aichinger · opens YouTube ↗", YT + "ccoQ2266Ayk"],
-    [BENEDICTINES, "Harmony, Mother Cecilia · opens YouTube ↗", YT + "8ZK_qAA5VQc"]] },
+    { src: OPCHANT, what: "Dominican chant · opens YouTube ↗", url: YT + "ifXI026h50Q" },
+    { src: ICK, what: "Chant, simple tone · opens YouTube ↗", url: YT + "2QJPT2kp4PM" },
+    { src: FRIARS, what: "Chant · opens Apple Music ↗", url: AM + "940836531" },
+    { src: BENEDICTINES, what: "Harmony, Aichinger · opens YouTube ↗", url: YT + "ccoQ2266Ayk" },
+    { src: BENEDICTINES, what: "Harmony, Mother Cecilia · opens YouTube ↗", url: YT + "8ZK_qAA5VQc" }] },
 };

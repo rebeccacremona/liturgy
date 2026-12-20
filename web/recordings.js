@@ -107,4 +107,4 @@ export function antiphonBlocks(compline) {
 
 // Whether any antiphon offered opens Apple Music (it plays whole tracks only with a subscription).
 export const offersAppleMusic = (blocks) => blocks.some(b =>
-  ANTIPHONS[b.key].options.some(([, , url]) => new URL(url).hostname === "music.apple.com"));
+  ANTIPHONS[b.key].options.some(o => new URL(o.url).hostname === "music.apple.com"));
