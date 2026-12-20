@@ -35,6 +35,8 @@
     color-scheme: light;   /* checkboxes, the slider and menus follow the page's colors */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --caps: "Cinzel", var(--serif);
+    /* The ✠ and ❧ ornaments: a shorter list than --serif, of fonts known to draw them. */
+    --ornament: "Iowan Old Style", Palatino, Georgia, serif;
     /* The type scale: labels, secondary text, body, lead, section heading (the title is sized to fit). */
     --fs-xs: .8125rem; --fs-sm: .9375rem; --fs-lg: 1.25rem; --fs-xl: 1.5rem;
     --track: .08em;   /* one letter-spacing for every line of small capitals */
@@ -57,16 +59,18 @@
     margin: 0; background: var(--bg); color: var(--fg); font-weight: 400; line-height: 1.6;
     padding: env(safe-area-inset-top) 0 0; font-variant-numeric: lining-nums;
   }
-  main { max-width: 34rem; margin: 0 auto; padding: 2.75rem 1.25rem 3rem; }
+  main {
+    max-width: 34rem; margin: 0 auto; padding: 2.75rem 1.25rem 3rem;
+    /* The heading's size, filling the line on any phone: it is about 11 times its font size wide. */
+    --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.8rem);
+  }
   /* Room for the player bar, only while it shows. */
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
-  h1 { display: flex; align-items: center; gap: .6rem; }
+  h1 { display: flex; align-items: center; gap: .6rem;
+       font-family: var(--caps); font-size: var(--h1); font-weight: 500;
+       letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Sized to the enlarged initials, and centered on the capitals rather than the line box. */
   .emblem { width: 1.24em; height: 1.24em; flex: none; position: relative; top: -.18em; }
-  /* Sized to fill the line on any phone: the heading is about 11 times its font size wide. */
-  main { --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.8rem); }
-  h1 { font-family: var(--caps); font-size: var(--h1); font-weight: 500;
-       letter-spacing: .04em; line-height: 1.15; margin: .5rem 0 0; }
   /* Rubricated initials, as in a liturgical book. */
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
   /* The date in the book's serif, lined up by eye with the T: past the Chi-Rho and its gap, then
@@ -78,7 +82,7 @@
   .ornament:has(+ .litday:empty) { margin-bottom: 1.25rem; }
   .ornament .rule { display: flex; align-items: center; gap: .45rem; width: 9rem; color: var(--gold); }
   .ornament .rule::before, .ornament .rule::after { content: ""; flex: 1; height: 1px; background: var(--gold); }
-  .ornament .rule span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.1rem; line-height: 1; }
+  .ornament .rule span { font-family: var(--ornament); font-size: 1.1rem; line-height: 1; }
   .ornament .verse { font-style: italic; margin: .7rem 0 .6rem; line-height: 1.45; }
   .ornament .vline { display: block; padding-left: 1.35em; text-indent: -1.35em; }
   /* ℣ and ℟ in red, as printed in liturgical books: the letter with a slanted stroke. */
@@ -147,20 +151,17 @@
   ol.rows { list-style: none; padding: 0; margin: 0; border-top: 3px double var(--gold); }
   .row:last-child { padding-bottom: 1rem; }
   .row { padding: 1.5rem 0 1.6rem; }
-  /* Between Hours: a hairline broken by a gold fleuron. */
-  .row + .row::before {
+  /* A hairline broken by a gold fleuron: between Hours, and before the dismissal. */
+  .row + .row::before, .dismissal::before {
     content: "\2767\FE0E"; content: "\2767\FE0E" / ""; display: block; text-align: center; color: var(--gold);
-    font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.05rem; line-height: 1;
-    margin: -2rem 0 .9rem;
+    font-family: var(--ornament); font-size: 1.05rem; line-height: 1;
     background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
       transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat;
   }
+  .row + .row::before { margin: -2rem 0 .9rem; }
+  .dismissal::before { margin-bottom: 1.6rem; }
   /* The Office's dismissal, closing the day. */
   .dismissal { text-align: center; margin: 0; }
-  .dismissal::before { content: "\2767\FE0E"; content: "\2767\FE0E" / ""; display: block; color: var(--gold); font-size: 1.05rem;
-    line-height: 1; margin-bottom: 1.6rem;
-    background: linear-gradient(to right, var(--line) calc(50% - 1.1em), transparent calc(50% - 1.1em),
-      transparent calc(50% + 1.1em), var(--line) calc(50% + 1.1em)) center / 100% 1px no-repeat; }
   .dismissal p { margin: 0; font-style: italic; }
   .dismissal .en { color: var(--muted); font-size: var(--fs-sm); font-style: normal; }
   /* A prayed Hour folds to its title, a button that opens it again. */
