@@ -224,8 +224,11 @@
     border: 1px solid var(--field); background: var(--bg); color: var(--fg); max-width: 100%;
   }
   .banner { border-left: 3px solid var(--warn); padding: .2rem 0 .2rem .8rem; margin: 0 0 1.25rem; font-size: var(--fs-sm); }
-  footer { color: var(--muted); font-size: var(--fs-sm); margin-top: 2rem; }
-  footer a { color: inherit; }
+  /* The credits: small, with faint underlines, so the list of links reads as a colophon. */
+  footer { color: var(--muted); font-size: var(--fs-xs); line-height: 1.6; margin-top: 2rem; }
+  footer a { color: inherit; text-decoration-color: var(--field); text-decoration-thickness: 1px;
+             text-underline-offset: .2em; }
+  footer a:hover { text-decoration-color: currentColor; }
   /* The player: a tray above the page, in its own shade of paper (or black), with a gold rule
      and a shadow, so it never reads as more of the page scrolling under it. */
   #player {
