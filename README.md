@@ -112,6 +112,7 @@ The page has no accounts, analytics or cookies. What it remembers is kept in the
 - `pref:<group>`: your remembered choice for each group of recordings (Rosary, Compline, each Marian antiphon). Kept until replaced.
 - `prayed:<date>:<prayer>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
 - `pos:<recording URL>`: where you left off in a recording, and the date. Forgotten after 60 days, since the Rosary and antiphon recordings recur.
+- `theme`: *Day* or *Night*, if you chose one in the footer. Choosing *Auto* removes it.
 
 One more thing is kept for the current visit only, in the browser’s **session storage**, which is cleared when the tab or app closes: `variant:<prayer>:<date>`, the recording you picked from a menu where a day has several (Mass: Vigil, Night, Dawn, Day…).
 

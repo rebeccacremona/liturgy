@@ -287,11 +287,31 @@
     border: 1px solid var(--field); background: var(--bg); color: var(--fg); max-width: 100%;
   }
   .banner { border-left: 3px solid var(--warn); padding: .2rem 0 .2rem .8rem; margin: 0 0 1.25rem; font-size: var(--fs-sm); }
-  /* The credits: small, with faint underlines, so the list of links reads as a colophon. */
-  footer { color: var(--muted); font-size: var(--fs-xs); line-height: 1.6; margin-top: 2rem; }
+  /* The colophon: under a hairline, well clear of the dismissal, so the prayer has its own
+     space. Small, with faint underlines, so the list of links reads as a colophon. */
+  footer { color: var(--muted); font-size: var(--fs-xs); line-height: 1.6;
+           margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
   footer a { color: inherit; text-decoration-color: var(--field); text-decoration-thickness: 1px;
              text-underline-offset: .2em; }
   footer a:hover { text-decoration-color: currentColor; }
+  /* Auto / Day / Night, the last thing on the page, well clear of the credits. Quiet, like the
+     credits: no label (the icons and words speak for themselves; screen readers hear "Colors"),
+     gray small capitals, no frame or fill; the chosen one in the text's color, underlined in
+     gold. Each is a radio, so arrow keys move between them; the tap areas (44 points) overhang
+     the line rather than heighten it. */
+  .theme { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.1rem; margin: 4.5rem 0 0; }
+  .seg label { font-family: var(--caps); font-weight: 600; letter-spacing: var(--track);
+               text-transform: uppercase; }
+  .seg { display: inline-flex; gap: 1.1rem; }
+  .seg label { position: relative; display: inline-flex; align-items: center; gap: .3rem;
+               min-height: 44px; margin: -.75rem 0; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .seg input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; margin: 0; cursor: pointer; }
+  .seg svg { width: 1.05em; height: 1.05em; flex: none; }
+  .seg label:hover { color: var(--fg); }
+  .seg label:has(:checked) { color: var(--fg); }
+  .seg label:has(:checked)::after { content: ""; position: absolute; left: 0; right: 0; bottom: .55rem;
+                                    height: 1px; background: var(--gold); }
+  .seg input:focus-visible { outline: 3px solid var(--focus); outline-offset: -6px; border-radius: 4px; }
   /* The player: a tray above the page, in its own shade of paper (or black), with a gold rule
      and a shadow, so it never reads as more of the page scrolling under it. */
   #player {
@@ -368,8 +388,10 @@
     <p lang="la">Benedicamus Domino. <span class="vr r" role="img" aria-label="Response">R</span> Deo gratias.</p>
     <p class="en">Let us bless the Lord. Thanks be to God.</p>
   </div>
-  <!-- The credits are fixed; app.js fills in only the update time, once data.json loads. -->
-  <footer id="footer" hidden><span id="updated"></span>
+  <!-- The credits, then the colors switch, last on the page. The credits are fixed; app.js fills in only the
+       update time, once data.json loads. -->
+  <footer id="footer" hidden>
+    <span id="updated"></span>
     Recordings © their publishers:
     <a href="https://divineoffice.org/">Divine Office</a>,
     <a href="https://www.singthehours.org/">Sing the Hours</a>,
@@ -383,7 +405,16 @@
     <a href="https://www.youtube.com/@OPChant">OPChant</a>,
     <a href="https://benedictinesofmary.org/">Benedictines of Mary</a>,
     <a href="https://institute-christ-king.org/">Institute of Christ the King</a>.
-    Calendar: <a href="https://litcal.johnromanodorazio.com/">Liturgical Calendar API</a> (USA).</footer>
+    Calendar: <a href="https://litcal.johnromanodorazio.com/">Liturgical Calendar API</a> (USA).
+    <!-- Night colors: Auto follows dark mode and the night hours; Day or Night is remembered. -->
+    <div class="theme">
+      <div class="seg" id="theme" role="radiogroup" aria-label="Colors">
+        <label title="Night colors from 8 p.m. to 5 a.m., or in dark mode"><input type="radio" name="theme" value="auto"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>Auto</label>
+        <label><input type="radio" name="theme" value="day"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>Day</label>
+        <label><input type="radio" name="theme" value="night"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 10.1A5.8 5.8 0 0 1 5.9 2.6a5.8 5.8 0 1 0 7.5 7.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Night</label>
+      </div>
+    </div>
+  </footer>
 </main>
 
 <section id="player" hidden aria-label="Player">

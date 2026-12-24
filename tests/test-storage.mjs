@@ -20,12 +20,24 @@ for (const name of ["localStorage", "sessionStorage"])
 const S = await import("../web/storage.js");
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 
-test("only the three kinds of key the README lists are kept on the phone", () => {
+test("only the four kinds of key the README lists are kept on the phone", () => {
   S.prefer("rosary", "scriptural");
+  S.chooseTheme("night");
   S.markPrayed("2026-12-19", "lauds", true);
   S.savePlace("https://example.org/a.mp3", 75.9, "2026-12-19");
   assert.deepEqual(Object.keys(localStorage).sort(),
-    ["pos:https://example.org/a.mp3", "prayed:2026-12-19:lauds", "pref:rosary"]);
+    ["pos:https://example.org/a.mp3", "prayed:2026-12-19:lauds", "pref:rosary", "theme"]);
+});
+
+test("Day or Night is remembered; Auto, or anything else, is forgotten", () => {
+  assert.equal(S.themeChoice(), null);
+  S.chooseTheme("day");
+  assert.equal(S.themeChoice(), "day");
+  S.chooseTheme("auto");
+  assert.equal(S.themeChoice(), null);
+  assert.deepEqual(Object.keys(localStorage), []);
+  localStorage.setItem("theme", "sepia");
+  assert.equal(S.themeChoice(), null);
 });
 
 test("a remembered choice is read back", () => {

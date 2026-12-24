@@ -3,6 +3,7 @@
 //   pref:<group>          the recording last used in a group (Rosary, Compline, each antiphon)
 //   prayed:<date>:<prayer>  a Prayed mark, forgotten once its date drops off the page
 //   pos:<recording URL>   where you left off, and the date, forgotten after 60 days
+//   theme                 "day" or "night", chosen in the footer; absent means automatic
 // and, for this visit only (session storage), variant:<prayer>:<date>, the recording
 // picked from a menu (Mass: Vigil, Night, Dawn, Day…). Nothing here is ever sent anywhere.
 // Nothing here reads the page or the clock, so tests/test-storage.mjs can check it in Node.
@@ -43,6 +44,17 @@ export function forgetPlacesBefore(date) {
     let saved; try { saved = JSON.parse(localStorage.getItem(k))[1] || ""; } catch { saved = ""; }
     if (saved < date) localStorage.removeItem(k);
   }
+}
+
+// ---------- Day or Night, chosen in the footer (night.js reads it too) ----------
+// null means automatic: night colors in dark mode or the night hours.
+export const themeChoice = () => {
+  const t = localStorage.getItem("theme");
+  return t === "day" || t === "night" ? t : null;
+};
+export function chooseTheme(t) {
+  if (t === "day" || t === "night") localStorage.setItem("theme", t);
+  else localStorage.removeItem("theme");
 }
 
 // ---------- a menu's pick, this visit only ----------

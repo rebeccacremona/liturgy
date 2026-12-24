@@ -18,7 +18,7 @@ import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
 import { page, bostonNow, complineDate } from "./state.js";
 import { playButton } from "./player.js";
 import { renderRow, complineTracks } from "./rows.js";
-import { preferred, forgetPrayedBefore } from "./storage.js";
+import { preferred, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
 import { shortcutChoice } from "./recordings.js";
 import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, isEvening, currentLittleHour, hourPassed } from "./time.js";
 import { longDate, monthDay, spellOrdinals } from "./words.js";
@@ -66,13 +66,18 @@ function render() {
 }
 page.render = render;   // so a row's recording menu can redraw
 
-// Night colors (dark mode, or the night hours), and Safari's own bars in the page's
-// paper (or night) color.
+// Night colors (Night chosen in the footer, or on Auto: dark mode or the night hours), and
+// Safari's own bars in the page's paper (or night) color.
 function renderTheme(now) {
-  const root = document.documentElement;
-  root.classList.toggle("night", matchMedia("(prefers-color-scheme: dark)").matches || isNight(now.hour));
+  const root = document.documentElement, choice = themeChoice();
+  const night = choice ? choice === "night"
+    : matchMedia("(prefers-color-scheme: dark)").matches || isNight(now.hour);
+  root.classList.toggle("night", night);
   $("themeColor").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+  for (const r of document.getElementsByName("theme")) r.checked = r.value === (choice || "auto");
 }
+// The footer's Auto / Day / Night: takes effect at once, and is remembered (storage.js).
+$("theme").onchange = (e) => { chooseTheme(e.target.value); renderTheme(bostonNow()); };
 
 // The date, the versicle, and the day's celebration.
 // `lit` is the day's liturgical entry, if the calendar had one.
