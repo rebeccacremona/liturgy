@@ -20,7 +20,7 @@ import { playButton, trackOf } from "./player.js";
 import { renderRow, complineTracks } from "./rows.js";
 import { preferred, isPrayed, menuPick, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
 import { shortcutChoice, chooseRecording, prayedMark, laudsHasInvitatory } from "./recordings.js";
-import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, currentLittleHour, hourPassed, suggestions } from "./time.js";
+import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, suggestions } from "./time.js";
 import { longDate, monthDay, shortDate, spellOrdinals, dots } from "./words.js";
 
 // Past this age, in hours, the page warns that recent recordings may be missing.
@@ -45,8 +45,6 @@ function viewKey() {
     isNight(n.hour),
     suggestedId(n),
     n.hour >= BARROUX_POSTED_HOUR,
-    currentLittleHour(n.iso, n),
-    SLOTS.filter(s => hourPassed(s.id, page.viewDate, n)).length,
     ageH > STALE_HOURS ? Math.round(ageH) : 0,
   ].join("|");
 }
@@ -61,6 +59,7 @@ function render() {
   renderBanner();
   renderSuggestion(now);
   renderRows(day);
+  fillSuggested();
   renderFooter();
   lastKey = viewKey();   // drawn for this moment: the minute timer needn't draw it again
 }
@@ -144,7 +143,17 @@ function renderSuggestion(now, steady) {
   box.hidden = !node;
   box.replaceChildren(...(node ? [node] : []));
 }
-page.prayedChanged = () => renderSuggestion(bostonNow(), true);
+page.prayedChanged = () => { renderSuggestion(bostonNow(), true); fillSuggested(); };
+
+// The one red button below: the row's button for what the top button suggests (the same
+// recording, or the same YouTube link). Every other button is outlined, so red always means
+// "pray this next". With the top button hidden, nothing below is red.
+function fillSuggested() {
+  const box = $("suggestion"), top = !box.hidden && box.firstElementChild;
+  const key = (n) => n.dataset.src || n.getAttribute("href");
+  for (const n of $("rows").querySelectorAll(".opt"))
+    n.classList.toggle("primary", !!top && key(n) === key(top));
+}
 const suggestedId = (now) => { const n = suggestedButton(now); return n ? n.dataset.next : ""; };
 // The same suggestion for the player to offer once a recording ends: its track, or null when there is none or it opens elsewhere (sung Compline on YouTube).
 page.nextTrack = () => { const n = suggestedButton(bostonNow()); return (n && trackOf(n)) || null; };
@@ -157,7 +166,7 @@ function suggestedButton(now) {
   for (const id of suggestions(now, prayed, laudsHasInvitatory(today, menuPick(now.iso, "lauds")))) {
     const node = id === "compline" ? complineButton() : dayButton(id, now.iso);
     if (node) {
-      node.classList.add("next-cta");
+      node.classList.add("next-cta", "primary");
       node.dataset.next = id;
       return node;
     }
@@ -195,7 +204,7 @@ function shortcutButton(cd, tonight) {
       return playButton(tracks.spoken, { source: "Compline", what: "Divine Office, English · plays here" });
     default:
       return optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
-        `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`, true);
+        `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`);
   }
 }
 

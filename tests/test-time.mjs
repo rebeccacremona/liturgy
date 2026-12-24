@@ -68,31 +68,10 @@ test("the top button, when Lauds opens with the Invitatory: straight to Lauds", 
   assert.deepEqual(at(18, "lauds"), ["vespers"]);
 });
 
-test("the Little Hour for the time of day, only for today", () => {
-  const now = (hour) => ({ iso: "2026-12-19", hour });
-  assert.equal(T.currentLittleHour("2026-12-19", now(11)), "midmorning");
-  assert.equal(T.currentLittleHour("2026-12-19", now(12)), "midday");
-  assert.equal(T.currentLittleHour("2026-12-19", now(14)), "midday");
-  assert.equal(T.currentLittleHour("2026-12-19", now(15)), "midafternoon");
-  assert.equal(T.currentLittleHour("2026-12-20", now(11)), null);
-});
-
 test("Le Barroux: waiting before 2 p.m., then stale or missing by when the list was built", () => {
   const p = (iso, hour) => ({ iso, hour });
   assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 13), p("2026-12-19", 13)), "waiting");
   assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 14), p("2026-12-19", 13)), "stale");
   assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 16), p("2026-12-19", 14)), "missing");
   assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-20", 1), p("2026-12-19", 22)), "missing");
-});
-
-test("hourPassed: only today, only Hours with a set time", () => {
-  const at = (hour) => ({ iso: "2026-12-19", hour });
-  assert.equal(T.hourPassed("lauds", "2026-12-19", at(11)), false);
-  assert.equal(T.hourPassed("lauds", "2026-12-19", at(12)), true);
-  assert.equal(T.hourPassed("daytime", "2026-12-19", at(16)), false);
-  assert.equal(T.hourPassed("daytime", "2026-12-19", at(17)), true);
-  for (const id of ["invitatory", "readings", "mass", "rosary", "vespers", "compline", "toString"])
-    assert.equal(T.hourPassed(id, "2026-12-19", at(23)), false, id);
-  assert.equal(T.hourPassed("lauds", "2026-12-18", at(23)), false, "another day is never 'passed'");
-  assert.equal(T.hourPassed("lauds", "2026-12-20", at(23)), false);
 });

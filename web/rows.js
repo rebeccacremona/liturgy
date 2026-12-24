@@ -5,7 +5,6 @@ import { LATIN, KIND, HOURS, ANTIPHONS } from "./prayers.js";
 import { page, bostonNow, complineDate, barrouxState } from "./state.js";
 import { playButton } from "./player.js";
 import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from "./storage.js";
-import { currentLittleHour, hourPassed } from "./time.js";
 import { monthDay, shortDate, mins, dots } from "./words.js";
 import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
   complineNotes, barrouxNotes, antiphonBlocks, prayedMark, laudsHasInvitatory, INVITATORY_IN_LAUDS } from "./recordings.js";
@@ -32,8 +31,6 @@ function preferredFirst(group, nodes) {
   const want = preferred(group);
   return [...nodes].sort((a, b) => (b.dataset.pref === want) - (a.dataset.pref === want));
 }
-// One red button per prayer: the first choice (your usual one) is filled, the rest outlined.
-const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", i === 0), n));
 
 // Night `cd`'s Compline recordings, as things stand now (Le Barroux's stand-in once overdue).
 // Each ticks night `cd`'s Prayed box when it plays to its end.
@@ -91,13 +88,11 @@ function rosaryParts(slot, day, iso) {
   }
   const note = commuterNote(iso, !!rosary.commuter,
     { sourceOk: page.data.sources.commuter === "ok", today: bostonNow().iso });
-  return { meta: [mysteries], actions: fillFirst(preferredFirst("rosary", actions)), notes: note ? [note] : [] };
+  return { meta: [mysteries], actions: preferredFirst("rosary", actions), notes: note ? [note] : [] };
 }
 
 // Three Hours, each its own recording, with its text beside it.
-// Today, the Hour for the time of day is filled in; the others are outlined. All of them play.
 function daytimeParts(slot, day, iso) {
-  const nowHour = currentLittleHour(iso, bostonNow());
   const recs = day.daytime || {};
   const texts = day.text || {};
   const actions = [], notes = [], missing = [];
@@ -108,7 +103,7 @@ function daytimeParts(slot, day, iso) {
     if (rec) actions.push(el("div", { class: "hour" },
       playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office",
                    prayed: { date: iso, id: "daytime", part: id } },  // Prayed once all three are heard
-        { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots(slot.source, mins(rec.duration), "plays here") }),
+        { source: `${name} · ${latin}`, what: dots(slot.source, mins(rec.duration), "plays here") }),
       textBtn));
     else {
       missing.push(name);
@@ -143,7 +138,7 @@ function complineParts(slot) {
       { source: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
       { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
-    actions = fillFirst(preferredFirst("compline", actions));
+    actions = preferredFirst("compline", actions);
     notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
       sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,
       recentDate: tracks.recent && tracks.recent.date }));
@@ -197,8 +192,6 @@ export function renderRow(slot, day, iso) {
   const meta = dots(...parts.meta);
   const prayedOn = slot.id === "compline" ? complineDate() : iso;
   const foldKey = `${prayedOn}:${slot.id}`;   // its entry in `unfolded`
-  // Today, an Hour whose time has gone by stays playable but steps back.
-  const passed = hourPassed(slot.id, iso, bostonNow());
   const metaParts = [meta || null, textLink].filter(Boolean)
     .flatMap((x, i) => i ? [" · ", x] : [x]);
   const body = el("div", { class: "rowbody", id: `body-${slot.id}` },
@@ -207,7 +200,7 @@ export function renderRow(slot, day, iso) {
     el("div", { class: "actions" }, parts.actions),
     parts.notes.map(n => el("p", { class: "note" }, n)), parts.after);
   const h2 = el("h2", {});
-  const li = el("li", { class: "row " + slot.id + (passed ? " passed" : ""), id: slot.id });
+  const li = el("li", { class: "row " + slot.id, id: slot.id });
   // A prayed Hour folds to its title; the title opens it again, for the rest of this visit.
   const toggle = el("button", { type: "button", class: "fold", "aria-controls": body.id, onclick: () => {
     if (unfolded.has(foldKey)) unfolded.delete(foldKey);

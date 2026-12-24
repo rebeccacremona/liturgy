@@ -1,6 +1,6 @@
 // The page's sense of time: dates in Boston time, which night's Compline to show,
-// the times of day, and when each Hour's time has passed. Nothing here reads the
-// page, storage or the network, so tests/test-time.mjs can check every rule in Node.
+// the times of day. Nothing here reads the page, storage or the network, so
+// tests/test-time.mjs can check every rule in Node.
 
 export const TZ = "America/New_York";
 export const BEDTIME_CUTOFF_HOUR = 3;     // before 3 a.m., Compline means last night's
@@ -29,22 +29,6 @@ export function complineDateAt(now, viewDate, chosen) {
   return !chosen && now.hour < BEDTIME_CUTOFF_HOUR ? addDays(now.iso, -1) : viewDate;
 }
 export const isNight = (hour) => hour >= NIGHT_HOURS[0] || hour < NIGHT_HOURS[1];
-
-// The Little Hour for the time of day, only when viewing today:
-// Terce before noon, Sext until 3 p.m., then None.
-export function currentLittleHour(iso, now) {
-  if (iso !== now.iso) return null;
-  return now.hour < 12 ? "midmorning" : now.hour < 15 ? "midday" : "midafternoon";
-}
-
-// Whether an Hour's customary time has passed, today only (Boston time). A general custom,
-// not a rubric: Lauds by noon; the Little Hours by 5 p.m., when Vespers begins. Vespers keeps
-// until the day ends and Compline until the 3 a.m. cutoff. The Invitatory is simply the day's
-// first prayer, whenever that is; the Office of Readings, Mass readings and the Rosary have
-// no set hour.
-export const PASSED_AT = { lauds: 12, daytime: 17 };
-export const hourPassed = (id, iso, now) =>
-  iso === now.iso && Object.hasOwn(PASSED_AT, id) && now.hour >= PASSED_AT[id];
 
 // The button at the top: what to pray next. Each prayer it may suggest, in order, with the
 // clock hours when it does: [from, until), wrapping past midnight for Compline. The page's

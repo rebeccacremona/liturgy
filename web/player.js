@@ -21,13 +21,13 @@ export const trackOf = (button) => tracks.get(button);
 
 // A two-line Play button: `opt.source` (who publishes or sings it, in small capitals) over `opt.what`
 // (what it is and where it plays), which reads "Pause" while this track plays.
-// `opt.quiet`: outlined rather than filled. `track.prayed`, { date, id, part, also }: the row whose
+// Outlined; the page fills the one that matches the button at the top. `track.prayed`, { date, id, part, also }: the row whose
 // Prayed box it ticks when it plays to its end (`part`: which of Daytime Prayer's Hours;
 // `also`: other rows it ticks too, as a Lauds that opens with the Invitatory).
 export function playButton(track, opt) {
   const playing = current && current.src === track.src && !audio.paused;
   const button = el("button", {
-    type: "button", class: (opt.quiet ? "" : "primary ") + "play opt",
+    type: "button", class: "play opt",
     "data-src": track.src, "data-label": opt.what, "data-title": track.title,
     "aria-label": `${playing ? "Pause" : "Play"}: ${track.title}`,
     onclick: () => playTrack(track),
