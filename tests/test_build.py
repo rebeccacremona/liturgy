@@ -366,5 +366,22 @@ class SavedCopies(unittest.TestCase):
         self.assertIn("Just a moment", str(cm.exception))
 
 
+class Version(unittest.TestCase):
+    def run_git(self, returncode=0, stdout="", error=None):
+        def run(*args, **kwargs):
+            if error:
+                raise error
+            return build.subprocess.CompletedProcess(args, returncode, stdout, "")
+        return run
+
+    def test_the_tag_or_tag_and_commit(self):
+        self.assertEqual(build.version(self.run_git(stdout="v4\n")), "v4")
+        self.assertEqual(build.version(self.run_git(stdout="v4-1-gf9aff82\n")), "v4-1-gf9aff82")
+
+    def test_none_without_tags_or_git(self):
+        self.assertIsNone(build.version(self.run_git(returncode=128)))
+        self.assertIsNone(build.version(self.run_git(error=FileNotFoundError())))
+
+
 if __name__ == "__main__":
     unittest.main()

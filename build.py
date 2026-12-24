@@ -12,6 +12,7 @@ import datetime as dt
 import json
 import re
 import shutil
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -557,6 +558,19 @@ def get_feed(name, url, parse, timeout=30, cache=CACHE, fetch=fetch, sleep=time.
     return result, None
 
 
+def version(run=subprocess.run):
+    """The page's version: the latest tag, plus commits since and the commit when past it
+    ("v4", or "v4-1-gf9aff82"). None when git or the tags are missing, and the page then
+    shows none. The workflow checks out the full history so the tags are there."""
+    try:
+        out = run(["git", "describe", "--tags"], cwd=ROOT, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() or None
+
+
 def main():
     now = dt.datetime.now(TZ)
     parsed, status, saved = {}, {}, {}
@@ -579,6 +593,7 @@ def main():
         status["litcal"] = f"error: {type(e).__name__}"
     data = {
         "built": now.isoformat(timespec="minutes"),
+        "version": version(),
         "timezone": "America/New_York",
         "sources": status,
         # Feeds published from their last good copy this time, and when it was saved.

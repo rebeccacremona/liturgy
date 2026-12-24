@@ -252,13 +252,15 @@ function renderRows(day) {
   for (const s of SLOTS) rows.append(renderRow(s, day, page.viewDate));
 }
 
-// The footer's credits are fixed, in index.html; only the update time changes.
+// The footer's credits are fixed, in index.html; only the update time and version change.
 function renderFooter() {
   const built = new Date(page.data.built).toLocaleString("en-US",
     { timeZone: TZ, dateStyle: "long", timeStyle: "short" });
   // "9:00 PM" -> "9:00 p.m.", with the time kept on one line.
   const time = built.replace(/\s([AP])M\b/, (m, x) => `\u00a0${x.toLowerCase()}.m.`);
-  $("updated").textContent = `Updated ${time} (Boston time).`;
+  // The version (the latest tag, e.g. "v4", or "v4-1-gf9aff82" past it) after a middle dot.
+  const v = page.data.version ? ` \u00b7 ${page.data.version}` : "";
+  $("updated").textContent = `Updated ${time} (Boston time)${v}.`;
   $("footer").hidden = false;
 }
 
