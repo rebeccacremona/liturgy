@@ -27,6 +27,8 @@ import { longDate, monthDay, shortDate, spellOrdinals, dots } from "./words.js";
 const STALE_HOURS = 12;
 // A page left open fetches data.json again this often while it's visible.
 const REFETCH_MS = 30 * 60000;
+// The source, linked from the footer's version (and, in index.html, its credits).
+const REPO = "https://github.com/rebeccacremona/liturgy";
 
 let lastText = null;   // data.json as last fetched, to tell whether a refetch changed it
 let lastLoad = 0;      // when data.json was last fetched
@@ -260,9 +262,15 @@ function renderFooter() {
   const time = built.replace(/\s([AP])M\b/, (m, x) => `\u00a0${x.toLowerCase()}.m.`);
   $("updated").textContent = `Updated ${time} (Boston time).`;
   // The version on its own line above the update time: the latest tag, e.g. "v4", or
-  // "v4-1-gf9aff82" past it. None when the build had no tags.
-  $("version").textContent = page.data.version || "";
-  $("version").hidden = !page.data.version;
+  // "v4-1-gf9aff82" past it. None when the build had no tags. It links to the code as of
+  // that version: the tag, or past it the commit (the hash after "-g").
+  const v = page.data.version || "";
+  const ref = v.match(/-g([0-9a-f]+)$/)?.[1] || v;
+  const link = document.createElement("a");
+  link.href = `${REPO}/tree/${encodeURIComponent(ref)}`;
+  link.textContent = v;
+  $("version").replaceChildren(...(v ? [link] : []));
+  $("version").hidden = !v;
   $("footer").hidden = false;
 }
 

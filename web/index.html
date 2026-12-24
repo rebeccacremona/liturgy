@@ -322,6 +322,8 @@
   footer a:hover { text-decoration-color: currentColor; }
   /* The version, alone above the update time and credits, heading the colophon. */
   footer .version { margin: 0 0 .5rem; font-variant-numeric: lining-nums tabular-nums; }
+  /* The link to the source, alone below the credits, closing the colophon as the version opens it. */
+  footer .code { margin: .5rem 0 0; }
   /* Auto / Day / Night, the last thing on the page, well clear of the credits. Quiet, like the
      credits: no label (the icons and words speak for themselves; screen readers hear "Colors"),
      gray small capitals, no frame or fill; the chosen one in the text's color, underlined in
@@ -447,6 +449,7 @@
     <a href="https://benedictinesofmary.org/">Benedictines of Mary</a>,
     <a href="https://institute-christ-king.org/">Institute of Christ the King</a>.
     Calendar: <a href="https://litcal.johnromanodorazio.com/">Liturgical Calendar API</a> (USA).
+    <p class="code">Code: <a href="https://github.com/rebeccacremona/liturgy">GitHub</a>.</p>
     <!-- Night colors: Auto follows dark mode and the night hours; Day or Night is remembered. -->
     <div class="theme">
       <div class="seg" id="theme" role="radiogroup" aria-label="Colors">
