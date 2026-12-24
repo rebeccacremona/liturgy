@@ -1,7 +1,7 @@
 // Which recordings each prayer offers, and what the page says when one is missing
 // or late: the status where a recording should be, the Rosary and Le Barroux notes,
 // the pick among several recordings, Compline's notes and its Marian antiphons, and
-// which recording the evening shortcut opens. Nothing here reads the page, storage
+// which Compline recording the button at the top opens. Nothing here reads the page, storage
 // or the network (the caller passes in today, the feeds' status and any saved
 // choice), so tests/test-recordings.mjs can check every rule in Node.
 import { ANTIPHONS } from "./prayers.js";
@@ -57,7 +57,7 @@ export function complineTracksFor(cd, compline, barroux) {
   };
 }
 
-// What the evening shortcut opens: the remembered Compline choice (`pref`) when tonight
+// What the button at the top opens for Compline: the remembered Compline choice (`pref`) when tonight
 // has it, else "sung". "latin" opens Le Barroux, or its stand-in ("recent") once overdue.
 // "spoken" is Divine Office: the page no longer calls it that, but the key stays so
 // choices already saved on the phone still match.

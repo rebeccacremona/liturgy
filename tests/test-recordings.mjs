@@ -61,7 +61,7 @@ test("Le Barroux's stand-in is offered only once the night's recording is overdu
   assert.equal(R.complineTracksFor(TODAY, { latin_recent: recent }, "missing").recent.date, "2026-12-19");
 });
 
-test("the evening shortcut follows the remembered Compline choice when tonight has it", () => {
+test("the top button follows the remembered Compline choice when tonight has it", () => {
   const all = { latin: {}, recent: false, spoken: {} };
   assert.equal(R.shortcutChoice("latin", all), "latin");
   assert.equal(R.shortcutChoice("latin", { latin: false, recent: {}, spoken: {} }), "recent");

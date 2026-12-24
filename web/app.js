@@ -5,7 +5,7 @@
 //   player.js      the player, and where you left off in each recording
 //   prayers.js     the prayers in order, their Latin titles and the antiphons' recordings
 //   seasons.js     each season's versicle and the liturgical colors
-//   time.js        Boston time, the Compline night, the times of day (tested)
+//   time.js        Boston time, the Compline night, the times of day, what to pray next (tested)
 //   recordings.js  which recordings to offer, and what to say when one is missing (tested)
 //   words.js       the date and durations in words (tested)
 //   state.js       what the page is showing, shared with the row builders
@@ -13,15 +13,15 @@
 //   dom.js         small helpers for building the page's elements
 //   night.js       night colors before the first paint (a plain script, run from <head>)
 import { $, el, vr, optLink } from "./dom.js";
-import { SLOTS } from "./prayers.js";
+import { SLOTS, KIND } from "./prayers.js";
 import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
 import { page, bostonNow, complineDate } from "./state.js";
 import { playButton } from "./player.js";
 import { renderRow, complineTracks } from "./rows.js";
-import { preferred, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
-import { shortcutChoice } from "./recordings.js";
-import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, isEvening, currentLittleHour, hourPassed } from "./time.js";
-import { longDate, monthDay, spellOrdinals } from "./words.js";
+import { preferred, isPrayed, menuPick, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
+import { shortcutChoice, chooseRecording } from "./recordings.js";
+import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, currentLittleHour, hourPassed, suggestions } from "./time.js";
+import { longDate, monthDay, shortDate, spellOrdinals, dots } from "./words.js";
 
 // Past this age, in hours, the page warns that recent recordings may be missing.
 const STALE_HOURS = 12;
@@ -43,7 +43,7 @@ function viewKey() {
     n.iso,
     complineDate(),
     isNight(n.hour),
-    isEvening(n.hour),
+    suggestedId(n),
     n.hour >= BARROUX_POSTED_HOUR,
     currentLittleHour(n.iso, n),
     SLOTS.filter(s => hourPassed(s.id, page.viewDate, n)).length,
@@ -59,7 +59,7 @@ function render() {
   renderHeader(now, day && day.liturgical);
   renderNav(now);
   renderBanner();
-  renderComplineShortcut(now);
+  renderSuggestion(now);
   renderRows(day);
   renderFooter();
   lastKey = viewKey();   // drawn for this moment: the minute timer needn't draw it again
@@ -134,18 +134,47 @@ function renderBanner() {
     `This list was last updated ${Math.round(ageH)} hours ago. Recent recordings may be missing.`));
 }
 
-// Evening shortcut: one tap opens tonight's Compline. Hidden by day and when browsing
-// other dates.
-function renderComplineShortcut(now) {
-  const cd = complineDate();
-  const tonight = (page.data.days[cd] || {}).compline;
-  const cta = $("complineCta");
-  cta.hidden = !(isEvening(now.hour) && !page.explicitDate && tonight);
-  cta.replaceChildren();
-  if (!tonight) return;
-  const node = shortcutButton(cd, tonight);
-  node.classList.add("compline-cta");
-  cta.append(node);
+// The button at the top: one tap plays what to pray next, by the time of day and the Prayed
+// marks (the rule is suggestions in time.js). Hidden when nothing is due and when browsing
+// other dates. `steady`: a Prayed box was just ticked, so it changes only if it stays shown
+// or hidden; nothing moves under the finger, and the minute timer catches the rest.
+function renderSuggestion(now, steady) {
+  const box = $("suggestion"), node = suggestedButton(now);
+  if (steady && !node !== box.hidden) return;
+  box.hidden = !node;
+  box.replaceChildren(...(node ? [node] : []));
+}
+page.prayedChanged = () => renderSuggestion(bostonNow(), true);
+const suggestedId = (now) => { const n = suggestedButton(now); return n ? n.dataset.next : ""; };
+
+// The first suggestion that has a recording, as a button, or null.
+function suggestedButton(now) {
+  if (page.explicitDate) return null;
+  const prayed = (id) => isPrayed(id === "compline" ? complineDate() : now.iso, id);
+  for (const id of suggestions(now, prayed)) {
+    const node = id === "compline" ? complineButton() : dayButton(id, now.iso);
+    if (node) {
+      node.classList.add("next-cta");
+      node.dataset.next = id;
+      return node;
+    }
+  }
+  return null;
+}
+
+// The Invitatory, Lauds, the Office of Readings, Mass readings or Vespers: the day's recording,
+// the one its row plays (the same title, so either button shows Pause while it plays). The
+// variant (Vespers I, or Christmas's Day Mass) goes on the second line.
+function dayButton(id, iso) {
+  const slot = SLOTS.find(s => s.id === id);
+  const rec = chooseRecording((page.data.days[iso] || {})[id] || [], menuPick(iso, id));
+  return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source },
+    { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], "plays here") });
+}
+// Tonight's Compline (last night's, before 3 a.m.).
+function complineButton() {
+  const cd = complineDate(), tonight = (page.data.days[cd] || {}).compline;
+  return tonight ? shortcutButton(cd, tonight) : null;
 }
 
 // The remembered Compline choice when tonight has that recording, else sung Compline

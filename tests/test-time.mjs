@@ -37,9 +37,27 @@ test("before 3 a.m., Compline is last night's, unless a date was chosen", () => 
   assert.equal(T.complineDateAt(three, "2026-12-20", false), "2026-12-20");
 });
 
-test("night colors from 8 p.m. to 5 a.m.; the Compline shortcut from 7 p.m. to 3 a.m.", () => {
+test("night colors from 8 p.m. to 5 a.m.", () => {
   assert.deepEqual([19, 20, 4, 5].map(T.isNight), [false, true, true, false]);
-  assert.deepEqual([18, 19, 2, 3].map(T.isEvening), [false, true, true, false]);
+});
+
+test("the top button: the Invitatory first, then the Hour for the time of day", () => {
+  const at = (hour, ...prayed) => T.suggestions({ iso: "2026-12-19", hour }, id => prayed.includes(id));
+  assert.deepEqual(at(7), ["invitatory", "lauds"]);
+  assert.deepEqual(at(7, "invitatory"), ["lauds"], "Matins and Mass wait for Lauds");
+  assert.deepEqual(at(7, "invitatory", "lauds"), ["readings", "mass"]);
+  assert.deepEqual(at(10, "invitatory", "lauds", "readings"), ["mass"]);
+  assert.deepEqual(at(10, "invitatory", "lauds", "mass"), ["readings"]);
+  assert.deepEqual(at(10, "invitatory", "lauds", "readings", "mass"), [], "nothing until Vespers");
+  assert.deepEqual(at(12, "invitatory", "lauds"), [], "past noon, nothing until Vespers");
+  assert.deepEqual(at(12), [], "Lauds unprayed by noon: nothing until Vespers");
+  assert.deepEqual(at(18, "invitatory"), ["vespers"]);
+  assert.deepEqual(at(19, "invitatory"), ["vespers", "compline"]);
+  assert.deepEqual(at(20, "invitatory", "vespers"), ["compline"]);
+  assert.deepEqual(at(21), ["compline"], "from 9 p.m., Compline; the Invitatory never opens it");
+  assert.deepEqual(at(1), ["compline"], "before 3 a.m., last night's Compline");
+  assert.deepEqual(at(1, "compline"), []);
+  assert.deepEqual(at(3, "compline"), ["invitatory", "lauds"]);
 });
 
 test("the Little Hour for the time of day, only for today", () => {

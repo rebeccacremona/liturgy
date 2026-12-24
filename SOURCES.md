@@ -39,6 +39,7 @@ Key to the “Basis” column:
 | Dominicans sing the *Salve Regina* after Compline every night | Recalled: the Dominican custom. | not yet |
 | A Saturday night, or the eve of a solemnity, takes the next day’s season for Compline and its antiphon | Recalled: first Vespers and Night Prayer belong to the following day. | not yet |
 | When an Hour’s time has passed today, so that its buttons step back to outlines: Lauds at noon; the Little Hours at 5 p.m., when Vespers would begin. The Invitatory (the day’s first prayer, whenever that is), Vespers, Compline, the Office of Readings, Mass readings and the Rosary never do | Recalled: the general custom of the hours, simplified. The clock times are the page’s own choice; the Hours are tied to times of day, not to clock times. | not yet |
+| What the button at the top suggests: the Invitatory first; Lauds 3 a.m.–noon, then the Office of Readings and the Mass readings until noon, Vespers 5–9 p.m., Compline 7 p.m.–3 a.m. (after Vespers, or from 9 p.m.) | The page’s own choices, for convenience. The Invitatory opening the day’s first Hour is the general rule; the clock times are not. | — |
 | Before 3 a.m., “Compline” means last night’s | The page’s own choice, for someone praying late. Not a liturgical rule. | — |
 | Monastic Compline is nearly the same every night: Psalms 4, 91 and 134 | Document: *Rule of St Benedict*, chapter 18 (Psalms 4, 90 and 133 in the Vulgate’s numbering) | not yet |
 

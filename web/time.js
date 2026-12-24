@@ -4,7 +4,6 @@
 
 export const TZ = "America/New_York";
 export const BEDTIME_CUTOFF_HOUR = 3;     // before 3 a.m., Compline means last night's
-export const EVENING_START_HOUR = 19;     // the sung-Compline shortcut shows from 7 p.m.
 export const NIGHT_HOURS = [20, 5];       // night colors from 8 p.m. to 5 a.m. (night.js repeats it)
 // Le Barroux's Compline is posted right after the monks sing it, about 1:40 p.m.
 // Boston time (checked over two weeks in December 2026). Past 2 p.m. it is late.
@@ -30,7 +29,6 @@ export function complineDateAt(now, viewDate, chosen) {
   return !chosen && now.hour < BEDTIME_CUTOFF_HOUR ? addDays(now.iso, -1) : viewDate;
 }
 export const isNight = (hour) => hour >= NIGHT_HOURS[0] || hour < NIGHT_HOURS[1];
-export const isEvening = (hour) => hour >= EVENING_START_HOUR || hour < BEDTIME_CUTOFF_HOUR;
 
 // The Little Hour for the time of day, only when viewing today:
 // Terce before noon, Sext until 3 p.m., then None.
@@ -47,6 +45,27 @@ export function currentLittleHour(iso, now) {
 export const PASSED_AT = { lauds: 12, daytime: 17 };
 export const hourPassed = (id, iso, now) =>
   iso === now.iso && Object.hasOwn(PASSED_AT, id) && now.hour >= PASSED_AT[id];
+
+// The button at the top: what to pray next. Each prayer it may suggest, in order, with the
+// clock hours when it does: [from, until), wrapping past midnight for Compline. The page's
+// own choices, not rubrics. Lauds from the 3 a.m. cutoff until noon; then, once Lauds is
+// prayed, the Office of Readings and the Mass readings until noon; Vespers from 5 p.m.;
+// Compline from 7 p.m. until the cutoff. Vespers gives way to Compline at 9 p.m., so a late
+// night goes straight to bed. Daytime Prayer and the Rosary are never suggested.
+export const SUGGEST_HOURS = { lauds: [3, 12], readings: [3, 12], mass: [3, 12], vespers: [17, 21], compline: [19, 3] };
+export const AFTER_LAUDS = ["readings", "mass"];
+const within = (hour, [from, until]) => from < until ? hour >= from && hour < until : hour >= from || hour < until;
+
+// What the button may suggest at `now`, best first: those open now that aren't marked Prayed
+// (`prayed(id)`), in the order above. The Invitatory goes before them, until it is prayed,
+// unless the first is Compline, which the Invitatory never opens. The page offers the first
+// that has a recording; none (an empty list) hides the button.
+export function suggestions(now, prayed) {
+  const open = Object.keys(SUGGEST_HOURS).filter(id => within(now.hour, SUGGEST_HOURS[id]) && !prayed(id)
+    && (!AFTER_LAUDS.includes(id) || prayed("lauds")));
+  if (open.length && open[0] !== "compline" && !prayed("invitatory")) open.unshift("invitatory");
+  return open;
+}
 
 // Where night `cd`'s Le Barroux recording stands, when it isn't in the list:
 // "waiting" (not due yet), "stale" (due, but the list was built before it), "missing".

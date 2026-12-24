@@ -211,6 +211,7 @@ export function renderRow(slot, day, iso) {
     markPrayed(prayedOn, slot.id, e.target.checked);
     unfolded.delete(foldKey);
     fold(e.target.checked);
+    page.prayedChanged();   // the button at the top may now suggest the next prayer
   } });
   box.checked = isPrayed(prayedOn, slot.id);
   fold(box.checked);
