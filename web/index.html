@@ -98,8 +98,10 @@
     body { max-width: 40rem; margin: 0 auto; min-height: 100vh;
            box-shadow: 0 0 0 1px var(--sheet-edge), 0 .75rem 2.5rem var(--sheet-shadow); }
   }
-  /* Room for the player bar, only while it shows. */
-  body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
+  /* Room for the player bar, only while it shows (--player-h, its height, set by player.js);
+     and when the keyboard moves to a button under the bar, the browser scrolls it clear. */
+  body:has(#player:not([hidden])) main { padding-bottom: calc(var(--player-h, 9rem) + 3rem); }
+  html:has(#player:not([hidden])) { scroll-padding-bottom: calc(var(--player-h, 9rem) + 1rem); }
   /* The header is centered, as a breviary's title page, down to the double gold rule; the Hours
      below it are set flush left, as its text. */
   /* At the top, the Chi-Rho as a seal on a ribbon in the day's color, as on a church document.
@@ -366,6 +368,18 @@
   #seek::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
     border: 2px solid var(--tray); }
   #time { margin-left: auto; font-variant-numeric: lining-nums tabular-nums; color: var(--muted); font-size: var(--fs-sm); }
+  /* A short screen: a laptop zoomed to 200% or more (zoom shrinks the screen in CSS pixels), or a
+     phone on its side. The type and the 44-point tap areas stay as they are; the space around them
+     shrinks. The header comes up, so the first button shows sooner, and the player is slimmer, with
+     the slider beside the buttons where there is room for it, so it covers less of the page. */
+  @media (max-height: 32em) {
+    .medal { --medal: 2rem; --ribbon: 1.25rem; --gap: 1rem; }
+    .litday { margin-top: 1rem; }
+    .ornament { margin: 1rem 0 1.25rem; }
+    #player { padding-top: .5rem; padding-bottom: calc(.5rem + env(safe-area-inset-bottom)); }
+    #seek { order: 0; flex: 1 1 8rem; height: 44px; margin: 0; }
+    #time { margin-left: 0; }
+  }
   /* Line breaks: headings balanced, paragraphs without a lone last word. */
   h1, h2, .litday .name, .antiphon-head p, .dismissal p { text-wrap: balance; }
   p, .opt .what, .alist .what { text-wrap: pretty; }

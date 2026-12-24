@@ -131,6 +131,12 @@ function closePlayer() {
   if (b) b.focus();
 }
 $("close").onclick = closePlayer;
+// The bar's height, for the page's CSS (--player-h): room under the last Hour, and room the
+// browser keeps clear when it scrolls a focused button into view, so the bar never covers it.
+// A hidden bar measures 0. Zoomed in, or on a short screen, the bar is a large share of it.
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--player-h", `${$("player").offsetHeight}px`);
+}).observe($("player"));
 // Escape closes it too, on a computer; a menu that is open takes the Escape first.
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !e.defaultPrevented && !$("player").hidden) closePlayer();
