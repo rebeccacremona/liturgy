@@ -36,7 +36,13 @@ function preferredFirst(group, nodes) {
 const fillFirst = (nodes) => nodes.map((n, i) => (n.classList.toggle("primary", i === 0), n));
 
 // Night `cd`'s Compline recordings, as things stand now (Le Barroux's stand-in once overdue).
-export const complineTracks = (cd, compline) => complineTracksFor(cd, compline, barrouxState(cd));
+// Each ticks night `cd`'s Prayed box when it plays to its end.
+export function complineTracks(cd, compline) {
+  const tracks = complineTracksFor(cd, compline, barrouxState(cd));
+  for (const k of Object.keys(tracks))
+    if (tracks[k]) tracks[k] = { ...tracks[k], prayed: { date: cd, id: "compline" } };
+  return tracks;
+}
 
 // An antiphon's heading: a line above, then its name in the serif. The line above is a small
 // label (After Compline · season) for the night's own antiphon, or `heading` in quiet gray.
@@ -69,15 +75,18 @@ function rosaryParts(slot, day, iso) {
   const mysteries = `${rosary.mysteries} Mysteries`;
   const actions = [
     remember("rosary", "standard", playButton(
-      { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army" },
+      { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army",
+        prayed: { date: iso, id: "rosary" } },
       { source: "Rosary Army", what: "Standard · plays here" })),
     remember("rosary", "scriptural", playButton(
-      { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army" },
+      { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army",
+        prayed: { date: iso, id: "rosary" } },
       { source: "Rosary Army", what: "Scriptural · plays here" }))];
   if (rosary.commuter) {
     const episode = iso === bostonNow().iso ? "Today’s episode" : "This day’s episode";
     actions.push(remember("rosary", "commuter", playButton(
-      { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary" },
+      { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary",
+        prayed: { date: iso, id: "rosary" } },
       { source: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") })));
   }
   const note = commuterNote(iso, !!rosary.commuter,
@@ -97,7 +106,8 @@ function daytimeParts(slot, day, iso) {
     const text = texts[id];
     const textBtn = text && textButton(text, `${name} Prayer`, slot.textAt);
     if (rec) actions.push(el("div", { class: "hour" },
-      playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office" },
+      playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office",
+                   prayed: { date: iso, id: "daytime", part: id } },  // Prayed once all three are heard
         { source: `${name} · ${latin}`, quiet: id !== nowHour, what: dots(slot.source, mins(rec.duration), "plays here") }),
       textBtn));
     else {
@@ -163,7 +173,8 @@ function simpleParts(slot, day, iso) {
     }
     if (chosen)   // the recording, with its text beside it, as in Daytime Prayer
       actions.push(el("div", { class: "hour" },
-        playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source },
+        playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source,
+                     prayed: { date: iso, id: slot.id } },
           { source: slot.source, what: dots(KIND[slot.feed], mins(chosen.duration), "plays here") }),
         text && textButton(text, slot.name, slot.textAt)));
     else notes.push("Several recordings are listed for this date. Choose one.");

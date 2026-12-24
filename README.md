@@ -74,7 +74,7 @@ Compline before 3 a.m. means last night’s Compline.
 
 **Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. In Rosary and Compline that first choice is the one filled in red and the others are outlined, so each prayer has one red button. The button at the top follows your Compline choice when that recording exists for tonight. Stored only on the phone (see *Privacy*).
 
-**Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
+**Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. A recording that plays here to its end ticks the box itself; Daytime Prayer waits until all three Hours have played to their end, and unticking it starts it over. Recordings that open elsewhere (sung Compline on YouTube, the antiphons) can’t be followed, so those stay by hand. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
 
 **Hours whose time has passed:** once an Hour’s customary time has passed (Lauds at noon, Daytime Prayer at 5 p.m.), its buttons step back to outlines. It still plays: praying late is better than not at all. The Invitatory, the day’s first prayer whenever that is, never steps back; nor do Vespers, Compline, the Office of Readings, Mass readings or the Rosary. The times are in `web/time.js` and listed in SOURCES.md.
 
@@ -112,7 +112,7 @@ Text is set in **Iowan Old Style**, the book serif built into every iPhone and M
 The page has no accounts, analytics or cookies. What it remembers is kept in the browser’s **local storage** (`localStorage`) for this site’s address, on that device only. Unlike a cookie, local storage is never sent with a request, and there is no server to send it to. All the code that reads or writes it is in `web/storage.js`, and `tests/test-storage.mjs` checks that nothing else is kept. It holds:
 
 - `pref:<group>`: your remembered choice for each group of recordings (Rosary, Compline, each Marian antiphon). Kept until replaced.
-- `prayed:<date>:<prayer>`: a *Prayed* mark. Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
+- `prayed:<date>:<prayer>`: a *Prayed* mark (and `prayed:<date>:daytime/<hour>`: one of Daytime Prayer’s Hours played to its end). Forgotten once its date drops off the page, which keeps only 3 days back (`DAYS_BACK` in `build.py`).
 - `pos:<recording URL>`: where you left off in a recording, and the date. Forgotten after 60 days, since the Rosary and antiphon recordings recur.
 - `theme`: *Day* or *Night*, if you chose one in the footer. Choosing *Auto* removes it.
 

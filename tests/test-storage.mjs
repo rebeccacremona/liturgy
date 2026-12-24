@@ -59,6 +59,24 @@ test("Prayed marks are set, cleared, and forgotten once their day leaves the pag
   assert.equal(S.preferred("rosary"), "standard", "other keys are left alone");
 });
 
+test("a recording heard to its end ticks its row; Daytime Prayer waits for all three Hours", () => {
+  const hours = ["midmorning", "midday", "midafternoon"];
+  S.heard("2026-12-19", "lauds", undefined, hours);
+  assert.equal(S.isPrayed("2026-12-19", "lauds"), true);
+  S.heard("2026-12-19", "daytime", "midday", hours);
+  S.heard("2026-12-19", "daytime", "midmorning", hours);
+  assert.equal(S.isPrayed("2026-12-19", "daytime"), false);
+  S.heard("2026-12-19", "daytime", "midafternoon", hours);
+  assert.equal(S.isPrayed("2026-12-19", "daytime"), true);
+  // Unticked by hand: it starts over, so one more Hour heard doesn't tick it again.
+  S.markPrayed("2026-12-19", "daytime", false);
+  S.heard("2026-12-19", "daytime", "midday", hours);
+  assert.equal(S.isPrayed("2026-12-19", "daytime"), false);
+  // The Hours heard are forgotten with their day, like any mark.
+  S.forgetPrayedBefore("2026-12-20");
+  assert.deepEqual(Object.keys(localStorage), []);
+});
+
 test("where you left off: whole seconds, forgotten at the end or after its date", () => {
   const a = "https://example.org/a.mp3", b = "https://example.org/b.mp3";
   assert.equal(S.savedPlace(a), 0);

@@ -2,6 +2,7 @@
 // can be checked against it. The browser's local storage for this site holds only:
 //   pref:<group>          the recording last used in a group (Rosary, Compline, each antiphon)
 //   prayed:<date>:<prayer>  a Prayed mark, forgotten once its date drops off the page
+//                         (and prayed:<date>:daytime/<hour>, one of Daytime Prayer's Hours heard)
 //   pos:<recording URL>   where you left off, and the date, forgotten after 60 days
 //   theme                 "day" or "night", chosen in the footer; absent means automatic
 // and, for this visit only (session storage), variant:<prayer>:<date>, the recording
@@ -18,7 +19,20 @@ const prayedKey = (date, prayer) => `prayed:${date}:${prayer}`;
 export const isPrayed = (date, prayer) => localStorage.getItem(prayedKey(date, prayer)) === "1";
 export function markPrayed(date, prayer, prayed) {
   if (prayed) localStorage.setItem(prayedKey(date, prayer), "1");
-  else localStorage.removeItem(prayedKey(date, prayer));
+  else {
+    localStorage.removeItem(prayedKey(date, prayer));
+    // Unticked by hand: forget its parts heard too (below), so it starts over.
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith(prayedKey(date, prayer) + "/")) localStorage.removeItem(k);
+  }
+}
+// A recording played to its end marks its row Prayed. A row of several recordings
+// (Daytime Prayer: `part` is one of `parts`) keeps each one heard as prayed:<date>:<prayer>/<part>,
+// and is marked only once all of them have been heard.
+export function heard(date, prayer, part, parts) {
+  if (!part) { markPrayed(date, prayer, true); return; }
+  localStorage.setItem(prayedKey(date, `${prayer}/${part}`), "1");
+  if (parts.every(p => isPrayed(date, `${prayer}/${p}`))) markPrayed(date, prayer, true);
 }
 // Forget marks for days before `oldest`, the first day the page still has.
 export function forgetPrayedBefore(oldest) {

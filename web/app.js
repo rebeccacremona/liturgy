@@ -168,7 +168,8 @@ function suggestedButton(now) {
 function dayButton(id, iso) {
   const slot = SLOTS.find(s => s.id === id);
   const rec = chooseRecording((page.data.days[iso] || {})[id] || [], menuPick(iso, id));
-  return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source },
+  return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
+                             prayed: { date: iso, id } },
     { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], "plays here") });
 }
 // Tonight's Compline (last night's, before 3 a.m.).

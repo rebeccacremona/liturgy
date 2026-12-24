@@ -1,9 +1,10 @@
 // The player: one track at a time, never auto-advances. The bar at the foot of the
 // page, the Play buttons on the rows, and where you left off in each recording.
 import { $, el } from "./dom.js";
-import { bostonNow } from "./state.js";
+import { bostonNow, page } from "./state.js";
 import { addDays } from "./time.js";
-import { savedPlace, savePlace, forgetPlace, forgetPlacesBefore } from "./storage.js";
+import { HOURS } from "./prayers.js";
+import { savedPlace, savePlace, forgetPlace, forgetPlacesBefore, heard } from "./storage.js";
 
 const audio = $("audio");
 let current = null;
@@ -13,7 +14,8 @@ let restored = false;
 
 // A two-line Play button: `opt.source` (who publishes or sings it, in small capitals) over `opt.what`
 // (what it is and where it plays), which reads "Pause" while this track plays.
-// `opt.quiet`: outlined rather than filled.
+// `opt.quiet`: outlined rather than filled. `track.prayed`, { date, id, part }: the row whose
+// Prayed box it ticks when it plays to its end (`part`: which of Daytime Prayer's Hours).
 export function playButton(track, opt) {
   const playing = current && current.src === track.src && !audio.paused;
   return el("button", {
@@ -117,7 +119,14 @@ audio.addEventListener("timeupdate", () => {
 });
 audio.addEventListener("play", syncButtons);
 audio.addEventListener("pause", () => { syncButtons(); savePosition(); });
-audio.addEventListener("ended", () => { if (current) forgetPlace(current.src); syncButtons(); });
+// Played to its end: start it over next time, and tick its row's Prayed box (the antiphons have none).
+audio.addEventListener("ended", () => {
+  if (!current) return;
+  forgetPlace(current.src);
+  syncButtons();
+  const p = current.prayed;
+  if (p) { heard(p.date, p.id, p.part, HOURS.map(([id]) => id)); page.render(); }
+});
 audio.addEventListener("error", () => current && showError(current));
 
 // Forget saved positions after 60 days (Rosary and antiphon recordings recur).
