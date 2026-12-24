@@ -195,7 +195,8 @@
   .hour .textbtn { flex: none; align-self: stretch; width: 3rem; padding: 0; color: var(--muted); }
   .textbtn .book { width: 1.4rem; height: 1.4rem; }
   /* The Marian antiphons after Compline: a small heading, then a plain list of recordings.
-     The second antiphon's line above its name is a quiet gray, not the label's red caps. */
+     The second antiphon's line above its name is a quiet gray, not the label's red caps.
+     Only the label is in caps and red, so the list stays below it: who sings, in plain serif. */
   .antiphon-head { margin: 2.25rem 0 .7rem; }
   .antiphon-head + .alist + .antiphon-head { margin-top: 2rem; }
   .antiphon-head .note { font-size: var(--fs-sm); color: var(--muted); }
@@ -203,8 +204,7 @@
   .alist a { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center;
              min-height: 44px; padding: .6rem .1rem; border-bottom: 1px solid var(--field);
              color: var(--fg); text-decoration: none; line-height: 1.25; }
-  .alist .src { font-family: var(--caps); font-size: var(--fs-xs); font-weight: 600;
-                letter-spacing: var(--track); text-transform: uppercase; color: var(--rubric); }
+  .alist .src { color: var(--fg); }   /* plain serif: the red caps belong to the heading alone */
   .alist .what { grid-column: 1; font-size: var(--fs-sm); font-style: italic; color: var(--muted); }
   .alist .at { grid-column: 2; grid-row: 1 / span 2; font-size: var(--fs-sm); color: var(--muted); }
   .alist .ext { margin-left: .25em; }
