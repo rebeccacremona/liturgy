@@ -320,6 +320,8 @@
   footer a { color: inherit; text-decoration-color: var(--field); text-decoration-thickness: 1px;
              text-underline-offset: .2em; }
   footer a:hover { text-decoration-color: currentColor; }
+  /* The version, alone above the update time and credits, heading the colophon. */
+  footer .version { margin: 0 0 .5rem; font-variant-numeric: lining-nums tabular-nums; }
   /* Auto / Day / Night, the last thing on the page, well clear of the credits. Quiet, like the
      credits: no label (the icons and words speak for themselves; screen readers hear "Colors"),
      gray small capitals, no frame or fill; the chosen one in the text's color, underlined in
@@ -429,6 +431,7 @@
   <!-- The credits, then the colors switch, last on the page. The credits are fixed; app.js fills in only the
        update time and version, once data.json loads. -->
   <footer id="footer" hidden>
+    <p class="version" id="version" hidden></p>
     <span id="updated"></span>
     Recordings © their publishers:
     <a href="https://divineoffice.org/">Divine Office</a>,

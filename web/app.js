@@ -258,9 +258,11 @@ function renderFooter() {
     { timeZone: TZ, dateStyle: "long", timeStyle: "short" });
   // "9:00 PM" -> "9:00 p.m.", with the time kept on one line.
   const time = built.replace(/\s([AP])M\b/, (m, x) => `\u00a0${x.toLowerCase()}.m.`);
-  // The version (the latest tag, e.g. "v4", or "v4-1-gf9aff82" past it) after a middle dot.
-  const v = page.data.version ? ` \u00b7 ${page.data.version}` : "";
-  $("updated").textContent = `Updated ${time} (Boston time)${v}.`;
+  $("updated").textContent = `Updated ${time} (Boston time).`;
+  // The version on its own line above the update time: the latest tag, e.g. "v4", or
+  // "v4-1-gf9aff82" past it. None when the build had no tags.
+  $("version").textContent = page.data.version || "";
+  $("version").hidden = !page.data.version;
   $("footer").hidden = false;
 }
 
