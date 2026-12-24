@@ -111,9 +111,10 @@
   h1 .cap { color: var(--rubric); font-size: 1.3em; font-weight: 600; line-height: 0; }
   /* The date line: ‹ the date ›, centered, and Today under it when another day is showing.
      The arrows keep their places either side; a date too long for a small phone wraps between
-     them. The arrows' 44-point tap areas overhang the line rather than heighten it. */
+     them. The arrows' 44-point tap areas overhang the line rather than heighten it.
+     The gap above scales with the title, so the date stays close to it at every size. */
   .dayline { display: grid; grid-template-columns: 44px minmax(0, max-content) 44px; justify-content: center;
-             align-items: center; margin: .15rem 0 0; }
+             align-items: center; margin: calc(var(--h1) * .24) 0 0; }
   .dayline button { min-height: 44px; margin: -.65rem 0; border: 0; color: var(--muted); }
   .dayline .arrow { padding: 0; width: 44px; }
   .dayline .arrow svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6;
