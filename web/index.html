@@ -38,6 +38,8 @@
     --lit-purple: #5b3a8c; --lit-rose: #d48aa0; --lit-white: #fff; --lit-red: #b3202e;
     --lit-green: #2e6b3a; --lit-black: #000; --lit-gold: var(--gold);
     --tray: #f1e9dc; --tray-shadow: rgb(36 31 26 / .12);   /* the player's paper, a shade darker */
+    /* On a wide screen, the desk the page lies on, and the page's edge and shadow. */
+    --desk: #ebe2d2; --sheet-edge: rgb(36 31 26 / .06); --sheet-shadow: rgb(36 31 26 / .12);
     color-scheme: light;   /* checkboxes, the slider and menus follow the page's colors */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --caps: "Cinzel", var(--serif);
@@ -55,6 +57,7 @@
     --accent: var(--gold); --accent-fg: #111; --warn: #f0b35a; --bad: #ff9a9a; --focus: #9cc4ff;
     --rubric: var(--gold);
     --tray: #1c1816; --tray-shadow: rgb(0 0 0 / .55);
+    --desk: #0a0807; --sheet-edge: rgb(255 255 255 / .04); --sheet-shadow: rgb(0 0 0 / .6);
     /* By night, lighter shades at an even 5:1 or so on the black, none brighter than the text:
        white is the text's own color, so Christmas and Easter don't glare at bedtime. */
     --lit-purple: #8f74c4; --lit-rose: #b87d8f; --lit-white: var(--fg); --lit-red: #cf5a63;
@@ -88,6 +91,13 @@
      so this leaves a margin on any phone. */
   body { --h1: clamp(1.4rem, calc((100vw - 3.1rem) / 11.2), 2.8rem); }
   main { max-width: 34rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+  /* On a phone the screen's edges are the page's. On a wide screen the page is a sheet on a
+     darker desk, edged and shadowed, and the ribbon hangs from its top. */
+  @media (min-width: 48rem) {
+    html { background: var(--desk); }
+    body { max-width: 40rem; margin: 0 auto; min-height: 100vh;
+           box-shadow: 0 0 0 1px var(--sheet-edge), 0 .75rem 2.5rem var(--sheet-shadow); }
+  }
   /* Room for the player bar, only while it shows. */
   body:has(#player:not([hidden])) main { padding-bottom: 12rem; }
   /* The header is centered, as a breviary's title page, down to the double gold rule; the Hours
