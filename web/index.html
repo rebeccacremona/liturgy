@@ -32,6 +32,7 @@
     --bg: #faf6ee; --fg: #241f1a; --muted: #675e54; --line: #e4dacb; --field: #cbbfad;
     --accent: var(--red); --accent-fg: #fff; --warn: #8a4b00; --bad: #9b1c1c; --focus: #1a5fb4;
     --rubric: var(--red); --season: transparent;
+    --seal: var(--red);   /* the Chi-Rho seal: red by day, echoing the initials */
     /* Liturgical colors, for the ribbon and the dot. By day, deep enough to read on paper (5:1 or
        more, apart from rose and white, which get an edge). White is pure white, edged in gold. */
     --lit-purple: #5b3a8c; --lit-rose: #d48aa0; --lit-white: #fff; --lit-red: #b3202e;
@@ -58,6 +59,10 @@
        white is the text's own color, so Christmas and Easter don't glare at bedtime. */
     --lit-purple: #8f74c4; --lit-rose: #b87d8f; --lit-white: var(--fg); --lit-red: #cf5a63;
     --lit-green: #5b9868;
+    /* The day's color as dyed cloth in dim light, half mixed into the black: the ribbon, and the
+       seal on it. Day red would sink into the black, and the initials it echoes are gold by night. */
+    --dyed: color-mix(in oklab, var(--season) 55%, var(--bg));
+    --seal: var(--dyed);
     color-scheme: dark;
   }
   /* The day's color (data-lit, set by app.js), for the ribbon and the dot. */
@@ -215,10 +220,14 @@
           clip-path: var(--fork); background: var(--edge); }
   #band::before { content: ""; position: absolute; inset: 0 var(--edge-w) calc(var(--edge-w) * 1.5);
                   clip-path: var(--fork); background: var(--fill); }
-  /* By night the day's shades are made to show as a small dot; a ribbon that size is softer, as
-     dyed cloth in dim light, half mixed into the black. */
-  .night #band { --fill: color-mix(in oklab, var(--season) 55%, var(--bg)); }
+  /* By night the day's shades are made to show as a small dot; a ribbon that size is softer
+     (--dyed, with the seal). */
+  .night #band { --fill: var(--dyed); }
   [data-lit="white"] #band { --edge: var(--gold); --edge-w: 1.5px; }
+  /* White on paper barely shows, so by day a soft shadow lifts the ribbon and seal off the page.
+     By night the seal is the black, gold only: on the gray of dimmed white the Chi-Rho would fade. */
+  html:not(.night)[data-lit="white"] .medal { filter: drop-shadow(0 1px 1.5px rgb(36 31 26 / .28)); }
+  .night[data-lit="white"] { --seal: var(--bg); }
   .night[data-lit="black"] #band { --edge: var(--muted); --edge-w: 1px; }
   ol.rows { list-style: none; padding: 0; margin: 0; border-top: 3px double var(--gold); }
   .row:last-child { padding-bottom: 1rem; }
@@ -358,7 +367,7 @@
 <body>
 <!-- The Chi-Rho as a seal on a ribbon in the day’s liturgical color. -->
 <div class="medal" aria-hidden="true"><div id="band"></div><svg class="emblem" viewBox="0 0 40 40" focusable="false">
-      <circle cx="20" cy="20" r="18.5" fill="var(--red)" stroke="var(--gold)" stroke-width="2"/>
+      <circle cx="20" cy="20" r="18.5" fill="var(--seal)" stroke="var(--gold)" stroke-width="2"/>
       <!-- Chi-Rho after Constantine's labarum: a large Chi crossing at the circle's center, the Rho's
            stem through it and a small loop above, clear of the arms. Set .3 left of the axis, so the
            loop's weight on the right leaves the whole mark centered to the eye. -->
