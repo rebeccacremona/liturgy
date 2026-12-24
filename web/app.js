@@ -17,10 +17,10 @@ import { SLOTS, KIND } from "./prayers.js";
 import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
 import { page, bostonNow, complineDate } from "./state.js";
 import { playButton, trackOf } from "./player.js";
-import { renderRow, complineTracks } from "./rows.js";
+import { renderRow, complineTracks, rosaryChoices, littleHourChoice } from "./rows.js";
 import { preferred, isPrayed, menuPick, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
 import { shortcutChoice, chooseRecording, prayedMark, laudsHasInvitatory } from "./recordings.js";
-import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, suggestions } from "./time.js";
+import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, suggestions, choices } from "./time.js";
 import { longDate, monthDay, shortDate, spellOrdinals, dots } from "./words.js";
 
 // Past this age, in hours, the page warns that recent recordings may be missing.
@@ -134,14 +134,18 @@ function renderBanner() {
 }
 
 // The button at the top: one tap plays what to pray next, by the time of day and the Prayed
-// marks (the rule is suggestions in time.js). Hidden when nothing is due and when browsing
+// marks (the rule is suggestions in time.js). When nothing is due, a short menu to pick from
+// in its place, all outlined (the rule is choices in time.js). Both hidden when browsing
 // other dates. `steady`: a Prayed box was just ticked, so it changes only if it stays shown
 // or hidden; nothing moves under the finger, and the minute timer catches the rest.
 function renderSuggestion(now, steady) {
   const box = $("suggestion"), node = suggestedButton(now);
-  if (steady && !node !== box.hidden) return;
-  box.hidden = !node;
-  box.replaceChildren(...(node ? [node] : []));
+  const menu = node ? [] : choiceButtons(now);
+  if (steady && !(node || menu.length) !== box.hidden) return;
+  box.hidden = !(node || menu.length);
+  box.replaceChildren(...(node ? [node] : menu.length ? [el("div", { class: "choices" },
+    el("p", { class: "choices-head" }, "Nothing due now. Or pray:"),
+    el("div", { class: "choice-list" }, menu))] : []));
 }
 page.prayedChanged = () => { renderSuggestion(bostonNow(), true); fillSuggested(); };
 
@@ -149,21 +153,30 @@ page.prayedChanged = () => { renderSuggestion(bostonNow(), true); fillSuggested(
 // recording, or the same YouTube link). Every other button is outlined, so red always means
 // "pray this next". With the top button hidden, nothing below is red.
 function fillSuggested() {
-  const box = $("suggestion"), top = !box.hidden && box.firstElementChild;
+  const box = $("suggestion"), top = !box.hidden && box.querySelector(".next-cta");
   const key = (n) => n.dataset.src || n.getAttribute("href");
   for (const n of $("rows").querySelectorAll(".opt"))
     n.classList.toggle("primary", !!top && key(n) === key(top));
 }
-const suggestedId = (now) => { const n = suggestedButton(now); return n ? n.dataset.next : ""; };
+// What the top shows, for viewKey: the suggestion's id, or the menu's.
+const suggestedId = (now) => {
+  const n = suggestedButton(now);
+  return n ? n.dataset.next : page.explicitDate ? "" : choices(now, ...dueState(now)).join(",");
+};
 // The same suggestion for the player to offer once a recording ends: its track, or null when there is none or it opens elsewhere (sung Compline on YouTube).
 page.nextTrack = () => { const n = suggestedButton(bostonNow()); return (n && trackOf(n)) || null; };
+
+// The arguments suggestions and choices (time.js) take after `now`: the Prayed marks, and
+// whether today's Lauds opens with the Invitatory.
+function dueState(now) {
+  const prayed = (id) => isPrayed(id === "compline" ? complineDate() : now.iso, id);
+  return [prayed, laudsHasInvitatory(page.data.days[now.iso], menuPick(now.iso, "lauds"))];
+}
 
 // The first suggestion that has a recording, as a button, or null.
 function suggestedButton(now) {
   if (page.explicitDate) return null;
-  const prayed = (id) => isPrayed(id === "compline" ? complineDate() : now.iso, id);
-  const today = page.data.days[now.iso];
-  for (const id of suggestions(now, prayed, laudsHasInvitatory(today, menuPick(now.iso, "lauds")))) {
+  for (const id of suggestions(now, ...dueState(now))) {
     const node = id === "compline" ? complineButton() : dayButton(id, now.iso);
     if (node) {
       node.classList.add("next-cta", "primary");
@@ -174,15 +187,35 @@ function suggestedButton(now) {
   return null;
 }
 
+// The menu when nothing is due: a button for each choice that has a recording today. The
+// Rosary is your usual recording; a Little Hour ("daytime/midday") plays as in its row.
+// All of them play here, so the second line leaves out "plays here", to fit two to a line.
+const brief = (what) => what.replace(/ · plays here$/, "");
+function choiceButtons(now) {
+  if (page.explicitDate) return [];
+  const day = page.data.days[now.iso] || {};
+  return choices(now, ...dueState(now)).map(id => {
+    if (id === "rosary") {
+      const c = day.rosary && rosaryChoices(day, now.iso)[0];
+      return c && playButton(c.track, { source: "Rosary", what: brief(`${c.opt.source} · ${c.opt.what}`) });
+    }
+    if (id.startsWith("daytime/")) {
+      const c = littleHourChoice(day, now.iso, id.slice(8));
+      return c && playButton(c.track, { ...c.opt, what: brief(c.opt.what) });
+    }
+    return dayButton(id, now.iso, true);
+  }).filter(Boolean);
+}
+
 // The Invitatory, Lauds, the Office of Readings, Mass readings or Vespers: the day's recording,
 // the one its row plays (the same title, so either button shows Pause while it plays). The
-// variant (Vespers I, or Christmas's Day Mass) goes on the second line.
-function dayButton(id, iso) {
+// variant (Vespers I, or Christmas's Day Mass) goes on the second line. `inMenu`: without "plays here".
+function dayButton(id, iso, inMenu = false) {
   const slot = SLOTS.find(s => s.id === id);
   const rec = chooseRecording((page.data.days[iso] || {})[id] || [], menuPick(iso, id));
   return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
                              prayed: prayedMark(iso, id, rec) },
-    { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], "plays here") });
+    { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], !inMenu && "plays here") });
 }
 // Tonight's Compline (last night's, before 3 a.m.).
 function complineButton() {

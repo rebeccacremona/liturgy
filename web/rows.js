@@ -1,7 +1,7 @@
 // The rows: one per prayer, each built from the same parts (see renderRow), with
 // the choices you made last time listed first and the Prayed box that folds a row.
 import { el, optLink, textButton, placeholder } from "./dom.js";
-import { LATIN, KIND, HOURS, ANTIPHONS } from "./prayers.js";
+import { LATIN, KIND, HOURS, ANTIPHONS, SLOTS } from "./prayers.js";
 import { page, bostonNow, complineDate, barrouxState } from "./state.js";
 import { playButton } from "./player.js";
 import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from "./storage.js";
@@ -67,44 +67,56 @@ function antiphonBlock(key, heading) {
 // title (if not the slot's name); meta: the line under the title; actions: its buttons;
 // notes: small print; after: anything further down (Compline's antiphons); text: read-along link.
 
-function rosaryParts(slot, day, iso) {
+// The day's Rosary recordings, your usual one first, as { key, track, opt } for playButton
+// (the row, and the menu at the top when nothing is due, build their buttons from these).
+export function rosaryChoices(day, iso) {
   const rosary = day.rosary;
   const mysteries = `${rosary.mysteries} Mysteries`;
-  const actions = [
-    remember("rosary", "standard", playButton(
-      { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army",
-        prayed: { date: iso, id: "rosary" } },
-      { source: "Rosary Army", what: "Standard · plays here" })),
-    remember("rosary", "scriptural", playButton(
-      { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army",
-        prayed: { date: iso, id: "rosary" } },
-      { source: "Rosary Army", what: "Scriptural · plays here" }))];
+  const prayed = { date: iso, id: "rosary" };
+  const list = [
+    { key: "standard", track: { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army", prayed },
+      opt: { source: "Rosary Army", what: "Standard · plays here" } },
+    { key: "scriptural", track: { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army", prayed },
+      opt: { source: "Rosary Army", what: "Scriptural · plays here" } }];
   if (rosary.commuter) {
     const episode = iso === bostonNow().iso ? "Today’s episode" : "This day’s episode";
-    actions.push(remember("rosary", "commuter", playButton(
-      { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary",
-        prayed: { date: iso, id: "rosary" } },
-      { source: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") })));
+    list.push({ key: "commuter",
+      track: { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary", prayed },
+      opt: { source: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") } });
   }
-  const note = commuterNote(iso, !!rosary.commuter,
+  const want = preferred("rosary");
+  return list.sort((a, b) => (b.key === want) - (a.key === want));
+}
+
+function rosaryParts(slot, day, iso) {
+  const mysteries = `${day.rosary.mysteries} Mysteries`;
+  const actions = rosaryChoices(day, iso).map(c => remember("rosary", c.key, playButton(c.track, c.opt)));
+  const note = commuterNote(iso, !!day.rosary.commuter,
     { sourceOk: page.data.sources.commuter === "ok", today: bostonNow().iso });
-  return { meta: [mysteries], actions: preferredFirst("rosary", actions), notes: note ? [note] : [] };
+  return { meta: [mysteries], actions, notes: note ? [note] : [] };
+}
+
+// One of Daytime Prayer's Hours (`id`: "midday"…), as { track, opt } for playButton, or null
+// when it has no recording yet. Its row and the menu at the top build their buttons from it.
+export function littleHourChoice(day, iso, id) {
+  const rec = ((day.daytime || {})[id] || [])[0];
+  if (!rec) return null;
+  const [, name, latin] = HOURS.find(h => h[0] === id);
+  const slot = SLOTS.find(s => s.id === "daytime");
+  return { track: { src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office",
+                    prayed: { date: iso, id: "daytime", part: id } },  // Prayed once all three are heard
+           opt: { source: `${name} · ${latin}`, what: dots(slot.source, mins(rec.duration), "plays here") } };
 }
 
 // Three Hours, each its own recording, with its text beside it.
 function daytimeParts(slot, day, iso) {
-  const recs = day.daytime || {};
   const texts = day.text || {};
   const actions = [], notes = [], missing = [];
   for (const [id, name, latin] of HOURS) {
-    const rec = (recs[id] || [])[0];
+    const choice = littleHourChoice(day, iso, id);
     const text = texts[id];
     const textBtn = text && textButton(text, `${name} Prayer`, slot.textAt);
-    if (rec) actions.push(el("div", { class: "hour" },
-      playButton({ src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office",
-                   prayed: { date: iso, id: "daytime", part: id } },  // Prayed once all three are heard
-        { source: `${name} · ${latin}`, what: dots(slot.source, mins(rec.duration), "plays here") }),
-      textBtn));
+    if (choice) actions.push(el("div", { class: "hour" }, playButton(choice.track, choice.opt), textBtn));
     else {
       missing.push(name);
       if (text) actions.push(el("div", { class: "hour" },

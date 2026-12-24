@@ -54,6 +54,23 @@ export function suggestions(now, prayed, laudsHasInvitatory = false) {
   return open;
 }
 
+// The Little Hour for the time of day: Terce before noon, Sext until 3 p.m., then None.
+export const littleHourAt = (hour) => hour < 12 ? "midmorning" : hour < 15 ? "midday" : "midafternoon";
+
+// When nothing is suggested, a short menu to pick from instead, in this order: the Office of
+// Readings, the Mass readings, the Rosary, and the Little Hour for the time of day (until
+// 5 p.m., when Vespers begins), as "daytime/<hour>". Each leaves once it is prayed (`prayed`,
+// as above; the Little Hour also once Daytime Prayer is). None after Compline's hours begin
+// (7 p.m.), when the day is closing: once Compline is prayed, nothing is offered until 3 a.m.
+export const CHOICES = ["readings", "mass", "rosary"];
+export function choices(now, prayed, laudsHasInvitatory = false) {
+  if (suggestions(now, prayed, laudsHasInvitatory).length || within(now.hour, SUGGEST_HOURS.compline)) return [];
+  const list = CHOICES.filter(id => !prayed(id));
+  const hour = "daytime/" + littleHourAt(now.hour);
+  if (now.hour < 17 && !prayed("daytime") && !prayed(hour)) list.push(hour);
+  return list;
+}
+
 // Where night `cd`'s Le Barroux recording stands, when it isn't in the list:
 // "waiting" (not due yet), "stale" (due, but the list was built before it), "missing".
 export function barrouxStateAt(cd, now, built) {

@@ -68,6 +68,28 @@ test("the top button, when Lauds opens with the Invitatory: straight to Lauds", 
   assert.deepEqual(at(18, "lauds"), ["vespers"]);
 });
 
+test("when nothing is suggested: a menu of the Office of Readings, Mass readings, Rosary and the Little Hour", () => {
+  const at = (hour, ...prayed) => T.choices({ iso: "2026-12-19", hour }, id => prayed.includes(id));
+  assert.deepEqual(at(7), [], "Lauds is suggested, so no menu");
+  assert.deepEqual(at(7, "invitatory", "lauds"), [], "the Office of Readings is suggested");
+  assert.deepEqual(at(10, "invitatory", "lauds", "readings", "mass"), ["rosary", "daytime/midmorning"]);
+  assert.deepEqual(at(12), ["readings", "mass", "rosary", "daytime/midday"]);
+  assert.deepEqual(at(14, "readings", "rosary"), ["mass", "daytime/midday"]);
+  assert.deepEqual(at(15), ["readings", "mass", "rosary", "daytime/midafternoon"]);
+  assert.deepEqual(at(15, "daytime/midafternoon"), ["readings", "mass", "rosary"], "this Hour already heard");
+  assert.deepEqual(at(13, "daytime"), ["readings", "mass", "rosary"], "Daytime Prayer marked prayed");
+  assert.deepEqual(at(16, "readings", "mass", "rosary", "daytime"), [], "all prayed: nothing");
+  assert.deepEqual(at(17), [], "Vespers is suggested");
+  assert.deepEqual(at(18, "invitatory", "vespers"), ["readings", "mass", "rosary"], "no Little Hour from 5 p.m.");
+  assert.deepEqual(at(22, "compline"), [], "after Compline, nothing");
+  assert.deepEqual(at(1, "compline"), [], "nor before 3 a.m.");
+});
+
+test("the Little Hour for the time of day", () => {
+  assert.deepEqual([3, 11, 12, 14, 15, 16].map(T.littleHourAt),
+    ["midmorning", "midmorning", "midday", "midday", "midafternoon", "midafternoon"]);
+});
+
 test("Le Barroux: waiting before 2 p.m., then stale or missing by when the list was built", () => {
   const p = (iso, hour) => ({ iso, hour });
   assert.equal(T.barrouxStateAt("2026-12-19", p("2026-12-19", 13), p("2026-12-19", 13)), "waiting");
