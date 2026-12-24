@@ -1,6 +1,6 @@
 # Today’s Prayers
 
-A one-page site with the day’s prayer recordings in breviary order: Invitatory, Office of Readings, Lauds, Mass Readings, Daytime Prayer, Rosary, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own.
+A one-page site with the day’s prayer recordings in breviary order: Invitatory, Office of Readings, Lauds, Mass Readings, Daytime Prayer, Rosary, Vespers, Compline. Each row has its own Play button. Nothing plays until you tap it, and nothing plays next on its own: when a recording ends, the player offers what to pray next, waiting for Play.
 
 How it works: `build.py` reads the publishers’ public podcast feeds every few hours, matches each recording to the **prayer date** (never the upload date), and writes `site/data.json`. The page works out today in Boston time when you open it. It is a static site with no server, no accounts and no audio copies; every Play button streams from the publisher.
 
@@ -72,6 +72,8 @@ Compline before 3 a.m. means last night’s Compline.
 
 **What to pray next:** a large button at the top plays the next prayer in one tap, guessed from the time of day and your *Prayed* marks. The Invitatory comes first each day until it is marked prayed (it opens the day’s first Hour, so never Compline). Then whatever is due and not yet prayed, in this order: Lauds from 3 a.m. until noon; once Lauds is prayed, the Office of Readings and then the Mass readings, until noon; Vespers from 5 p.m. until 9 p.m.; Compline from 7 p.m., once Vespers is prayed or after 9 p.m., until 3 a.m. Compline opens your usual Compline recording (see *Remembered choices*); Mass, on days with several, the day’s main one or the one you picked from its menu. Daytime Prayer and the Rosary are never suggested. When nothing is due, and when browsing other dates, the button is hidden. Ticking *Prayed* changes the button at once if it stays on screen; if it would appear or disappear, that waits for the page’s next redraw (within a minute), so nothing moves under your finger. The times are `SUGGEST_HOURS` in `web/time.js`.
 
+**Next, when a recording ends:** once a prayer plays here to its end (and so is marked prayed), the player offers what the button at the top now suggests, for example *Next: Office of Readings · Thursday, Dec 24. Press Play to begin.* It is loaded but paused, and the lock screen shows the same title, so Play there, on headphones or in the car starts it without unlocking. Nothing is offered after the antiphons, when browsing another date, when the button at the top would be hidden, or when its suggestion opens elsewhere (sung Compline on YouTube). Closing the player drops the offer.
+
 **Remembered choices:** where a row has several recordings (Rosary, Compline, each Marian antiphon), the one you used last is listed first next time. In Rosary and Compline that first choice is the one filled in red and the others are outlined, so each prayer has one red button. The button at the top follows your Compline choice when that recording exists for tonight. Stored only on the phone (see *Privacy*).
 
 **Prayed:** each row has a quiet *Prayed* box. A prayed Hour folds to its title; tapping the title opens it again. A recording that plays here to its end ticks the box itself; Daytime Prayer waits until all three Hours have played to their end, and unticking it starts it over. On days when Sing the Hours’ Lauds opens with the Invitatory (Christmas Eve and Christmas in 2026), both rows say so, that Lauds ticks the Invitatory’s box too, and the button at the top goes straight to Lauds. Recordings that open elsewhere (sung Compline on YouTube, the antiphons) can’t be followed, so those stay by hand. Stored only on the phone (see *Privacy*), with no counts or streaks. A mark is forgotten once its day drops off the page, 3 days back.
@@ -92,6 +94,7 @@ Compline before 3 a.m. means last night’s Compline.
 - [ ] Play the Invitatory, lock the screen: does it keep playing to the end?
 - [ ] Lock-screen and headphone controls: play/pause, ±15/30 s skip, the correct title, and the Chi-Rho artwork.
 - [ ] At the end of a recording, nothing else starts.
+- [ ] At the end of Lauds (screen locked), the lock screen shows *Next: Office of Readings…*, and Play there (and on headphones) starts it.
 - [ ] Pause, switch apps, come back: does it resume where you left off?
 - [ ] Airplane mode for a few seconds mid-recording: does pressing Play again recover?
 - [ ] Sung Compline opens the YouTube app (or Safari) at the right video; what happens when you lock the screen.

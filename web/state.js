@@ -5,7 +5,8 @@ import { bostonAt, complineDateAt, barrouxStateAt } from "./time.js";
 // data: the loaded data.json. viewDate: the day shown. explicitDate: a date was chosen
 // (?date=, or the arrows). render: app.js sets it, so a row's menu can redraw the page.
 // prayedChanged: app.js sets it too, so a Prayed box can update the button at the top.
-export const page = { data: null, viewDate: null, explicitDate: false, render: null, prayedChanged: null };
+// nextTrack: and this, so the player can offer the button at the top once a recording ends.
+export const page = { data: null, viewDate: null, explicitDate: false, render: null, prayedChanged: null, nextTrack: null };
 
 // ---------- dates (always Boston time; the rules are in time.js) ----------
 export const bostonNow = () => bostonAt(new Date());

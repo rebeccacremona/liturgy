@@ -16,7 +16,7 @@ import { $, el, vr, optLink } from "./dom.js";
 import { SLOTS, KIND } from "./prayers.js";
 import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
 import { page, bostonNow, complineDate } from "./state.js";
-import { playButton } from "./player.js";
+import { playButton, trackOf } from "./player.js";
 import { renderRow, complineTracks } from "./rows.js";
 import { preferred, isPrayed, menuPick, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
 import { shortcutChoice, chooseRecording, prayedMark, laudsHasInvitatory } from "./recordings.js";
@@ -146,6 +146,8 @@ function renderSuggestion(now, steady) {
 }
 page.prayedChanged = () => renderSuggestion(bostonNow(), true);
 const suggestedId = (now) => { const n = suggestedButton(now); return n ? n.dataset.next : ""; };
+// The same suggestion for the player to offer once a recording ends: its track, or null when there is none or it opens elsewhere (sung Compline on YouTube).
+page.nextTrack = () => { const n = suggestedButton(bostonNow()); return (n && trackOf(n)) || null; };
 
 // The first suggestion that has a recording, as a button, or null.
 function suggestedButton(now) {

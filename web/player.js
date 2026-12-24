@@ -1,5 +1,7 @@
 // The player: one track at a time, never auto-advances. The bar at the foot of the
-// page, the Play buttons on the rows, and where you left off in each recording.
+// page, the Play buttons on the rows, and where you left off in each recording. When a
+// recording plays to its end, the bar (and the lock screen) offers what the button at
+// the top now suggests, loaded and paused: it starts only when Play is pressed.
 import { $, el } from "./dom.js";
 import { bostonNow, page } from "./state.js";
 import { addDays } from "./time.js";
@@ -11,6 +13,11 @@ let current = null;
 // Whether current's saved place has been put back (or it had none). Until then
 // audio.currentTime is the 0 of a fresh load, and saving it would wipe that place.
 let restored = false;
+// Whether current is offered next (after a recording ended) and hasn't been played yet.
+let offered = false;
+// Each Play button's track, so the player can offer the button at the top as what comes next.
+const tracks = new WeakMap();
+export const trackOf = (button) => tracks.get(button);
 
 // A two-line Play button: `opt.source` (who publishes or sings it, in small capitals) over `opt.what`
 // (what it is and where it plays), which reads "Pause" while this track plays.
@@ -19,12 +26,14 @@ let restored = false;
 // `also`: other rows it ticks too, as a Lauds that opens with the Invitatory).
 export function playButton(track, opt) {
   const playing = current && current.src === track.src && !audio.paused;
-  return el("button", {
+  const button = el("button", {
     type: "button", class: (opt.quiet ? "" : "primary ") + "play opt",
     "data-src": track.src, "data-label": opt.what, "data-title": track.title,
     "aria-label": `${playing ? "Pause" : "Play"}: ${track.title}`,
     onclick: () => playTrack(track),
   }, el("span", { class: "src" }, opt.source), el("span", { class: "what" }, playing ? "Pause" : opt.what));
+  tracks.set(button, track);
+  return button;
 }
 
 // Where you left off in each recording (kept by storage.js).
@@ -41,8 +50,15 @@ function fmt(seconds) {
 
 function playTrack(track) {
   if (current && current.src === track.src) { toggle(); return; }
+  loadTrack(track);
+  audio.play().catch(err => showError(track, err));
+}
+
+// Put `track` in the player without playing it. `next`: it is offered next, which the bar
+// and the lock screen say until it plays.
+function loadTrack(track, next = false) {
   savePosition();                // the one being left: up to 5 s since the last save
-  current = track; restored = false;
+  current = track; restored = false; offered = next;
   const saved = savedPlace(track.src);
   audio.src = track.src;
   // Only if this is still the chosen track: a quick second tap must not inherit this position.
@@ -51,19 +67,27 @@ function playTrack(track) {
     if (saved > 5) audio.currentTime = saved;
     restored = true;
   }, { once: true });
-  audio.play().catch(err => showError(track, err));
   $("player").hidden = false;
-  $("now").textContent = track.title;
+  $("seek").max = 0; $("seek").value = 0; fillSeek();
+  $("time").textContent = fmt(0);
+  showTitle();
   if ("mediaSession" in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: "Today’s Prayers",
-      // The Chi-Rho on the lock screen and in Control Center.
-      artwork: [{ src: new URL("artwork.png", location.href).href, sizes: "512x512", type: "image/png" },
-                { src: new URL("icon.png", location.href).href, sizes: "180x180", type: "image/png" }] });
     navigator.mediaSession.setActionHandler("seekbackward", () => skip(-15));
     navigator.mediaSession.setActionHandler("seekforward", () => skip(30));
     // No previous/next: choosing what plays next is always done by hand.
     try { navigator.mediaSession.setActionHandler("previoustrack", null);
           navigator.mediaSession.setActionHandler("nexttrack", null); } catch (e) {}
+  }
+}
+// What is loaded (or offered next), in the bar and on the lock screen.
+function showTitle() {
+  const title = offered ? `Next: ${current.title}` : current.title;
+  $("now").textContent = offered ? `${title}. Press Play to begin.` : title;
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title, artist: current.artist, album: "Today’s Prayers",
+      // The Chi-Rho on the lock screen and in Control Center.
+      artwork: [{ src: new URL("artwork.png", location.href).href, sizes: "512x512", type: "image/png" },
+                { src: new URL("icon.png", location.href).href, sizes: "180x180", type: "image/png" }] });
   }
 }
 function toggle() { audio.paused ? audio.play().catch(err => current && showError(current, err)) : audio.pause(); }
@@ -96,7 +120,7 @@ function fillSeek() {
 function closePlayer() {
   const was = current;
   savePosition();
-  current = null;            // before pausing, so the pause handler saves nothing more
+  current = null; offered = false;   // before pausing, so the pause handler saves nothing more
   audio.pause();
   audio.removeAttribute("src"); audio.load();   // let go of the stream
   $("player").hidden = true;
@@ -118,20 +142,32 @@ audio.addEventListener("timeupdate", () => {
   $("time").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
   if (Date.now() - lastSave > 5000) { savePosition(); lastSave = Date.now(); }
 });
-audio.addEventListener("play", syncButtons);
+audio.addEventListener("play", () => {
+  if (offered) { offered = false; showTitle(); }   // the one offered next is now simply playing
+  syncButtons();
+});
 audio.addEventListener("pause", () => { syncButtons(); savePosition(); });
 // Played to its end: start it over next time, and tick its row's Prayed box (the antiphons have none).
 audio.addEventListener("ended", () => {
   if (!current) return;
   forgetPlace(current.src);
+  restored = false;          // so leaving it saves no place at its end
   syncButtons();
   const p = current.prayed;
   if (p) {
     heard(p.date, p.id, p.part, HOURS.map(([id]) => id));
     for (const id of p.also || []) markPrayed(p.date, id, true);
     page.render();
+    offerNext();
   }
 });
+// After a prayer plays to its end: what the button at the top now suggests, if it plays here
+// (not sung Compline on YouTube). Not after the antiphons, which have no Prayed box, nor when
+// browsing another date, when the button at the top is hidden.
+function offerNext() {
+  const next = page.nextTrack && page.nextTrack();
+  if (next && next.src !== current.src) loadTrack(next, true);
+}
 audio.addEventListener("error", () => current && showError(current));
 
 // Forget saved positions after 60 days (Rosary and antiphon recordings recur).
