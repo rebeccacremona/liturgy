@@ -60,6 +60,14 @@ test("the top button: the Invitatory first, then the Hour for the time of day", 
   assert.deepEqual(at(3, "compline"), ["invitatory", "lauds"]);
 });
 
+test("the top button, when Lauds opens with the Invitatory: straight to Lauds", () => {
+  const at = (hour, ...prayed) => T.suggestions({ iso: "2026-12-24", hour }, id => prayed.includes(id), true);
+  assert.deepEqual(at(7), ["lauds"]);
+  assert.deepEqual(at(7, "lauds"), ["readings", "mass"], "Lauds ticked by hand: its Invitatory was prayed with it");
+  assert.deepEqual(at(18), ["invitatory", "vespers"], "Lauds not prayed: the Invitatory still opens the day's first Hour");
+  assert.deepEqual(at(18, "lauds"), ["vespers"]);
+});
+
 test("the Little Hour for the time of day, only for today", () => {
   const now = (hour) => ({ iso: "2026-12-19", hour });
   assert.equal(T.currentLittleHour("2026-12-19", now(11)), "midmorning");

@@ -43,6 +43,18 @@ test("choosing among a day's recordings: the default, the only one, or the menu'
   assert.equal(R.chooseRecording([a, b, c], "9"), b, "a pick from another day's list is ignored");
 });
 
+test("a Lauds that opens with the Invitatory marks it prayed too, and the rows say so", () => {
+  const plain = { audio: "a" }, withInv = { audio: "b", invitatory: true };
+  assert.deepEqual(R.prayedMark("2026-12-24", "lauds", withInv), { date: "2026-12-24", id: "lauds", also: ["invitatory"] });
+  assert.deepEqual(R.prayedMark("2026-12-23", "lauds", plain), { date: "2026-12-23", id: "lauds" });
+  assert.deepEqual(R.prayedMark("2026-12-24", "vespers", withInv), { date: "2026-12-24", id: "vespers" });
+  assert.equal(R.laudsHasInvitatory({ lauds: [withInv] }, null), true);
+  assert.equal(R.laudsHasInvitatory({ lauds: [plain] }, null), false);
+  assert.equal(R.laudsHasInvitatory({}, null), false);
+  assert.equal(R.laudsHasInvitatory(undefined, null), false);
+  assert.equal(R.laudsHasInvitatory({ lauds: [plain, withInv] }, "1"), true, "the one picked from the menu");
+});
+
 test("the line under the title names the source, the variant, or nothing when the menu or placeholder does", () => {
   const mass = slot("mass"), one = { variant: "Vigil" };
   assert.deepEqual(R.recordingMeta(mass, [], null), []);

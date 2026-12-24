@@ -86,6 +86,7 @@ def items(xml_bytes):
             "audio": enc.get("url") if enc is not None else None,
             "link": (it.findtext("link") or "").strip() or None,
             "duration": (it.findtext(ITUNES + "duration") or "").strip() or None,
+            "notes": it.findtext("description") or "",   # show notes, as HTML
         }
 
 
@@ -167,6 +168,10 @@ def night_prayer_form(url):
 # --------------------------------------------------------------- Sing the Hours
 STH_RE = re.compile(
     r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*\|[^|]*\|\s*(Lauds|Vespers(?:\s+(I{1,2}))?)\s*$", re.I)
+# The show notes list the parts of the Hour. Lauds usually opens with "Introductory Rite:
+# O God, come to my assistance"; on some days (Christmas Eve and Christmas 2026) with
+# "Invitatory: Psalm 95" instead. The colon matters: the copyright lines mention "Invitatories".
+STH_INVITATORY_RE = re.compile(r"\bInvitatory\s*:")
 
 
 def parse_singthehours(xml_bytes):
@@ -183,10 +188,12 @@ def parse_singthehours(xml_bytes):
         except ValueError:
             continue
         slot = "lauds" if hour.lower() == "lauds" else "vespers"
-        out.setdefault(iso, {}).setdefault(slot, []).append({
-            "audio": it["audio"], "duration": norm_duration(it["duration"]),
-            "source_title": it["title"],
-            "variant": f"Vespers {vespers_number}" if vespers_number else None})
+        rec = {"audio": it["audio"], "duration": norm_duration(it["duration"]),
+               "source_title": it["title"],
+               "variant": f"Vespers {vespers_number}" if vespers_number else None}
+        if slot == "lauds" and STH_INVITATORY_RE.search(it["notes"]):
+            rec["invitatory"] = True   # this Lauds opens with the Invitatory
+        out.setdefault(iso, {}).setdefault(slot, []).append(rec)
     return out
 
 

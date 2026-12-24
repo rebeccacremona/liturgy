@@ -8,7 +8,7 @@ import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from 
 import { currentLittleHour, hourPassed } from "./time.js";
 import { monthDay, shortDate, mins, dots } from "./words.js";
 import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
-  complineNotes, barrouxNotes, antiphonBlocks } from "./recordings.js";
+  complineNotes, barrouxNotes, antiphonBlocks, prayedMark, laudsHasInvitatory, INVITATORY_IN_LAUDS } from "./recordings.js";
 
 // Prayed Hours opened again by hand, this visit only: "<date>:<prayer>".
 const unfolded = new Set();
@@ -174,12 +174,15 @@ function simpleParts(slot, day, iso) {
     if (chosen)   // the recording, with its text beside it, as in Daytime Prayer
       actions.push(el("div", { class: "hour" },
         playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source,
-                     prayed: { date: iso, id: slot.id } },
+                     prayed: prayedMark(iso, slot.id, chosen) },
           { source: slot.source, what: dots(KIND[slot.feed], mins(chosen.duration), "plays here") }),
         text && textButton(text, slot.name, slot.textAt)));
     else notes.push("Several recordings are listed for this date. Choose one.");
   }
   if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
+  if (slot.id === "lauds" && chosen && chosen.invitatory) notes.push(INVITATORY_IN_LAUDS.lauds);
+  if (slot.id === "invitatory" && laudsHasInvitatory(day, menuPick(iso, "lauds")))
+    notes.push(INVITATORY_IN_LAUDS.invitatory);
   // The text is the book beside the recording or its placeholder; while a menu waits, a link under the title.
   return { meta: recordingMeta(slot, recs, chosen), actions, notes, text: recs.length && !chosen ? text : null };
 }

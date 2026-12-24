@@ -34,6 +34,19 @@ export function chooseRecording(recs, saved) {
   if (recs.length > 1 && saved != null && recs[+saved]) chosen = recs[+saved];
   return chosen;
 }
+// What a recording's Play button marks Prayed when it plays to its end: its own row, and the
+// Invitatory too when it is a Lauds that opens with it (Sing the Hours, on some feasts).
+export const prayedMark = (iso, id, rec) =>
+  ({ date: iso, id, ...(id === "lauds" && rec && rec.invitatory ? { also: ["invitatory"] } : {}) });
+// Whether day `day`'s Lauds (the one its row plays; `saved` is the menu's pick) opens with the Invitatory.
+export const laudsHasInvitatory = (day, saved) =>
+  !!(chooseRecording((day || {}).lauds || [], saved) || {}).invitatory;
+// Small print saying so, under the Invitatory and under Lauds.
+export const INVITATORY_IN_LAUDS = {
+  invitatory: "This day’s Lauds from Sing the Hours opens with the Invitatory, so you can go straight to Lauds.",
+  lauds: "This recording opens with the Invitatory (Psalm 95). Played to the end, it marks the Invitatory prayed too.",
+};
+
 // The line under the title: the source while a menu waits for a choice (the button, or the
 // placeholder when there is no recording, names it otherwise), and the variant ("Vespers I")
 // unless the menu already names it.

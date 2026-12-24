@@ -19,7 +19,7 @@ import { page, bostonNow, complineDate } from "./state.js";
 import { playButton } from "./player.js";
 import { renderRow, complineTracks } from "./rows.js";
 import { preferred, isPrayed, menuPick, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
-import { shortcutChoice, chooseRecording } from "./recordings.js";
+import { shortcutChoice, chooseRecording, prayedMark, laudsHasInvitatory } from "./recordings.js";
 import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, currentLittleHour, hourPassed, suggestions } from "./time.js";
 import { longDate, monthDay, shortDate, spellOrdinals, dots } from "./words.js";
 
@@ -151,7 +151,8 @@ const suggestedId = (now) => { const n = suggestedButton(now); return n ? n.data
 function suggestedButton(now) {
   if (page.explicitDate) return null;
   const prayed = (id) => isPrayed(id === "compline" ? complineDate() : now.iso, id);
-  for (const id of suggestions(now, prayed)) {
+  const today = page.data.days[now.iso];
+  for (const id of suggestions(now, prayed, laudsHasInvitatory(today, menuPick(now.iso, "lauds")))) {
     const node = id === "compline" ? complineButton() : dayButton(id, now.iso);
     if (node) {
       node.classList.add("next-cta");
@@ -169,7 +170,7 @@ function dayButton(id, iso) {
   const slot = SLOTS.find(s => s.id === id);
   const rec = chooseRecording((page.data.days[iso] || {})[id] || [], menuPick(iso, id));
   return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
-                             prayed: { date: iso, id } },
+                             prayed: prayedMark(iso, id, rec) },
     { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], "plays here") });
 }
 // Tonight's Compline (last night's, before 3 a.m.).

@@ -90,6 +90,16 @@ class SingTheHours(unittest.TestCase):
         self.assertNotIn("vespers", self.d["2026-12-20"])
         self.assertEqual(self.d["2026-12-13"]["vespers"][0]["variant"], "Vespers II")
 
+    def test_lauds_that_opens_with_the_invitatory(self):
+        # Captured 2026-12-24: that day's Lauds opens with the Invitatory (its show notes
+        # say "Invitatory: Psalm 95"); the day before's opens with "Introductory Rite".
+        # Both mention "Invitatories" in their copyright lines.
+        d = build.parse_singthehours(load("singthehours-invitatory.xml"))
+        self.assertTrue(d["2026-12-24"]["lauds"][0].get("invitatory"))
+        self.assertNotIn("invitatory", d["2026-12-23"]["lauds"][0])
+        self.assertNotIn("invitatory", d["2026-12-24"]["vespers"][0])
+        self.assertNotIn("invitatory", self.d["2026-12-19"]["lauds"][0])
+
 
 class USCCB(unittest.TestCase):
     def setUp(self):

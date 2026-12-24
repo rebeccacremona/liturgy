@@ -4,7 +4,7 @@ import { $, el } from "./dom.js";
 import { bostonNow, page } from "./state.js";
 import { addDays } from "./time.js";
 import { HOURS } from "./prayers.js";
-import { savedPlace, savePlace, forgetPlace, forgetPlacesBefore, heard } from "./storage.js";
+import { savedPlace, savePlace, forgetPlace, forgetPlacesBefore, heard, markPrayed } from "./storage.js";
 
 const audio = $("audio");
 let current = null;
@@ -14,8 +14,9 @@ let restored = false;
 
 // A two-line Play button: `opt.source` (who publishes or sings it, in small capitals) over `opt.what`
 // (what it is and where it plays), which reads "Pause" while this track plays.
-// `opt.quiet`: outlined rather than filled. `track.prayed`, { date, id, part }: the row whose
-// Prayed box it ticks when it plays to its end (`part`: which of Daytime Prayer's Hours).
+// `opt.quiet`: outlined rather than filled. `track.prayed`, { date, id, part, also }: the row whose
+// Prayed box it ticks when it plays to its end (`part`: which of Daytime Prayer's Hours;
+// `also`: other rows it ticks too, as a Lauds that opens with the Invitatory).
 export function playButton(track, opt) {
   const playing = current && current.src === track.src && !audio.paused;
   return el("button", {
@@ -125,7 +126,11 @@ audio.addEventListener("ended", () => {
   forgetPlace(current.src);
   syncButtons();
   const p = current.prayed;
-  if (p) { heard(p.date, p.id, p.part, HOURS.map(([id]) => id)); page.render(); }
+  if (p) {
+    heard(p.date, p.id, p.part, HOURS.map(([id]) => id));
+    for (const id of p.also || []) markPrayed(p.date, id, true);
+    page.render();
+  }
 });
 audio.addEventListener("error", () => current && showError(current));
 

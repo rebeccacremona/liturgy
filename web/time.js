@@ -58,12 +58,15 @@ const within = (hour, [from, until]) => from < until ? hour >= from && hour < un
 
 // What the button may suggest at `now`, best first: those open now that aren't marked Prayed
 // (`prayed(id)`), in the order above. The Invitatory goes before them, until it is prayed,
-// unless the first is Compline, which the Invitatory never opens. The page offers the first
-// that has a recording; none (an empty list) hides the button.
-export function suggestions(now, prayed) {
+// unless the first is Compline, which the Invitatory never opens. `laudsHasInvitatory`: the
+// day's Lauds recording opens with the Invitatory, so it isn't offered on its own before
+// Lauds, nor once Lauds is prayed. The page offers the first that has a recording; none (an
+// empty list) hides the button.
+export function suggestions(now, prayed, laudsHasInvitatory = false) {
   const open = Object.keys(SUGGEST_HOURS).filter(id => within(now.hour, SUGGEST_HOURS[id]) && !prayed(id)
     && (!AFTER_LAUDS.includes(id) || prayed("lauds")));
-  if (open.length && open[0] !== "compline" && !prayed("invitatory")) open.unshift("invitatory");
+  const inLauds = laudsHasInvitatory && (open[0] === "lauds" || prayed("lauds"));
+  if (open.length && open[0] !== "compline" && !prayed("invitatory") && !inLauds) open.unshift("invitatory");
   return open;
 }
 

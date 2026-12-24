@@ -51,3 +51,4 @@ table records the dates they were seen.
 - When each publisher posts, and how far ahead (README, “How each row is matched”).
 - Le Barroux posts its Compline about 1:40 p.m. Boston time; some nights are missed. Observed 5–19 December 2026.
 - Sing the Hours’ Compline videos come in a year-round set and seasonal sets for Advent, Lent and Easter, with no Christmas set. Observed on its YouTube channel, December 2026.
+- Sing the Hours’ Lauds usually opens with “O God, come to my assistance”, but on Christmas Eve and Christmas 2026 it opened with the Invitatory (Psalm 95), about 4 minutes longer. The show notes list `Invitatory:` on those days and `Introductory Rite:` otherwise. Observed in its podcast feed, 24 December 2026; earlier episodes had dropped out of the feed, so other feasts are unknown.
