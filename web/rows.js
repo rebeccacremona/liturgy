@@ -77,14 +77,14 @@ export function rosaryChoices(day, iso) {
   const lengths = rosary.durations || {};
   const list = [
     { key: "standard", track: { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army", prayed },
-      opt: { source: "Rosary Army", what: dots("Standard", mins(lengths.standard), "plays here") } },
+      opt: { source: "Rosary Army", what: dots("Standard", mins(lengths.standard)) } },
     { key: "scriptural", track: { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army", prayed },
-      opt: { source: "Rosary Army", what: dots("Scriptural", mins(lengths.scriptural), "plays here") } }];
+      opt: { source: "Rosary Army", what: dots("Scriptural", mins(lengths.scriptural)) } }];
   if (rosary.commuter) {
     const episode = iso === bostonNow().iso ? "Today’s episode" : "This day’s episode";
     list.push({ key: "commuter",
       track: { src: rosary.commuter.audio, title: `Daily Commuter Rosary · ${shortDate(iso)}`, artist: "Daily Commuter Rosary", prayed },
-      opt: { source: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration), "plays here") } });
+      opt: { source: "Daily Commuter Rosary", what: dots(episode, mins(rosary.commuter.duration)) } });
   }
   const want = preferred("rosary");
   return list.sort((a, b) => (b.key === want) - (a.key === want));
@@ -107,7 +107,7 @@ export function littleHourChoice(day, iso, id) {
   const slot = SLOTS.find(s => s.id === "daytime");
   return { track: { src: rec.audio, title: `${name} Prayer · ${shortDate(iso)}`, artist: "Divine Office",
                     prayed: { date: iso, id: "daytime", part: id } },  // Prayed once all three are heard
-           opt: { source: `${name} · ${latin}`, what: dots(slot.source, mins(rec.duration), "plays here") } };
+           opt: { source: `${name} · ${latin}`, what: dots(slot.source, mins(rec.duration)) } };
 }
 
 // St. Helena's recording of the row's Hour (the Office of Readings, Lauds or Vespers), as
@@ -118,7 +118,7 @@ export function stHelenaChoice(slot, day, iso) {
   if (!rec) return null;
   return { rec, track: { src: rec.audio, title: dots(ST_HELENA, slot.name, rec.variant, shortDate(iso)), artist: ST_HELENA,
                          prayed: { date: iso, id: slot.id } },
-           opt: { source: ST_HELENA, what: dots(rec.variant, mins(rec.duration), "plays here") } };
+           opt: { source: ST_HELENA, what: dots(rec.variant, mins(rec.duration)) } };
 }
 
 // Three Hours, each its own recording, with its text beside it.
@@ -159,13 +159,13 @@ function complineParts(slot) {
     actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours",
       dots("English", mins(compline.duration), "opens YouTube ↗"), `Sing the Hours: ${compline.form_label} on YouTube`)));
     if (tracks.sthelena) actions.push(remember("compline", "sthelena", playButton(tracks.sthelena,
-      { source: ST_HELENA, what: dots("English", mins(compline.sthelena.duration), "plays here") })));
+      { source: ST_HELENA, what: dots("English", mins(compline.sthelena.duration)) })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
-      { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
+      { source: "Divine Office", what: dots("English", mins(compline.spoken.duration)) })));
     if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
-      { source: "Le Barroux", what: dots("Latin", mins(compline.latin.duration), "plays here") })));
+      { source: "Le Barroux", what: dots("Latin", mins(compline.latin.duration)) })));
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
-      { source: "Le Barroux", what: dots("Latin", `${monthDay(tracks.recent.date)} recording`, mins(compline.latin_recent.duration), "plays here") })));
+      { source: "Le Barroux", what: dots("Latin", `${monthDay(tracks.recent.date)} recording`, mins(compline.latin_recent.duration)) })));
     actions = preferredFirst("compline", actions);
     notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
       sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,
@@ -198,7 +198,7 @@ function simpleParts(slot, day, iso) {
       actions.push(el("div", { class: "hour" },
         playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source,
                      prayed: prayedMark(iso, slot.id, chosen) },
-          { source: slot.source, what: dots(mins(chosen.duration), "plays here") }),
+          { source: slot.source, what: mins(chosen.duration) }),
         text && textButton(text, slot.name, slot.textAt)));
     else notes.push("Several recordings are listed for this date. Choose one.");
   }

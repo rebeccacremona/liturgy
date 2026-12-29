@@ -191,38 +191,36 @@ function suggestedButton(now) {
 
 // The menu when nothing is due: a button for each choice that has a recording today. The
 // Rosary is your usual recording; a Little Hour ("daytime/midday") plays as in its row.
-// All of them play here, so the second line leaves out "plays here", to fit two to a line.
-const brief = (what) => what.replace(/ · plays here$/, "");
 function choiceButtons(now) {
   if (page.explicitDate) return [];
   const day = page.data.days[now.iso] || {};
   return choices(now, ...dueState(now)).map(id => {
     if (id === "rosary") {
       const c = day.rosary && rosaryChoices(day, now.iso)[0];
-      return c && playButton(c.track, { source: "Rosary", what: brief(`${c.opt.source} · ${c.opt.what}`) });
+      return c && playButton(c.track, { source: "Rosary", what: `${c.opt.source} · ${c.opt.what}` });
     }
     if (id.startsWith("daytime/")) {
       const c = littleHourChoice(day, now.iso, id.slice(8));
-      return c && playButton(c.track, { ...c.opt, what: brief(c.opt.what) });
+      return c && playButton(c.track, c.opt);
     }
-    return dayButton(id, now.iso, true);
+    return dayButton(id, now.iso);
   }).filter(Boolean);
 }
 
 // The Invitatory, Lauds, the Office of Readings, Mass readings or Vespers: the day's recording,
 // the one its row plays (the same title, so either button shows Pause while it plays). The
-// variant (Vespers I, or Christmas's Day Mass) and the length go on the second line. `inMenu`: without "plays here".
+// variant (Vespers I, or Christmas's Day Mass) and the length go on the second line.
 // Where St. Helena's recording comes first that day (leadSource in recordings.js), it is that one.
-function dayButton(id, iso, inMenu = false) {
+function dayButton(id, iso) {
   const slot = SLOTS.find(s => s.id === id), day = page.data.days[iso] || {};
   if (leadSource(slot, day) === "sthelena") {
     const c = stHelenaChoice(slot, day, iso);
-    return playButton(c.track, { source: slot.name, what: dots(ST_HELENA, c.rec.variant, mins(c.rec.duration), !inMenu && "plays here") });
+    return playButton(c.track, { source: slot.name, what: dots(ST_HELENA, c.rec.variant, mins(c.rec.duration)) });
   }
   const rec = chooseRecording(day[id] || [], menuPick(iso, id));
   return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
                              prayed: prayedMark(iso, id, rec) },
-    { source: slot.name, what: dots(slot.source, rec.variant, mins(rec.duration), !inMenu && "plays here") });
+    { source: slot.name, what: dots(slot.source, rec.variant, mins(rec.duration)) });
 }
 // The Rosary the top button suggests after the Mass readings: always the standard recording,
 // whichever one is your usual (the menu when nothing is due offers that one).
@@ -243,14 +241,14 @@ function shortcutButton(cd, tonight) {
   const tracks = complineTracks(cd, tonight);
   switch (shortcutChoice(preferred("compline"), tracks)) {
     case "latin":
-      return playButton(tracks.latin, { source: "Compline", what: dots("Le Barroux, Latin", mins(tonight.latin.duration), "plays here") });
+      return playButton(tracks.latin, { source: "Compline", what: dots("Le Barroux, Latin", mins(tonight.latin.duration)) });
     case "recent":
       return playButton(tracks.recent,
-        { source: "Compline", what: dots(`Le Barroux, ${monthDay(tracks.recent.date)} recording`, mins(tonight.latin_recent.duration), "plays here") });
+        { source: "Compline", what: dots(`Le Barroux, ${monthDay(tracks.recent.date)} recording`, mins(tonight.latin_recent.duration)) });
     case "spoken":
-      return playButton(tracks.spoken, { source: "Compline", what: dots("Divine Office, English", mins(tonight.spoken.duration), "plays here") });
+      return playButton(tracks.spoken, { source: "Compline", what: dots("Divine Office, English", mins(tonight.spoken.duration)) });
     case "sthelena":
-      return playButton(tracks.sthelena, { source: "Compline", what: dots(`${ST_HELENA}, English`, mins(tonight.sthelena.duration), "plays here") });
+      return playButton(tracks.sthelena, { source: "Compline", what: dots(`${ST_HELENA}, English`, mins(tonight.sthelena.duration)) });
     default:
       return optLink(tonight.url, "Compline", dots("Sing the Hours", mins(tonight.duration), "opens YouTube ↗"),
         `Compline: Sing the Hours, ${tonight.form_label} on YouTube`);
