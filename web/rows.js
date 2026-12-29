@@ -157,11 +157,11 @@ function complineParts(slot) {
     const tracks = complineTracks(cd, compline);
     // Sing the Hours, St. Helena, Divine Office (SOURCE_ORDER in recordings.js), then Le Barroux's Latin.
     actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours",
-      dots("English", mins(compline.duration), "opens YouTube ↗"), `Sing the Hours: ${compline.form_label} on YouTube`)));
+      dots(mins(compline.duration), "opens YouTube ↗"), `Sing the Hours: ${compline.form_label} on YouTube`)));
     if (tracks.sthelena) actions.push(remember("compline", "sthelena", playButton(tracks.sthelena,
-      { source: ST_HELENA, what: dots("English", mins(compline.sthelena.duration)) })));
+      { source: ST_HELENA, what: mins(compline.sthelena.duration) })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
-      { source: "Divine Office", what: dots("English", mins(compline.spoken.duration)) })));
+      { source: "Divine Office", what: mins(compline.spoken.duration) })));
     if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
       { source: "Le Barroux", what: dots("Latin", mins(compline.latin.duration)) })));
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,

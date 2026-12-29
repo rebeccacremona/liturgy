@@ -24,5 +24,5 @@ test("durations in whole minutes, never zero", () => {
   assert.equal(W.mins("1:02:05"), "62 min");
   assert.equal(W.mins("0:10"), "1 min");
   assert.equal(W.mins(null), null);
-  assert.equal(W.dots("English", null, "", "4 min"), "English · 4 min");
+  assert.equal(W.dots("Latin", null, "", "38 min"), "Latin · 38 min");
 });

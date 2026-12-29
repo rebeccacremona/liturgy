@@ -246,9 +246,9 @@ function shortcutButton(cd, tonight) {
       return playButton(tracks.recent,
         { source: "Compline", what: dots(`Le Barroux, ${monthDay(tracks.recent.date)} recording`, mins(tonight.latin_recent.duration)) });
     case "spoken":
-      return playButton(tracks.spoken, { source: "Compline", what: dots("Divine Office, English", mins(tonight.spoken.duration)) });
+      return playButton(tracks.spoken, { source: "Compline", what: dots("Divine Office", mins(tonight.spoken.duration)) });
     case "sthelena":
-      return playButton(tracks.sthelena, { source: "Compline", what: dots(`${ST_HELENA}, English`, mins(tonight.sthelena.duration)) });
+      return playButton(tracks.sthelena, { source: "Compline", what: dots(ST_HELENA, mins(tonight.sthelena.duration)) });
     default:
       return optLink(tonight.url, "Compline", dots("Sing the Hours", mins(tonight.duration), "opens YouTube ↗"),
         `Compline: Sing the Hours, ${tonight.form_label} on YouTube`);
