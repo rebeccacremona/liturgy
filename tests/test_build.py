@@ -173,6 +173,7 @@ class LeBarroux(unittest.TestCase):
         d = build.parse_barroux(load("barroux.xml"))
         self.assertEqual(sorted(d), ["2026-12-17", "2026-12-18"])
         self.assertTrue(d["2026-12-18"]["audio"].endswith("2026-12-18-compline.mp3"))
+        self.assertEqual(d["2026-12-18"]["duration"], build.BARROUX_LENGTH)   # the feed gives none
 
     def test_recent_recording_stands_in_for_a_missing_night(self):
         d = build.parse_barroux(load("barroux.xml"))
@@ -326,6 +327,15 @@ class Assemble(unittest.TestCase):
         self.assertEqual(days["2026-12-24"]["rosary"]["mysteries"], "Luminous")  # Thursday
         self.assertEqual(days["2026-12-21"]["text"]["mass"],
                          "https://bible.usccb.org/bible/readings/122126.cfm")
+
+    def test_fixed_recordings_have_lengths(self):
+        videos = [*build.COMPLINE_VIDEOS.values(), build.COMPLINE_EASTER_OCTAVE,
+                  *(v for s in build.COMPLINE_SEASONAL.values() for v in s.values())]
+        self.assertEqual(sorted(videos), sorted(build.COMPLINE_LENGTHS))
+        self.assertEqual(sorted(build.ROSARY), sorted(build.ROSARY_LENGTHS))
+        days = build.assemble(dt.date(2026, 12, 21), {}, {}, {})
+        self.assertEqual(days["2026-12-21"]["rosary"]["durations"], {"standard": "20:28", "scriptural": "28:46"})
+        self.assertEqual(days["2026-12-21"]["compline"]["duration"], "10:58")   # Monday, year-round
 
     def test_rosary_weekdays(self):
         want = {0: "Joyful", 1: "Sorrowful", 2: "Glorious", 3: "Luminous",

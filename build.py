@@ -45,6 +45,9 @@ ROSARY = {
     "Glorious": (ROSARY_ARMY + "RosaryGlorious.mp3", ROSARY_ARMY + "ScripturalRosaryGlorious.mp3"),
     "Luminous": (ROSARY_ARMY + "RosaryLuminous.mp3", ROSARY_ARMY + "ScripturalRosaryLuminous.mp3"),
 }
+# Their lengths, (standard, scriptural): fixed files, measured 2026-12-29.
+ROSARY_LENGTHS = {"Joyful": ("20:28", "28:46"), "Sorrowful": ("19:54", "27:33"),
+                  "Glorious": ("20:05", "25:00"), "Luminous": ("21:04", "29:11")}
 # Monday=0 ... Sunday=6
 ROSARY_BY_WEEKDAY = ["Joyful", "Sorrowful", "Glorious", "Luminous",
                      "Sorrowful", "Joyful", "Glorious"]
@@ -73,6 +76,20 @@ COMPLINE_SEASONAL = {
 }
 COMPLINE_EASTER_OCTAVE = "IxWvd0M_CJI"   # "Compline for the Octave of Easter"
 COMPLINE_PLAYLIST = "https://www.youtube.com/playlist?list=PLTznj9fyCSlDnwpS21E4VqMGNOrRj5F5_"
+# Each video's length, by its id (read from YouTube 2026-12-29). The videos are a fixed
+# set, so the build asks YouTube nothing; a video added above without a length here
+# simply shows none.
+COMPLINE_LENGTHS = {
+    "U12i0hDdvTk": "12:01", "L3QXb0zjy1I": "11:35", "z6846LKFd8U": "10:58", "DEDl8FPLYcQ": "10:39",
+    "vmoSnWgwo-E": "11:54", "lmIKCDQgOjo": "10:40", "G-HO5ebWR2s": "10:41",
+    "6c4V-Yi3Ufs": "12:10", "_0PdWXM5qCU": "12:09", "N4d8xTnoTQs": "11:18", "5RIwecw6og8": "11:03",
+    "6TatH_eUXcI": "11:31", "3N-dpjkPreA": "10:51", "Ot8dj8eNpn0": "10:45",
+    "nFk_UndcZok": "10:54", "Pca_HQIf0sM": "11:19", "kzShL4IS24s": "10:15", "_xUrT0nDbdk": "10:11",
+    "M4DbnKxUEnY": "11:17", "Wpac_TJprE8": "10:23", "pYun3plT6hQ": "10:25",
+    "idI5h3nqp5A": "12:09", "7T7OHgMvM8g": "12:21", "dcViEusVXYM": "10:35", "H0QZf_TvF9Y": "10:38",
+    "f0GwfI9Fp-g": "11:12", "G8tLjGM2p5U": "10:20", "kcGpYLfUVzI": "10:51",
+    "IxWvd0M_CJI": "11:58",
+}
 DAY_NAMES = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday",
              "fri": "Friday", "sat": "Saturday", "sun": "Sunday"}
 WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -310,6 +327,9 @@ def mark_mass_default(date, recs):
 
 # ------------------------------------------------------------------- Le Barroux
 BARROUX_RE = re.compile(r"^Compline for (\d{4}-\d{2}-\d{2})$")
+# The feed gives no lengths. Each night's file is a fixed 38-minute capture of the
+# livestream (the same to the second on 26, 27 and 28 December 2026).
+BARROUX_LENGTH = "38:00"
 
 
 def parse_barroux(xml_bytes):
@@ -319,7 +339,7 @@ def parse_barroux(xml_bytes):
         m = BARROUX_RE.match(it["title"])
         if m and it["audio"]:
             out[m.group(1)] = {"audio": it["audio"], "source_title": it["title"],
-                               "duration": norm_duration(it["duration"])}
+                               "duration": norm_duration(it["duration"]) or BARROUX_LENGTH}
     return out
 
 
@@ -463,6 +483,7 @@ def compline_for(date, do_day, litcal=None):
     return {
         "video": video,
         "url": f"https://www.youtube.com/watch?v={video}",
+        "duration": COMPLINE_LENGTHS.get(video),
         "form_label": label,
         "video_set": video_set,          # None: the year-round videos
         "season": season,
@@ -522,6 +543,7 @@ def assemble(today, divineoffice, singthehours, usccb, barroux=None, commuter=No
             "rosary": {"mysteries": mysteries,
                        "standard": ROSARY[mysteries][0],
                        "scriptural": ROSARY[mysteries][1],
+                       "durations": dict(zip(("standard", "scriptural"), ROSARY_LENGTHS[mysteries])),
                        "commuter": commuter.get(iso)},
             "daytime": {h: do_day.get(h, []) for h in DAYTIME},
             "vespers": sth_day.get("vespers", []),

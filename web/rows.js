@@ -53,14 +53,14 @@ function antiphonHead(key, heading) {
     el("p", { class: "aname", lang: "la" }, a.name));
 }
 // Its recordings, as a plain list: they come after Compline's own, so they are quieter than buttons.
-// Each row: who sings it over the style, and the site it opens at the right.
+// Each row: who sings it over the style and length, and the site it opens at the right.
 function antiphonBlock(key, heading) {
   const a = ANTIPHONS[key];
   return [antiphonHead(key, heading),
-    el("div", { class: "alist" }, preferredFirst("antiphon:" + key, a.options.map(({ source, style, at, url }) =>
+    el("div", { class: "alist" }, preferredFirst("antiphon:" + key, a.options.map(({ source, style, at, url, duration }) =>
       remember("antiphon:" + key, url, el("a", { href: url, target: "_blank", rel: "noopener",
-        "aria-label": `${source}: ${a.name}, ${style} · opens ${at} (leaves this app)` },
-        el("span", { class: "src" }, source), el("span", { class: "what" }, style),
+        "aria-label": `${source}: ${a.name}, ${dots(style, mins(duration))} · opens ${at} (leaves this app)` },
+        el("span", { class: "src" }, source), el("span", { class: "what" }, dots(style, mins(duration))),
         el("span", { class: "at" }, at + " ↗"))))))];
 }
 
@@ -74,11 +74,12 @@ export function rosaryChoices(day, iso) {
   const rosary = day.rosary;
   const mysteries = `${rosary.mysteries} Mysteries`;
   const prayed = { date: iso, id: "rosary" };
+  const lengths = rosary.durations || {};
   const list = [
     { key: "standard", track: { src: rosary.standard, title: `Rosary Army · ${mysteries}`, artist: "Rosary Army", prayed },
-      opt: { source: "Rosary Army", what: "Standard · plays here" } },
+      opt: { source: "Rosary Army", what: dots("Standard", mins(lengths.standard), "plays here") } },
     { key: "scriptural", track: { src: rosary.scriptural, title: `Rosary Army · Scriptural · ${mysteries}`, artist: "Rosary Army", prayed },
-      opt: { source: "Rosary Army", what: "Scriptural · plays here" } }];
+      opt: { source: "Rosary Army", what: dots("Scriptural", mins(lengths.scriptural), "plays here") } }];
   if (rosary.commuter) {
     const episode = iso === bostonNow().iso ? "Today’s episode" : "This day’s episode";
     list.push({ key: "commuter",
@@ -155,16 +156,16 @@ function complineParts(slot) {
     meta = [compline.form_label];
     const tracks = complineTracks(cd, compline);
     // Sing the Hours, St. Helena, Divine Office (SOURCE_ORDER in recordings.js), then Le Barroux's Latin.
-    actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours", "English · opens YouTube ↗",
-      `Sing the Hours: ${compline.form_label} on YouTube`)));
+    actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours",
+      dots("English", mins(compline.duration), "opens YouTube ↗"), `Sing the Hours: ${compline.form_label} on YouTube`)));
     if (tracks.sthelena) actions.push(remember("compline", "sthelena", playButton(tracks.sthelena,
       { source: ST_HELENA, what: dots("English", mins(compline.sthelena.duration), "plays here") })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
       { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
     if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
-      { source: "Le Barroux", what: "Latin · plays here" })));
+      { source: "Le Barroux", what: dots("Latin", mins(compline.latin.duration), "plays here") })));
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
-      { source: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
+      { source: "Le Barroux", what: dots("Latin", `${monthDay(tracks.recent.date)} recording`, mins(compline.latin_recent.duration), "plays here") })));
     actions = preferredFirst("compline", actions);
     notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
       sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,
