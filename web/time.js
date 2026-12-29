@@ -33,11 +33,12 @@ export const isNight = (hour) => hour >= NIGHT_HOURS[0] || hour < NIGHT_HOURS[1]
 // The button at the top: what to pray next. Each prayer it may suggest, in order, with the
 // clock hours when it does: [from, until), wrapping past midnight for Compline. The page's
 // own choices, not rubrics. Lauds from the 3 a.m. cutoff until noon; then, once Lauds is
-// prayed, the Office of Readings and the Mass readings until noon; Vespers from 5 p.m.;
-// Compline from 7 p.m. until the cutoff. Vespers gives way to Compline at 9 p.m., so a late
-// night goes straight to bed. Daytime Prayer and the Rosary are never suggested.
-export const SUGGEST_HOURS = { lauds: [3, 12], readings: [3, 12], mass: [3, 12], vespers: [17, 21], compline: [19, 3] };
-export const AFTER_LAUDS = ["readings", "mass"];
+// prayed, the Mass readings and the Rosary (the standard recording) until noon; Vespers from
+// 5 p.m.; Compline from 7 p.m. until the cutoff. Vespers gives way to Compline at 9 p.m., so
+// a late night goes straight to bed. Daytime Prayer and the Office of Readings are never
+// suggested.
+export const SUGGEST_HOURS = { lauds: [3, 12], mass: [3, 12], rosary: [3, 12], vespers: [17, 21], compline: [19, 3] };
+export const AFTER_LAUDS = ["mass", "rosary"];
 const within = (hour, [from, until]) => from < until ? hour >= from && hour < until : hour >= from || hour < until;
 
 // What the button may suggest at `now`, best first: those open now that aren't marked Prayed
@@ -57,17 +58,19 @@ export function suggestions(now, prayed, laudsHasInvitatory = false) {
 // The Little Hour for the time of day: Terce before noon, Sext until 3 p.m., then None.
 export const littleHourAt = (hour) => hour < 12 ? "midmorning" : hour < 15 ? "midday" : "midafternoon";
 
-// When nothing is suggested, a short menu to pick from instead, in this order: the Office of
-// Readings, the Mass readings, the Rosary, and the Little Hour for the time of day (until
-// 5 p.m., when Vespers begins), as "daytime/<hour>". Each leaves once it is prayed (`prayed`,
-// as above; the Little Hour also once Daytime Prayer is). None after Compline's hours begin
-// (7 p.m.), when the day is closing: once Compline is prayed, nothing is offered until 3 a.m.
-export const CHOICES = ["readings", "mass", "rosary"];
+// When nothing is suggested, a short menu to pick from instead, in this order: the Mass
+// readings, the Rosary, the Little Hour for the time of day (until 5 p.m., when Vespers
+// begins), as "daytime/<hour>", and last the Office of Readings. Each leaves once it is
+// prayed (`prayed`, as above; the Little Hour also once Daytime Prayer is). None after
+// Compline's hours begin (7 p.m.), when the day is closing: once Compline is prayed, nothing
+// is offered until 3 a.m.
+export const CHOICES = ["mass", "rosary", "readings"];
 export function choices(now, prayed, laudsHasInvitatory = false) {
   if (suggestions(now, prayed, laudsHasInvitatory).length || within(now.hour, SUGGEST_HOURS.compline)) return [];
   const list = CHOICES.filter(id => !prayed(id));
   const hour = "daytime/" + littleHourAt(now.hour);
-  if (now.hour < 17 && !prayed("daytime") && !prayed(hour)) list.push(hour);
+  if (now.hour < 17 && !prayed("daytime") && !prayed(hour))
+    list.splice(list.indexOf("readings") < 0 ? list.length : list.indexOf("readings"), 0, hour);
   return list;
 }
 

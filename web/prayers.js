@@ -1,13 +1,12 @@
-// The prayers, as the rows show them: each one in breviary order with its source and
+// The prayers, as the rows show them: each one in the order of the day with its source and
 // Latin title, Daytime Prayer's three Hours, and the Marian antiphons after Compline
 // with their recordings.
 
-// Breviary order: the Invitatory opens the day's first Hour. textAt: the publisher
-// of the read-along text (the recording's source may differ).
+// The order of the day: the Invitatory opens the day's first Hour, Lauds. The Office of
+// Readings may be prayed at any time of day; the page lists it late, right before Compline.
+// textAt: the publisher of the read-along text (the recording's source may differ).
 export const SLOTS = [
   { id: "invitatory", name: "Invitatory", source: "Divine Office", feed: "divineoffice", textAt: "Divine Office",
-    page: "https://divineoffice.org/" },
-  { id: "readings", name: "Office of Readings", source: "Divine Office", feed: "divineoffice", textAt: "Divine Office",
     page: "https://divineoffice.org/" },
   { id: "lauds", name: "Lauds", source: "Sing the Hours", feed: "singthehours", textAt: "Divine Office",
     page: "https://www.singthehours.org/listen" },
@@ -18,6 +17,8 @@ export const SLOTS = [
   { id: "rosary", name: "Rosary", source: "Rosary Army" },
   { id: "vespers", name: "Vespers", source: "Sing the Hours", feed: "singthehours", textAt: "Divine Office",
     page: "https://www.singthehours.org/listen" },
+  { id: "readings", name: "Office of Readings", source: "Divine Office", feed: "divineoffice", textAt: "Divine Office",
+    page: "https://divineoffice.org/" },
   { id: "compline", name: "Compline", source: "Sing the Hours", textAt: "Divine Office" },
 ];
 

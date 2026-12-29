@@ -44,11 +44,11 @@ test("night colors from 8 p.m. to 5 a.m.", () => {
 test("the top button: the Invitatory first, then the Hour for the time of day", () => {
   const at = (hour, ...prayed) => T.suggestions({ iso: "2026-12-19", hour }, id => prayed.includes(id));
   assert.deepEqual(at(7), ["invitatory", "lauds"]);
-  assert.deepEqual(at(7, "invitatory"), ["lauds"], "Matins and Mass wait for Lauds");
-  assert.deepEqual(at(7, "invitatory", "lauds"), ["readings", "mass"]);
-  assert.deepEqual(at(10, "invitatory", "lauds", "readings"), ["mass"]);
-  assert.deepEqual(at(10, "invitatory", "lauds", "mass"), ["readings"]);
-  assert.deepEqual(at(10, "invitatory", "lauds", "readings", "mass"), [], "nothing until Vespers");
+  assert.deepEqual(at(7, "invitatory"), ["lauds"], "Mass and the Rosary wait for Lauds");
+  assert.deepEqual(at(7, "invitatory", "lauds"), ["mass", "rosary"], "Matins is not suggested");
+  assert.deepEqual(at(10, "invitatory", "lauds", "mass"), ["rosary"]);
+  assert.deepEqual(at(10, "invitatory", "lauds", "rosary"), ["mass"]);
+  assert.deepEqual(at(10, "invitatory", "lauds", "mass", "rosary"), [], "nothing until Vespers");
   assert.deepEqual(at(12, "invitatory", "lauds"), [], "past noon, nothing until Vespers");
   assert.deepEqual(at(12), [], "Lauds unprayed by noon: nothing until Vespers");
   assert.deepEqual(at(18, "invitatory"), ["vespers"]);
@@ -63,24 +63,24 @@ test("the top button: the Invitatory first, then the Hour for the time of day", 
 test("the top button, when Lauds opens with the Invitatory: straight to Lauds", () => {
   const at = (hour, ...prayed) => T.suggestions({ iso: "2026-12-24", hour }, id => prayed.includes(id), true);
   assert.deepEqual(at(7), ["lauds"]);
-  assert.deepEqual(at(7, "lauds"), ["readings", "mass"], "Lauds ticked by hand: its Invitatory was prayed with it");
+  assert.deepEqual(at(7, "lauds"), ["mass", "rosary"], "Lauds ticked by hand: its Invitatory was prayed with it");
   assert.deepEqual(at(18), ["invitatory", "vespers"], "Lauds not prayed: the Invitatory still opens the day's first Hour");
   assert.deepEqual(at(18, "lauds"), ["vespers"]);
 });
 
-test("when nothing is suggested: a menu of the Office of Readings, Mass readings, Rosary and the Little Hour", () => {
+test("when nothing is suggested: a menu of the Mass readings, Rosary, the Little Hour and last the Office of Readings", () => {
   const at = (hour, ...prayed) => T.choices({ iso: "2026-12-19", hour }, id => prayed.includes(id));
   assert.deepEqual(at(7), [], "Lauds is suggested, so no menu");
-  assert.deepEqual(at(7, "invitatory", "lauds"), [], "the Office of Readings is suggested");
-  assert.deepEqual(at(10, "invitatory", "lauds", "readings", "mass"), ["rosary", "daytime/midmorning"]);
-  assert.deepEqual(at(12), ["readings", "mass", "rosary", "daytime/midday"]);
+  assert.deepEqual(at(7, "invitatory", "lauds"), [], "the Mass readings are suggested");
+  assert.deepEqual(at(10, "invitatory", "lauds", "mass", "rosary"), ["daytime/midmorning", "readings"]);
+  assert.deepEqual(at(12), ["mass", "rosary", "daytime/midday", "readings"]);
   assert.deepEqual(at(14, "readings", "rosary"), ["mass", "daytime/midday"]);
-  assert.deepEqual(at(15), ["readings", "mass", "rosary", "daytime/midafternoon"]);
-  assert.deepEqual(at(15, "daytime/midafternoon"), ["readings", "mass", "rosary"], "this Hour already heard");
-  assert.deepEqual(at(13, "daytime"), ["readings", "mass", "rosary"], "Daytime Prayer marked prayed");
+  assert.deepEqual(at(15), ["mass", "rosary", "daytime/midafternoon", "readings"]);
+  assert.deepEqual(at(15, "daytime/midafternoon"), ["mass", "rosary", "readings"], "this Hour already heard");
+  assert.deepEqual(at(13, "daytime"), ["mass", "rosary", "readings"], "Daytime Prayer marked prayed");
   assert.deepEqual(at(16, "readings", "mass", "rosary", "daytime"), [], "all prayed: nothing");
   assert.deepEqual(at(17), [], "Vespers is suggested");
-  assert.deepEqual(at(18, "invitatory", "vespers"), ["readings", "mass", "rosary"], "no Little Hour from 5 p.m.");
+  assert.deepEqual(at(18, "invitatory", "vespers"), ["mass", "rosary", "readings"], "no Little Hour from 5 p.m.");
   assert.deepEqual(at(22, "compline"), [], "after Compline, nothing");
   assert.deepEqual(at(1, "compline"), [], "nor before 3 a.m.");
 });

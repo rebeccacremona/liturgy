@@ -179,7 +179,7 @@ function dueState(now) {
 function suggestedButton(now) {
   if (page.explicitDate) return null;
   for (const id of suggestions(now, ...dueState(now))) {
-    const node = id === "compline" ? complineButton() : dayButton(id, now.iso);
+    const node = id === "compline" ? complineButton() : id === "rosary" ? rosaryButton(now.iso) : dayButton(id, now.iso);
     if (node) {
       node.classList.add("next-cta", "primary");
       node.dataset.next = id;
@@ -218,6 +218,13 @@ function dayButton(id, iso, inMenu = false) {
   return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
                              prayed: prayedMark(iso, id, rec) },
     { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], !inMenu && "plays here") });
+}
+// The Rosary the top button suggests after the Mass readings: always the standard recording,
+// whichever one is your usual (the menu when nothing is due offers that one).
+function rosaryButton(iso) {
+  const day = page.data.days[iso] || {};
+  const c = day.rosary && rosaryChoices(day, iso).find(c => c.key === "standard");
+  return c && playButton(c.track, { source: "Rosary", what: `${c.opt.source} · ${c.opt.what}` });
 }
 // Tonight's Compline (last night's, before 3 a.m.).
 function complineButton() {
