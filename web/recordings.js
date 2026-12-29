@@ -87,9 +87,9 @@ export function complineTracksFor(cd, compline, barroux) {
 }
 
 // What the button at the top opens for Compline: the remembered Compline choice (`pref`) when tonight
-// has it, else "sung". "latin" opens Le Barroux, or its stand-in ("recent") once overdue.
-// "spoken" is Divine Office: the page no longer calls it that, but the key stays so
-// choices already saved on the phone still match.
+// has it, else "sung" (Sing the Hours on YouTube). "latin" opens Le Barroux, or its stand-in ("recent") once overdue.
+// "sung" and "spoken" (Divine Office) are names the page no longer shows, since recordings
+// mix the two; the keys stay so choices already saved on the phone still match.
 export function shortcutChoice(pref, tracks) {
   if (pref === "latin" && tracks.latin) return "latin";
   if (pref === "latin" && tracks.recent) return "recent";

@@ -1,7 +1,7 @@
 // The rows: one per prayer, each built from the same parts (see renderRow), with
 // the choices you made last time listed first and the Prayed box that folds a row.
 import { el, optLink, textButton, placeholder } from "./dom.js";
-import { LATIN, KIND, HOURS, ANTIPHONS, SLOTS } from "./prayers.js";
+import { LATIN, HOURS, ANTIPHONS, SLOTS } from "./prayers.js";
 import { page, bostonNow, complineDate, barrouxState } from "./state.js";
 import { playButton } from "./player.js";
 import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from "./storage.js";
@@ -155,14 +155,14 @@ function complineParts(slot) {
     meta = [compline.form_label];
     const tracks = complineTracks(cd, compline);
     // Sing the Hours, St. Helena, Divine Office (SOURCE_ORDER in recordings.js), then Le Barroux's Latin.
-    actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
-      `Sing the Hours: sung ${compline.form_label} on YouTube`)));
+    actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours", "English · opens YouTube ↗",
+      `Sing the Hours: ${compline.form_label} on YouTube`)));
     if (tracks.sthelena) actions.push(remember("compline", "sthelena", playButton(tracks.sthelena,
       { source: ST_HELENA, what: dots("English", mins(compline.sthelena.duration), "plays here") })));
     if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
       { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
     if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
-      { source: "Le Barroux", what: "Chanted, Latin · plays here" })));
+      { source: "Le Barroux", what: "Latin · plays here" })));
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
       { source: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
     actions = preferredFirst("compline", actions);
@@ -197,7 +197,7 @@ function simpleParts(slot, day, iso) {
       actions.push(el("div", { class: "hour" },
         playButton({ src: chosen.audio, title: dots(slot.name, chosen.variant, shortDate(iso)), artist: slot.source,
                      prayed: prayedMark(iso, slot.id, chosen) },
-          { source: slot.source, what: dots(KIND[slot.feed], mins(chosen.duration), "plays here") }),
+          { source: slot.source, what: dots(mins(chosen.duration), "plays here") }),
         text && textButton(text, slot.name, slot.textAt)));
     else notes.push("Several recordings are listed for this date. Choose one.");
   }

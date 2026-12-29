@@ -29,5 +29,5 @@ export function mins(duration) {
   const t = duration.split(":").map(Number).reduce((a, b) => a * 60 + b, 0);
   return `${Math.max(1, Math.round(t / 60))} min`;
 }
-// "Spoken · 4 min · plays here", skipping empty parts.
+// "English · 4 min · plays here", skipping empty parts.
 export const dots = (...parts) => parts.filter(Boolean).join(" · ");

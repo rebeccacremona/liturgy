@@ -168,7 +168,7 @@ audio.addEventListener("ended", () => {
   }
 });
 // After a prayer plays to its end: what the button at the top now suggests, if it plays here
-// (not sung Compline on YouTube). Not after the antiphons, which have no Prayed box, nor when
+// (not Sing the Hours’ Compline on YouTube). Not after the antiphons, which have no Prayed box, nor when
 // browsing another date, when the button at the top is hidden.
 function offerNext() {
   const next = page.nextTrack && page.nextTrack();

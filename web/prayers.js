@@ -28,10 +28,6 @@ export const LATIN = { invitatory: "Invitatorium", lauds: "Ad Laudes matutinas",
   mass: "Lectiones Missae", rosary: "Rosarium", daytime: "Ad Horam mediam", vespers: "Ad Vesperas",
   compline: "Ad Completorium" };
 
-// How each source records its Hours.
-// Divine Office is left out: its Hours are sometimes spoken, sometimes sung.
-export const KIND = { singthehours: "Sung", usccb: "Spoken" };
-
 // Daytime Prayer's three Hours: [id, name, Latin name].
 export const HOURS = [["midmorning", "Midmorning", "Terce"], ["midday", "Midday", "Sext"],
                       ["midafternoon", "Midafternoon", "None"]];

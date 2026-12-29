@@ -13,7 +13,7 @@
 //   dom.js         small helpers for building the page's elements
 //   night.js       night colors before the first paint (a plain script, run from <head>)
 import { $, el, vr, optLink } from "./dom.js";
-import { SLOTS, KIND } from "./prayers.js";
+import { SLOTS } from "./prayers.js";
 import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
 import { page, bostonNow, complineDate } from "./state.js";
 import { playButton, trackOf } from "./player.js";
@@ -165,7 +165,7 @@ const suggestedId = (now) => {
   const n = suggestedButton(now);
   return n ? n.dataset.next : page.explicitDate ? "" : choices(now, ...dueState(now)).join(",");
 };
-// The same suggestion for the player to offer once a recording ends: its track, or null when there is none or it opens elsewhere (sung Compline on YouTube).
+// The same suggestion for the player to offer once a recording ends: its track, or null when there is none or it opens elsewhere (Sing the Hours’ Compline on YouTube).
 page.nextTrack = () => { const n = suggestedButton(bostonNow()); return (n && trackOf(n)) || null; };
 
 // The arguments suggestions and choices (time.js) take after `now`: the Prayed marks, and
@@ -222,7 +222,7 @@ function dayButton(id, iso, inMenu = false) {
   const rec = chooseRecording(day[id] || [], menuPick(iso, id));
   return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
                              prayed: prayedMark(iso, id, rec) },
-    { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], !inMenu && "plays here") });
+    { source: slot.name, what: dots(slot.source, rec.variant, !inMenu && "plays here") });
 }
 // The Rosary the top button suggests after the Mass readings: always the standard recording,
 // whichever one is your usual (the menu when nothing is due offers that one).
@@ -237,7 +237,7 @@ function complineButton() {
   return tonight ? shortcutButton(cd, tonight) : null;
 }
 
-// The remembered Compline choice when tonight has that recording, else sung Compline
+// The remembered Compline choice when tonight has that recording, else Sing the Hours’ Compline
 // (the rule is shortcutChoice in recordings.js).
 function shortcutButton(cd, tonight) {
   const tracks = complineTracks(cd, tonight);
@@ -253,7 +253,7 @@ function shortcutButton(cd, tonight) {
       return playButton(tracks.sthelena, { source: "Compline", what: `${ST_HELENA}, English · plays here` });
     default:
       return optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
-        `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`);
+        `Compline: Sing the Hours, ${tonight.form_label} on YouTube`);
   }
 }
 
