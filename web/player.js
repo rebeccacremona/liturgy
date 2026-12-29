@@ -73,6 +73,8 @@ function loadTrack(track, next = false) {
   $("time").textContent = fmt(0);
   showTitle();
   if ("mediaSession" in navigator) {
+    navigator.mediaSession.setActionHandler("play", lockScreenPlay);
+    navigator.mediaSession.setActionHandler("pause", () => audio.pause());
     navigator.mediaSession.setActionHandler("seekbackward", () => skip(-15));
     navigator.mediaSession.setActionHandler("seekforward", () => skip(30));
     // No previous/next: choosing what plays next is always done by hand.
@@ -90,6 +92,14 @@ function showTitle() {
       artwork: [{ src: new URL("artwork.png", location.href).href, sizes: "512x512", type: "image/png" },
                 { src: new URL("icon.png", location.href).href, sizes: "180x180", type: "image/png" }] });
   }
+}
+// Play on the lock screen. A recording offered while the phone was locked has loaded nothing:
+// the phone fetches no audio for a page in the background that isn't playing, and its own
+// Play does nothing with an empty player. So start the load here, then play.
+function lockScreenPlay() {
+  if (!current) return;
+  if (audio.readyState === 0) audio.load();
+  audio.play().catch(err => current && showError(current, err));
 }
 function toggle() { audio.paused ? audio.play().catch(err => current && showError(current, err)) : audio.pause(); }
 function showError(track, err) {
