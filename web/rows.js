@@ -7,7 +7,8 @@ import { playButton } from "./player.js";
 import { preferred, prefer, isPrayed, markPrayed, menuPick, pickFromMenu } from "./storage.js";
 import { monthDay, shortDate, mins, dots } from "./words.js";
 import { missingStatus, commuterNote, chooseRecording, recordingMeta, complineTracksFor,
-  complineNotes, barrouxNotes, antiphonBlocks, prayedMark, laudsHasInvitatory, INVITATORY_IN_LAUDS } from "./recordings.js";
+  complineNotes, barrouxNotes, antiphonBlocks, prayedMark, laudsHasInvitatory, INVITATORY_IN_LAUDS,
+  ST_HELENA, stHelenaRec, stHelenaFirst } from "./recordings.js";
 
 // Prayed Hours opened again by hand, this visit only: "<date>:<prayer>".
 const unfolded = new Set();
@@ -108,6 +109,17 @@ export function littleHourChoice(day, iso, id) {
            opt: { source: `${name} · ${latin}`, what: dots(slot.source, mins(rec.duration), "plays here") } };
 }
 
+// St. Helena's recording of the row's Hour (the Office of Readings, Lauds or Vespers), as
+// { track, opt, rec } for playButton, or null when it has none that day. Its row and the
+// buttons at the top build theirs from it.
+export function stHelenaChoice(slot, day, iso) {
+  const rec = stHelenaRec(day, slot.id);
+  if (!rec) return null;
+  return { rec, track: { src: rec.audio, title: dots(ST_HELENA, slot.name, rec.variant, shortDate(iso)), artist: ST_HELENA,
+                         prayed: { date: iso, id: slot.id } },
+           opt: { source: ST_HELENA, what: dots(rec.variant, mins(rec.duration), "plays here") } };
+}
+
 // Three Hours, each its own recording, with its text beside it.
 function daytimeParts(slot, day, iso) {
   const texts = day.text || {};
@@ -142,14 +154,17 @@ function complineParts(slot) {
   } else {
     meta = [compline.form_label];
     const tracks = complineTracks(cd, compline);
+    // Sing the Hours, St. Helena, Divine Office (SOURCE_ORDER in recordings.js), then Le Barroux's Latin.
     actions.push(remember("compline", "sung", optLink(compline.url, "Sing the Hours", "Sung, English · opens YouTube ↗",
       `Sing the Hours: sung ${compline.form_label} on YouTube`)));
+    if (tracks.sthelena) actions.push(remember("compline", "sthelena", playButton(tracks.sthelena,
+      { source: ST_HELENA, what: dots("English", mins(compline.sthelena.duration), "plays here") })));
+    if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
+      { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
     if (tracks.latin) actions.push(remember("compline", "latin", playButton(tracks.latin,
       { source: "Le Barroux", what: "Chanted, Latin · plays here" })));
     else if (tracks.recent) actions.push(remember("compline", "latin", playButton(tracks.recent,
       { source: "Le Barroux", what: `Latin · ${monthDay(tracks.recent.date)} recording · plays here` })));
-    if (tracks.spoken) actions.push(remember("compline", "spoken", playButton(tracks.spoken,
-      { source: "Divine Office", what: dots("English", mins(compline.spoken.duration), "plays here") })));
     actions = preferredFirst("compline", actions);
     notes.push(...complineNotes(compline), ...barrouxNotes(cd, compline, {
       sourceOk: page.data.sources.barroux === "ok", barroux: barrouxState(cd), today: bostonNow().iso,
@@ -186,6 +201,11 @@ function simpleParts(slot, day, iso) {
         text && textButton(text, slot.name, slot.textAt)));
     else notes.push("Several recordings are listed for this date. Choose one.");
   }
+  // St. Helena's recording of the same Hour, before Divine Office's or after Sing the Hours',
+  // with the same text beside it: it reads from the same edition of the Liturgy of the Hours.
+  const other = stHelenaChoice(slot, day, iso);
+  if (other) actions[stHelenaFirst(slot) ? "unshift" : "push"](el("div", { class: "hour" },
+    playButton(other.track, other.opt), text && textButton(text, slot.name, slot.textAt)));
   if (slot.id === "mass" && day.mass_note) notes.push(day.mass_note);
   if (slot.id === "lauds" && chosen && chosen.invitatory) notes.push(INVITATORY_IN_LAUDS.lauds);
   if (slot.id === "invitatory" && laudsHasInvitatory(day, menuPick(iso, "lauds")))

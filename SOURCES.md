@@ -40,6 +40,7 @@ Key to the “Basis” column:
 | A Saturday night, or the eve of a solemnity, takes the next day’s season for Compline and its antiphon | Recalled: first Vespers and Night Prayer belong to the following day. | not yet |
 | What the button at the top suggests: the Invitatory first; Lauds 3 a.m.–noon, then the Mass readings and the Rosary until noon, Vespers 5–9 p.m., Compline 7 p.m.–3 a.m. (after Vespers, or from 9 p.m.) | The page’s own choices, for convenience. The Invitatory opening the day’s first Hour is the general rule; the clock times are not. | — |
 | When nothing is suggested, a menu: the Mass readings, the Rosary, the Little Hour for the time of day (Terce before noon, Sext until 3 p.m., then None) until 5 p.m., and last the Office of Readings; nothing once Compline is prayed | The page’s own choices. Terce, Sext and None follow the third, sixth and ninth hours loosely; the clock times are not a rule. | — |
+| Several publishers’ recordings of one Hour are listed Sing the Hours, then St. Helena Ministries, then Divine Office | The page’s own choice. Not a liturgical rule. | — |
 | Before 3 a.m., “Compline” means last night’s | The page’s own choice, for someone praying late. Not a liturgical rule. | — |
 | Monastic Compline is nearly the same every night: Psalms 4, 91 and 134 | Document: *Rule of St Benedict*, chapter 18 (Psalms 4, 90 and 133 in the Vulgate’s numbering) | not yet |
 
@@ -50,5 +51,6 @@ table records the dates they were seen.
 
 - When each publisher posts, and how far ahead (README, “How each row is matched”).
 - Le Barroux posts its Compline about 1:40 p.m. Boston time; some nights are missed. Observed 5–19 December 2026.
+- St. Helena Ministries titles each episode with the liturgical day’s date, so its Evening Prayer I carries the next day’s date (the Holy Family’s, 27 December, was posted on Saturday the 26th in place of that day’s Vespers). Observed in its podcast feed, 29 December 2026.
 - Sing the Hours’ Compline videos come in a year-round set and seasonal sets for Advent, Lent and Easter, with no Christmas set. Observed on its YouTube channel, December 2026.
 - Sing the Hours’ Lauds usually opens with “O God, come to my assistance”, but on Christmas Eve and Christmas 2026 it opened with the Invitatory (Psalm 95), about 4 minutes longer. The show notes list `Invitatory:` on those days and `Introductory Rite:` otherwise. Observed in its podcast feed, 24 December 2026; earlier episodes had dropped out of the feed, so other feasts are unknown.

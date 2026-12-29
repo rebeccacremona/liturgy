@@ -73,8 +73,29 @@ test("Le Barroux's stand-in is offered only once the night's recording is overdu
   assert.equal(R.complineTracksFor(TODAY, { latin_recent: recent }, "missing").recent.date, "2026-12-19");
 });
 
+test("St. Helena's recordings: after Sing the Hours, before Divine Office", () => {
+  const rec = { audio: "h.mp3" }, sth = [{ audio: "s.mp3" }], office = [{ audio: "d.mp3" }];
+  assert.equal(R.stHelenaRec({ sthelena: { lauds: rec } }, "lauds"), rec);
+  assert.equal(R.stHelenaRec({ sthelena: {} }, "lauds"), null);
+  assert.equal(R.stHelenaRec({}, "lauds"), null, "a list built before St. Helena was added");
+  assert.equal(R.stHelenaFirst(slot("readings")), true);
+  assert.equal(R.stHelenaFirst(slot("lauds")), false);
+  assert.equal(R.stHelenaFirst(slot("vespers")), false);
+  // What the top plays: the first in that order with a recording.
+  assert.equal(R.leadSource(slot("lauds"), { lauds: sth, sthelena: { lauds: rec } }), "own");
+  assert.equal(R.leadSource(slot("lauds"), { lauds: [], sthelena: { lauds: rec } }), "sthelena", "Sing the Hours not posted");
+  assert.equal(R.leadSource(slot("readings"), { readings: office, sthelena: { readings: rec } }), "sthelena");
+  assert.equal(R.leadSource(slot("readings"), { readings: office, sthelena: {} }), "own");
+  assert.equal(R.leadSource(slot("mass"), { mass: [] }), "own");
+  const t = R.complineTracksFor(TODAY, { sthelena: rec }, "waiting");
+  assert.equal(t.sthelena.title, "St. Helena Ministries · Night Prayer · Monday, Dec 21");
+  assert.ok(!R.complineTracksFor(TODAY, {}, "waiting").sthelena);
+});
+
 test("the top button follows the remembered Compline choice when tonight has it", () => {
-  const all = { latin: {}, recent: false, spoken: {} };
+  const all = { latin: {}, recent: false, spoken: {}, sthelena: {} };
+  assert.equal(R.shortcutChoice("sthelena", all), "sthelena");
+  assert.equal(R.shortcutChoice("sthelena", { ...all, sthelena: null }), "sung");
   assert.equal(R.shortcutChoice("latin", all), "latin");
   assert.equal(R.shortcutChoice("latin", { latin: false, recent: {}, spoken: {} }), "recent");
   assert.equal(R.shortcutChoice("latin", { latin: false, recent: false, spoken: {} }), "sung");

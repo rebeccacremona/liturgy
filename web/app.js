@@ -17,9 +17,9 @@ import { SLOTS, KIND } from "./prayers.js";
 import { SEASON_VERSE, OPENING_VERSICLE, LIT_COLORS } from "./seasons.js";
 import { page, bostonNow, complineDate } from "./state.js";
 import { playButton, trackOf } from "./player.js";
-import { renderRow, complineTracks, rosaryChoices, littleHourChoice } from "./rows.js";
+import { renderRow, complineTracks, rosaryChoices, littleHourChoice, stHelenaChoice } from "./rows.js";
 import { preferred, isPrayed, menuPick, forgetPrayedBefore, themeChoice, chooseTheme } from "./storage.js";
-import { shortcutChoice, chooseRecording, prayedMark, laudsHasInvitatory } from "./recordings.js";
+import { shortcutChoice, chooseRecording, prayedMark, laudsHasInvitatory, leadSource, ST_HELENA } from "./recordings.js";
 import { TZ, BARROUX_POSTED_HOUR, addDays, isNight, suggestions, choices } from "./time.js";
 import { longDate, monthDay, shortDate, spellOrdinals, dots } from "./words.js";
 
@@ -212,9 +212,14 @@ function choiceButtons(now) {
 // The Invitatory, Lauds, the Office of Readings, Mass readings or Vespers: the day's recording,
 // the one its row plays (the same title, so either button shows Pause while it plays). The
 // variant (Vespers I, or Christmas's Day Mass) goes on the second line. `inMenu`: without "plays here".
+// Where St. Helena's recording comes first that day (leadSource in recordings.js), it is that one.
 function dayButton(id, iso, inMenu = false) {
-  const slot = SLOTS.find(s => s.id === id);
-  const rec = chooseRecording((page.data.days[iso] || {})[id] || [], menuPick(iso, id));
+  const slot = SLOTS.find(s => s.id === id), day = page.data.days[iso] || {};
+  if (leadSource(slot, day) === "sthelena") {
+    const c = stHelenaChoice(slot, day, iso);
+    return playButton(c.track, { source: slot.name, what: dots(ST_HELENA, c.rec.variant, !inMenu && "plays here") });
+  }
+  const rec = chooseRecording(day[id] || [], menuPick(iso, id));
   return rec && playButton({ src: rec.audio, title: dots(slot.name, rec.variant, shortDate(iso)), artist: slot.source,
                              prayed: prayedMark(iso, id, rec) },
     { source: slot.name, what: dots(slot.source, rec.variant, KIND[slot.feed], !inMenu && "plays here") });
@@ -244,6 +249,8 @@ function shortcutButton(cd, tonight) {
         { source: "Compline", what: `Le Barroux, ${monthDay(tracks.recent.date)} recording · plays here` });
     case "spoken":
       return playButton(tracks.spoken, { source: "Compline", what: "Divine Office, English · plays here" });
+    case "sthelena":
+      return playButton(tracks.sthelena, { source: "Compline", what: `${ST_HELENA}, English · plays here` });
     default:
       return optLink(tonight.url, "Compline", "Sing the Hours · opens YouTube ↗",
         `Compline: Sing the Hours, sung ${tonight.form_label} on YouTube`);

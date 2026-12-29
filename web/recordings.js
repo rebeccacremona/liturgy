@@ -47,6 +47,20 @@ export const INVITATORY_IN_LAUDS = {
   lauds: "This recording opens with the Invitatory (Psalm 95). Played to the end, it marks the Invitatory prayed too.",
 };
 
+// St. Helena Ministries records the Office of Readings, Lauds, Vespers and Compline, so
+// those rows may have two or three publishers' recordings. They are listed in this order
+// (the page's own choice): Sing the Hours, then St. Helena, then Divine Office.
+export const ST_HELENA = "St. Helena Ministries";
+export const SOURCE_ORDER = ["singthehours", "sthelena", "divineoffice"];
+// St. Helena's recording of day `day`'s Hour `id`, or null.
+export const stHelenaRec = (day, id) => ((day || {}).sthelena || {})[id] || null;
+// Whether St. Helena's goes before the row's own publisher (Divine Office's rows) or after.
+export const stHelenaFirst = (slot) => SOURCE_ORDER.indexOf(slot.feed) > SOURCE_ORDER.indexOf("sthelena");
+// Which of them the button at the top plays for `slot`: the first in that order that has a
+// recording that day. "sthelena", or "own" (the row's own publisher, as before).
+export const leadSource = (slot, day) =>
+  stHelenaRec(day, slot.id) && (stHelenaFirst(slot) || !((day || {})[slot.id] || []).length) ? "sthelena" : "own";
+
 // The line under the title: the source while a menu waits for a choice (the button, or the
 // placeholder when there is no recording, names it otherwise), and the variant ("Vespers I")
 // unless the menu already names it.
@@ -57,9 +71,11 @@ export const recordingMeta = (slot, recs, chosen) =>
 // stands for that night (barrouxState in state.js): its most recent night stands in only
 // once `cd`'s is overdue.
 export function complineTracksFor(cd, compline, barroux) {
-  const { latin, latin_recent: recent, spoken } = compline;
+  const { latin, latin_recent: recent, spoken, sthelena } = compline;
   const barrouxArtist = "Abbaye Sainte-Madeleine du Barroux";
   return {
+    sthelena: sthelena && { src: sthelena.audio, title: `${ST_HELENA} · Night Prayer · ${shortDate(cd)}`,
+      artist: ST_HELENA },
     latin: latin && { src: latin.audio, title: `Le Barroux · Compline in Latin · ${shortDate(cd)}`,
       artist: barrouxArtist },
     recent: !latin && recent && barroux === "missing" && { src: recent.audio,
@@ -78,6 +94,7 @@ export function shortcutChoice(pref, tracks) {
   if (pref === "latin" && tracks.latin) return "latin";
   if (pref === "latin" && tracks.recent) return "recent";
   if (pref === "spoken" && tracks.spoken) return "spoken";
+  if (pref === "sthelena" && tracks.sthelena) return "sthelena";
   return "sung";
 }
 

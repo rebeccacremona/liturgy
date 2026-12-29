@@ -133,6 +133,41 @@ class USCCB(unittest.TestCase):
         self.assertEqual([r["variant"] for r in recs if r["default"]], ["Weekday"])
 
 
+class StHelena(unittest.TestCase):
+    """From the feed as captured 2026-12-29."""
+    def setUp(self):
+        self.d = build.parse_sthelena(load("sthelena.xml"))
+
+    def test_each_hour_is_filed_under_the_date_in_its_title(self):
+        day = self.d["2026-12-28"]
+        self.assertEqual(sorted(day), ["compline", "lauds", "readings", "vespers"])
+        self.assertIn("Office of Readings", day["readings"]["source_title"])
+        self.assertIn("Morning Prayer", day["lauds"]["source_title"])
+        self.assertEqual(day["readings"]["duration"], "10:58")
+        self.assertIsNone(day["vespers"]["variant"])
+        # Only what was posted by the capture: the 29th's Vespers and Compline came later.
+        self.assertEqual(sorted(self.d["2026-12-29"]), ["lauds", "readings"])
+
+    def test_evening_prayer_one_belongs_to_the_evening_before(self):
+        sat = self.d["2026-12-26"]["vespers"]   # titled for the Holy Family, December 27
+        self.assertIn("Evening Prayer I", sat["source_title"])
+        self.assertEqual(sat["variant"], "Vespers I")
+        self.assertNotIn("Evening Prayer I", self.d["2026-12-27"]["vespers"]["source_title"])
+        # A title with no space before its dash.
+        self.assertEqual(self.d["2026-12-07"]["vespers"]["variant"], "Vespers I")
+
+    def test_older_titles_are_ignored(self):
+        self.assertNotIn("2026-11-30", self.d)
+
+    def test_assembled_beside_the_other_publishers(self):
+        days = build.assemble(dt.date(2026, 12, 28), {}, {}, {}, sthelena=self.d)
+        day = days["2026-12-28"]
+        self.assertEqual(sorted(day["sthelena"]), ["lauds", "readings", "vespers"])
+        self.assertIn("Night Prayer", day["compline"]["sthelena"]["source_title"])
+        self.assertEqual(days["2026-12-30"]["sthelena"], {})
+        self.assertIsNone(days["2026-12-30"]["compline"]["sthelena"])
+
+
 class LeBarroux(unittest.TestCase):
     def test_only_compline_by_title_date(self):
         d = build.parse_barroux(load("barroux.xml"))

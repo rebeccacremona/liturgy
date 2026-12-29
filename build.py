@@ -198,6 +198,48 @@ def parse_singthehours(xml_bytes):
     return out
 
 
+# -------------------------------------------------------- St. Helena Ministries
+# "Daily Prayer with the Divine Office": the Office of Readings, Lauds, Vespers and
+# Compline each day, offered beside the other publishers' recordings of the same Hour.
+STHELENA_RE = re.compile(
+    r"[-–—]\s*(Office of Readings|Morning Prayer|Evening Prayer|Night Prayer)(?:\s+(I{1,2}))?\b[^|]*"
+    r"\|\s*Divine Office\s*\(\s*([A-Za-z]+)\s+(\d{1,2})\s*,\s*(\d{4})\s*\)\s*$")
+STHELENA_SLOTS = {"office of readings": "readings", "morning prayer": "lauds",
+                  "evening prayer": "vespers", "night prayer": "compline"}
+
+
+def parse_sthelena(xml_bytes):
+    """Titles look like 'Feast of the Holy Innocents, Martyrs – Evening Prayer (Vespers) |
+    Divine Office (December 28, 2026)'. The date is the liturgical day's, so Evening
+    Prayer I (the evening before a Sunday or solemnity) is filed under the day before
+    its date, where it takes the place of that day's own Vespers. One recording per
+    Hour per day. Titles before December 2026 had another form ('11/30/2026: Feast of
+    St. Andrew, Apostle, Lauds (Morning Prayer)') and are ignored."""
+    out = {}
+    for it in items(xml_bytes):
+        m = STHELENA_RE.search(it["title"])
+        if not m or not it["audio"]:
+            continue
+        hour, number, month, day, year = m.groups()   # number: "I", "II" or None
+        if month.lower() not in MONTHS:
+            continue
+        try:
+            date = dt.date(int(year), MONTHS[month.lower()], int(day))
+        except ValueError:
+            continue
+        slot = STHELENA_SLOTS[hour.lower()]
+        first_vespers = slot == "vespers" and number == "I"
+        if first_vespers:
+            date -= dt.timedelta(days=1)
+        rec = {"audio": it["audio"], "duration": norm_duration(it["duration"]),
+               "source_title": it["title"],
+               "variant": f"Vespers {number}" if slot == "vespers" and number else None}
+        hours = out.setdefault(date.isoformat(), {})
+        if slot not in hours or first_vespers:
+            hours[slot] = rec
+    return out
+
+
 # ------------------------------------------------------------------------ USCCB
 USCCB_RE = re.compile(
     r"for\s+([A-Za-z]+)\s+(\d{1,2})\s*,\s*(\d{4})\s*(?:[-–—]\s*)?(.*)$")
@@ -455,8 +497,9 @@ def latin_recent(iso, barroux, days=7):
     return {**barroux[max(prior)], "date": max(prior)} if prior else None
 
 
-def assemble(today, divineoffice, singthehours, usccb, barroux=None, commuter=None, litcal=None):
-    barroux, commuter, litcal = barroux or {}, commuter or {}, litcal or {}
+def assemble(today, divineoffice, singthehours, usccb, barroux=None, commuter=None, litcal=None,
+             sthelena=None):
+    barroux, commuter, litcal, sthelena = barroux or {}, commuter or {}, litcal or {}, sthelena or {}
     days = {}
     for offset in range(-DAYS_BACK, DAYS_AHEAD + 1):
         date = today + dt.timedelta(days=offset)
@@ -464,6 +507,7 @@ def assemble(today, divineoffice, singthehours, usccb, barroux=None, commuter=No
         do_day = divineoffice.get(iso, {})
         sth_day = singthehours.get(iso, {})
         usccb_day = usccb.get(iso, {})
+        sh_day = sthelena.get(iso, {})
         mysteries = ROSARY_BY_WEEKDAY[date.weekday()]
         antiphon, antiphon_older = antiphon_for(date, litcal)
         days[iso] = {
@@ -481,7 +525,11 @@ def assemble(today, divineoffice, singthehours, usccb, barroux=None, commuter=No
                        "commuter": commuter.get(iso)},
             "daytime": {h: do_day.get(h, []) for h in DAYTIME},
             "vespers": sth_day.get("vespers", []),
+            # St. Helena's recording of each of these Hours, where it has one (Compline's
+            # is with Compline's other recordings, below).
+            "sthelena": {h: sh_day[h] for h in ("readings", "lauds", "vespers") if h in sh_day},
             "compline": {**compline_for(date, do_day, litcal),
+                         "sthelena": sh_day.get("compline"),
                          "latin": barroux.get(iso),
                          "latin_recent": None if iso in barroux else latin_recent(iso, barroux),
                          "antiphon": antiphon,
@@ -501,10 +549,13 @@ FEEDS = {
     # Sainte-Madeleine du Barroux's public livestream (https://barrouxchant.com/).
     "barroux": ("https://barrouxchant.com/podcast.rss", parse_barroux),
     "commuter": ("https://media.rss.com/dailycommuterrosary/feed.xml", parse_commuter),
+    # St. Helena Ministries, https://sthelenaministries.com/. The feed holds every
+    # episode since 2022 (about 13 MB in December 2026).
+    "sthelena": ("https://anchor.fm/s/7545aa7c/podcast/rss", parse_sthelena),
 }
 # Optional sources: if one fails, only its buttons (or the day's celebration) are
 # affected and the build still publishes. A failed core feed fails the build.
-OPTIONAL_FEEDS = {"barroux", "commuter", "litcal"}
+OPTIONAL_FEEDS = {"barroux", "commuter", "litcal", "sthelena"}
 # The day's celebration and color, US calendar (Epiphany and Corpus Christi
 # on Sunday). One file per *liturgical* year: 2027 runs from Advent 2026 to
 # the Saturday before Advent 2027. The Boston province keeps the Ascension on
@@ -601,7 +652,7 @@ def main():
         "compline_playlist": COMPLINE_PLAYLIST,
         "days": assemble(now.date(), parsed["divineoffice"], parsed["singthehours"],
                          parsed["usccb"], parsed["barroux"], parsed["commuter"],
-                         parsed["litcal"]),
+                         parsed["litcal"], parsed["sthelena"]),
     }
     OUT.mkdir(exist_ok=True)
     for f in (ROOT / "web").iterdir():
